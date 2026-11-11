@@ -1,4 +1,4 @@
-# [your name]: Systems Analysis and Design project
+# Joey Bruno: Systems Analysis and Design project
 
 ## Context
 
