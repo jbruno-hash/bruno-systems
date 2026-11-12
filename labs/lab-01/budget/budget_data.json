@@ -1,0 +1,47 @@
+{
+  "income": 2000.0,
+  "fixed_expenses": [
+    {
+      "id": "6907ad6631ba46c8bcb2ea33f992317e",
+      "name": "rent",
+      "amount": 600.0
+    },
+    {
+      "id": "111b71d9d144444bb35a5c114c6e3dfa",
+      "name": "utilities",
+      "amount": 50.0
+    },
+    {
+      "id": "1074cc885a574aeebb2fe7e7ced221fa",
+      "name": "food",
+      "amount": 550.0
+    },
+    {
+      "id": "304a2998825e44c5b3585a4a443a087a",
+      "name": "gas",
+      "amount": 40.0
+    }
+  ],
+  "spending": [
+    {
+      "id": "63601c89e0364ccb834101d789dd7efc",
+      "date": "2026-11-12",
+      "description": "concert",
+      "amount": 120.0
+    },
+    {
+      "id": "8c2cc5f51f254d02b170c19a6571cd5d",
+      "date": "2026-11-04",
+      "description": "axe throwing",
+      "amount": 25.0
+    }
+  ],
+  "extra_income": [
+    {
+      "id": "5f7b0ee19cc646098b41616b94170b08",
+      "date": "2026-11-12",
+      "description": "sold stock",
+      "amount": 50.0
+    }
+  ]
+}
