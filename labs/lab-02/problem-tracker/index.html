@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Problem Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f4f5f7;
+      color: #1f2328;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px 16px;
+    }
+
+    h1 { margin: 0 0 24px; font-size: 1.75rem; }
+    h2 { margin: 32px 0 12px; font-size: 1.1rem; }
+    h2 .summary { font-weight: 400; color: #57606a; font-size: 0.9rem; }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #problem-form {
+      background: #fff;
+      border: 1px solid #d8dce1;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; min-width: 0; }
+
+    label { font-weight: 600; font-size: 0.9rem; }
+
+    input[type="text"], input[type="search"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      font: inherit;
+      border: 1px solid #c4c9d0;
+      border-radius: 6px;
+      margin-top: 4px;
+      background: #fff;
+    }
+
+    textarea { min-height: 80px; resize: vertical; }
+
+    input[type="text"]:focus, input[type="search"]:focus, textarea:focus, select:focus {
+      outline: 2px solid #2f6feb;
+      outline-offset: -1px;
+      border-color: transparent;
+    }
+
+    button {
+      padding: 8px 16px;
+      font: inherit;
+      font-weight: 600;
+      color: #fff;
+      background: #2f6feb;
+      border: 1px solid #2f6feb;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #1f5ad1; border-color: #1f5ad1; }
+
+    button.secondary {
+      color: #1f2328;
+      background: #fff;
+      border-color: #c4c9d0;
+    }
+    button.secondary:hover { background: #f0f2f4; }
+
+    button.small { padding: 3px 10px; font-size: 0.85rem; }
+
+    .actions { display: flex; gap: 8px; }
+
+    ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+    li {
+      background: #fff;
+      border: 1px solid #d8dce1;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .problem-header { display: flex; align-items: flex-start; gap: 10px; }
+    .problem-header input[type="checkbox"] {
+      width: 18px; height: 18px; margin: 3px 0 0; flex-shrink: 0; cursor: pointer;
+    }
+    .problem-title { margin: 0; flex: 1; font-size: 1rem; font-weight: 600; }
+
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .freq { text-transform: capitalize; }
+    .freq-daily   { background: #ffe1df; color: #a1150b; }
+    .freq-weekly  { background: #ffeccc; color: #8a4b00; }
+    .freq-monthly { background: #dcebff; color: #0b4fa8; }
+    .freq-rarely  { background: #e8eaed; color: #4a525b; }
+
+    /* Urgency uses an outlined style so it doesn't get confused with frequency */
+    .urg { background: #fff; border: 1.5px solid; }
+    .urg-critical { color: #a1150b; border-color: #d1242f; }
+    .urg-high     { color: #8a4b00; border-color: #d97706; }
+    .urg-medium   { color: #0b4fa8; border-color: #2f6feb; }
+    .urg-low      { color: #4a525b; border-color: #9aa1a9; }
+
+    /* Status uses solid fills so it reads differently from frequency and urgency */
+    .status-open        { background: #d1242f; color: #fff; }
+    .status-in-progress { background: #f2c94c; color: #3b2a00; }
+    .status-solved      { background: #1a7f37; color: #fff; }
+
+    .problem-body { padding-left: 28px; }
+    .problem-desc { margin: 4px 0 0; white-space: pre-wrap; color: #3d444d; }
+    .problem-meta { margin: 6px 0 0; font-size: 0.85rem; color: #57606a; }
+    .problem-meta time { font-weight: 600; }
+    .problem-body .actions { margin-top: 8px; }
+
+    li.done { background: #f8f9fa; }
+    li.done .problem-title { text-decoration: line-through; color: #6b737d; }
+    li.done .problem-desc { color: #6b737d; }
+    li.done .badge:not(.status) { opacity: 0.6; }
+
+    li.editing { border-color: #2f6feb; }
+
+    .empty { color: #6b737d; font-style: italic; }
+
+    .search { display: flex; gap: 8px; margin: 0 0 12px; }
+    .search[hidden] { display: none; }
+    .search input, .search select { margin-top: 0; }
+    .search input { flex: 1; min-width: 0; }
+    .search select { width: auto; flex-shrink: 0; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    @media (max-width: 480px) {
+      .row, .search { flex-direction: column; }
+      .search select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Problem Tracker</h1>
+
+    <form id="problem-form">
+      <div>
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" required autocomplete="off">
+      </div>
+      <div>
+        <label for="description">Description</label>
+        <textarea id="description" name="description"></textarea>
+      </div>
+      <div class="row">
+        <div>
+          <label for="frequency">How often does it happen?</label>
+          <select id="frequency" name="frequency" required></select>
+        </div>
+        <div>
+          <label for="urgency">Urgency</label>
+          <select id="urgency" name="urgency" required></select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit">Add problem</button>
+      </div>
+    </form>
+
+    <h2>Problems <span id="summary" class="summary"></span></h2>
+    <div id="search-wrap" class="search">
+      <label for="search" class="visually-hidden">Search problems by title</label>
+      <input id="search" type="search" placeholder="Search by title…" autocomplete="off">
+      <label for="status-filter" class="visually-hidden">Filter by status</label>
+      <select id="status-filter">
+        <option value="">All statuses</option>
+        <option value="open">Open</option>
+        <option value="in-progress">In progress</option>
+        <option value="solved">Solved</option>
+      </select>
+    </div>
+    <p id="empty" class="empty">No problems yet. Add one above.</p>
+    <p id="no-matches" class="empty" hidden></p>
+    <ul id="problem-list"></ul>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "problem-tracker.problems";
+
+    const FREQUENCIES = ["daily", "weekly", "monthly", "rarely"];
+    const URGENCIES = ["critical", "high", "medium", "low"];
+    const STATUSES = ["open", "in-progress", "solved"];
+    const STATUS_LABELS = { open: "Open", "in-progress": "In progress", solved: "Solved" };
+
+    const form = document.getElementById("problem-form");
+    const titleInput = document.getElementById("title");
+    const descInput = document.getElementById("description");
+    const freqInput = document.getElementById("frequency");
+    const urgInput = document.getElementById("urgency");
+    const list = document.getElementById("problem-list");
+    const emptyMsg = document.getElementById("empty");
+    const summaryEl = document.getElementById("summary");
+    const searchWrap = document.getElementById("search-wrap");
+    const searchInput = document.getElementById("search");
+    const noMatchesMsg = document.getElementById("no-matches");
+    const statusFilter = document.getElementById("status-filter");
+
+    const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+    const DATE_FORMAT = {
+      weekday: "short", month: "short", day: "numeric", year: "numeric",
+      hour: "numeric", minute: "2-digit",
+    };
+
+    // ---------- Storage ----------
+
+    function loadProblems() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!Array.isArray(data)) return [];
+        // Migrate the old boolean `completed` field to `status`.
+        for (const p of data) {
+          if (!STATUSES.includes(p.status)) p.status = p.completed ? "solved" : "open";
+          delete p.completed;
+          if (p.status !== "solved") p.completedAt = null;
+        }
+        return data;
+      } catch {
+        return [];
+      }
+    }
+
+    function saveProblems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(problems));
+      } catch (err) {
+        alert("Couldn't save to localStorage: " + err.message);
+      }
+    }
+
+    let problems = loadProblems();
+    let editingId = null;
+
+    // ---------- Helpers ----------
+
+    function fillSelect(select, values, placeholder, current, labelFor = capitalize) {
+      select.innerHTML = "";
+      const ph = new Option(placeholder, "");
+      ph.disabled = true;
+      select.add(ph);
+      for (const v of values) select.add(new Option(labelFor(v), v));
+      select.value = values.includes(current) ? current : "";
+    }
+
+    function makeEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text != null) el.textContent = text;
+      return el;
+    }
+
+    function makeTime(iso) {
+      const t = document.createElement("time");
+      t.dateTime = iso;
+      t.textContent = new Date(iso).toLocaleString(undefined, DATE_FORMAT);
+      return t;
+    }
+
+    function findProblem(id) {
+      return problems.find((p) => p.id === id);
+    }
+
+    // ---------- Rendering ----------
+
+    function render() {
+      list.innerHTML = "";
+
+      const count = (s) => problems.filter((p) => p.status === s).length;
+      summaryEl.textContent = problems.length
+        ? `(${count("open")} open, ${count("in-progress")} in progress, ${count("solved")} solved)`
+        : "";
+      emptyMsg.hidden = problems.length > 0;
+      searchWrap.hidden = problems.length === 0;
+
+      // Newest first, with solved problems moved to the bottom
+      const isSolved = (p) => (p.status === "solved" ? 1 : 0);
+      const sorted = [...problems].reverse().sort((a, b) => isSolved(a) - isSolved(b));
+
+      for (const p of sorted) {
+        list.appendChild(p.id === editingId ? renderEditor(p) : renderItem(p));
+      }
+
+      applyFilters();
+    }
+
+    // Shows/hides already-rendered items instead of re-rendering, so changing
+    // the search or status filter never rebuilds (or steals focus from) an open editor.
+    function applyFilters() {
+      const rawQuery = searchInput.value.trim();
+      const query = rawQuery.toLowerCase();
+      const status = statusFilter.value;
+      let visible = 0;
+
+      for (const li of list.children) {
+        // The item being edited has no data attributes and always stays visible.
+        const { title, status: itemStatus } = li.dataset;
+        const editing = title === undefined;
+        const match = editing || (
+          (!query || title.includes(query)) &&
+          (!status || itemStatus === status)
+        );
+        li.hidden = !match;
+        if (match) visible++;
+      }
+
+      const filtering = query || status;
+      noMatchesMsg.hidden = !filtering || visible > 0 || problems.length === 0;
+
+      const kind = status ? STATUS_LABELS[status].toLowerCase() + " problems" : "problems";
+      noMatchesMsg.textContent = rawQuery
+        ? `No ${kind} match "${rawQuery}".`
+        : `No ${kind}.`;
+    }
+
+    function renderItem(p) {
+      const solved = p.status === "solved";
+      const li = makeEl("li", solved ? "done" : "");
+      li.dataset.title = p.title.toLowerCase();
+      li.dataset.status = p.status;
+
+      const header = makeEl("div", "problem-header");
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = solved;
+      check.title = solved ? "Mark as open" : "Mark as solved";
+      check.setAttribute("aria-label", `Solved: ${p.title}`);
+      check.addEventListener("change", () => setStatus(p.id, check.checked ? "solved" : "open"));
+      header.appendChild(check);
+
+      header.appendChild(makeEl("p", "problem-title", p.title));
+
+      const badges = makeEl("div", "badges");
+      badges.appendChild(makeEl("span", `badge status status-${p.status}`, STATUS_LABELS[p.status]));
+      if (URGENCIES.includes(p.urgency)) {
+        badges.appendChild(makeEl("span", `badge urg urg-${p.urgency}`, `${capitalize(p.urgency)} urgency`));
+      }
+      if (FREQUENCIES.includes(p.frequency)) {
+        badges.appendChild(makeEl("span", `badge freq freq-${p.frequency}`, p.frequency));
+      }
+      header.appendChild(badges);
+      li.appendChild(header);
+
+      const body = makeEl("div", "problem-body");
+
+      if (p.description) body.appendChild(makeEl("p", "problem-desc", p.description));
+
+      const meta = makeEl("p", "problem-meta");
+      meta.append("Captured ", makeTime(p.createdAt));
+      if (solved && p.completedAt) meta.append(" · Solved ", makeTime(p.completedAt));
+      body.appendChild(meta);
+
+      const actions = makeEl("div", "actions");
+      const editBtn = makeEl("button", "secondary small", "Edit");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", () => startEditing(p.id));
+      actions.appendChild(editBtn);
+      body.appendChild(actions);
+
+      li.appendChild(body);
+      return li;
+    }
+
+    function renderEditor(p) {
+      const li = makeEl("li", "editing");
+      const f = document.createElement("form");
+      const uid = "edit-" + p.id;
+
+      const titleWrap = document.createElement("div");
+      const titleLabel = makeEl("label", "", "Title");
+      titleLabel.htmlFor = uid + "-title";
+      const title = document.createElement("input");
+      title.type = "text";
+      title.id = uid + "-title";
+      title.required = true;
+      title.autocomplete = "off";
+      title.value = p.title;
+      titleWrap.append(titleLabel, title);
+
+      const descWrap = document.createElement("div");
+      const descLabel = makeEl("label", "", "Description");
+      descLabel.htmlFor = uid + "-desc";
+      const desc = document.createElement("textarea");
+      desc.id = uid + "-desc";
+      desc.value = p.description || "";
+      descWrap.append(descLabel, desc);
+
+      const row = makeEl("div", "row");
+
+      const freqWrap = document.createElement("div");
+      const freqLabel = makeEl("label", "", "How often does it happen?");
+      freqLabel.htmlFor = uid + "-freq";
+      const freq = document.createElement("select");
+      freq.id = uid + "-freq";
+      freq.required = true;
+      fillSelect(freq, FREQUENCIES, "Choose a frequency…", p.frequency);
+      freqWrap.append(freqLabel, freq);
+
+      const urgWrap = document.createElement("div");
+      const urgLabel = makeEl("label", "", "Urgency");
+      urgLabel.htmlFor = uid + "-urg";
+      const urg = document.createElement("select");
+      urg.id = uid + "-urg";
+      urg.required = true;
+      fillSelect(urg, URGENCIES, "Choose an urgency…", p.urgency);
+      urgWrap.append(urgLabel, urg);
+
+      row.append(freqWrap, urgWrap);
+
+      const statusWrap = document.createElement("div");
+      const statusLabel = makeEl("label", "", "Status");
+      statusLabel.htmlFor = uid + "-status";
+      const status = document.createElement("select");
+      status.id = uid + "-status";
+      status.required = true;
+      fillSelect(status, STATUSES, "Choose a status…", p.status, (s) => STATUS_LABELS[s]);
+      statusWrap.append(statusLabel, status);
+
+      const actions = makeEl("div", "actions");
+      const save = makeEl("button", "", "Save");
+      save.type = "submit";
+      const cancel = makeEl("button", "secondary", "Cancel");
+      cancel.type = "button";
+      cancel.addEventListener("click", stopEditing);
+      actions.append(save, cancel);
+
+      f.append(titleWrap, descWrap, row, statusWrap, actions);
+
+      f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newTitle = title.value.trim();
+        if (!newTitle) return;
+        Object.assign(p, {
+          title: newTitle,
+          description: desc.value.trim(),
+          frequency: freq.value,
+          urgency: urg.value,
+        });
+        changeStatus(p, status.value);
+        saveProblems();
+        stopEditing();
+      });
+
+      f.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") stopEditing();
+      });
+
+      li.appendChild(f);
+      requestAnimationFrame(() => title.focus());
+      return li;
+    }
+
+    // ---------- Actions ----------
+
+    function startEditing(id) {
+      editingId = id;
+      render();
+    }
+
+    function stopEditing() {
+      editingId = null;
+      render();
+    }
+
+    // Updates status and keeps completedAt (the "solved at" time) in sync.
+    function changeStatus(p, status) {
+      if (!STATUSES.includes(status) || p.status === status) return;
+      p.status = status;
+      p.completedAt = status === "solved" ? new Date().toISOString() : null;
+    }
+
+    function setStatus(id, status) {
+      const p = findProblem(id);
+      if (!p) return;
+      changeStatus(p, status);
+      saveProblems();
+      render();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const frequency = freqInput.value;
+      const urgency = urgInput.value;
+      if (!title || !FREQUENCIES.includes(frequency) || !URGENCIES.includes(urgency)) return;
+
+      problems.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        title,
+        description: descInput.value.trim(),
+        frequency,
+        urgency,
+        status: "open",
+        completedAt: null,
+        createdAt: new Date().toISOString(),
+      });
+      saveProblems();
+      render();
+
+      resetAddForm();
+      titleInput.focus();
+    });
+
+    searchInput.addEventListener("input", applyFilters);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        searchInput.value = "";
+        applyFilters();
+      }
+    });
+    statusFilter.addEventListener("change", applyFilters);
+
+    function resetAddForm() {
+      form.reset();
+      fillSelect(freqInput, FREQUENCIES, "Choose a frequency…");
+      fillSelect(urgInput, URGENCIES, "Choose an urgency…");
+    }
+
+    resetAddForm();
+    render();
+  </script>
+</body>
+</html>
