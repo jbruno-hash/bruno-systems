@@ -8,5 +8,5 @@ The AI did not synthesize anything that was made up, I did emphasize to the AI t
 
 What is your project's riskiest assumption, and what is the smallest thing you could do this week to test it?
 
-One risk is that it assumes people will actually want this so I could have a shirt survey for some people. The other assumption is that I will be able to input all of the data I need to make it run. So i just have to test it.
+One risk is that it assumes people will actually want this so I could have a short survey for some people. The other assumption is that I will be able to input all of the data I need to make it run. So i just have to test it.
 
