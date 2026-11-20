@@ -2,7 +2,7 @@
 
 **Tell me about the last time you dealt with making your schedule? What happened, step by step?**
 
-started by looking at what classes I needed to take and what classes were optional to take. Tried to find classes that were at times that would fit with my schedule. Eventually made one plan that I was luckily able to get.
+started by looking at what classes I needed to take and what classes were optional to take. Tried to find classes that were at times that would fit with my schedule. Eventually made one plan that they were luckily able to get.
 
 **What was the hardest part?**
 
