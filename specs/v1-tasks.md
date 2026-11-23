@@ -43,7 +43,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 30: Swap check logic: overlaps, contradicts a limit/preference, with tests (S3-10, S3-11)
 - [x] Task 31: Swap alerts with Acknowledge and Undo (S3-10, S3-11)
 - [x] Task 32: Show acknowledged overlaps on the calendar (S3-10)
-- [ ] Task 33: Left sidebar with 4 buttons showing live values (spec sidebar)
+- [x] Task 33: Left sidebar with 4 buttons showing live values (spec sidebar)
 - [ ] Task 34: Pop-up shell: Save rebuilds and updates the calendar, Cancel discards (S3-13)
 - [ ] Task 35: Course picker pop-up (S3-1…S3-5, S3-13)
 - [ ] Task 36: Credit total pop-up (S3-2, S3-3, S3-13)

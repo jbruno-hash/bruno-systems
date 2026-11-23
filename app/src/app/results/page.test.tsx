@@ -58,6 +58,27 @@ describe("results page", () => {
   });
 });
 
+describe("left sidebar (spec Results screen)", () => {
+  test("four buttons show the current values", () => {
+    finishSetup();
+    updateData({ profile: { year: "Junior", graduationTerm: "Spring 2028", major: "Business Administration", concentrations: ["Finance"], minors: [] } });
+    render(<ResultsPage />);
+    const nav = screen.getByRole("navigation", { name: "Quick edits" });
+    expect(within(nav).getAllByRole("button")).toHaveLength(4);
+    expect(screen.getByTestId("sidebar-courses").textContent).toBe("5 courses");
+    expect(screen.getByTestId("sidebar-credits").textContent).toBe("15 of 15 credits");
+    expect(screen.getByTestId("sidebar-requirements").textContent).toMatch(/^\d+ left over 3 terms$/);
+    expect(screen.getByTestId("sidebar-preferences").textContent).toBe("1 never · 1 prefer");
+  });
+
+  test("the sidebar also shows when no schedule fits", () => {
+    finishSetup(["BFIN 322", "BFIN 422"], [PRESETS[0], makeLimit("hard", "TR", "12:00 AM", "11:59 PM")]);
+    render(<ResultsPage />);
+    expect(screen.getByRole("alert")).toBeDefined();
+    expect(screen.getByTestId("sidebar-preferences").textContent).toBe("2 never · 0 prefer");
+  });
+});
+
 describe("stepping through schedules (S3-7, S3-9)", () => {
   const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
   const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;
