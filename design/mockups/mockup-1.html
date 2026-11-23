@@ -3,168 +3,351 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mockup 1: Guided Steps</title>
+<title>Mockup 1: Step-by-Step Wizard</title>
 <style>
   :root{--bg:#f6f5f2;--surface:#fff;--ink:#1d2330;--muted:#5c6474;--line:#e3e1db;--accent:#1f4e8c;--accent-soft:#e7eef8;--good:#2f7a4b;--good-soft:#e5f3ea;--warn:#a2600b;--warn-soft:#fbf0dc;--bad:#b3261e;--bad-soft:#fbe7e5}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .app{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
   .brand{font-weight:700;font-size:18px}
-  .who{color:var(--muted);font-size:13px;text-align:right}
-  .wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
-  .steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 20px;counter-reset:s}
-  .steps li{flex:1;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
-  .steps li b{display:block;color:var(--ink);font-size:14px}
-  .steps .done b::after{content:" ✓";color:var(--good)}
-  .steps .now{border-color:var(--accent);background:var(--accent-soft)}
-  .steps .now b{color:var(--accent)}
-  .summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
-  .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
-  .chip a{color:var(--accent);margin-left:8px;text-decoration:none;font-weight:600}
-  .chip .k{color:var(--muted)}
-  h1{font-size:24px;margin:0 0 4px}
-  .sub{color:var(--muted);margin:0 0 20px}
-  .results{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
-  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
-  .card:hover{border-color:#b9c6da}
-  .card.sel{border:2px solid var(--accent);padding:11px 13px}
-  .card h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .card .meta{font-size:13px;color:var(--muted);margin:2px 0 6px}
-  .card .secs{font-size:12px;color:var(--muted);margin:0}
+  .term{color:var(--muted);font-size:13px}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+  .steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 22px}
+  .steps li{flex:1;text-align:center}
+  .steps button{width:100%;font:inherit;font-size:13px;padding:8px 4px;border:0;border-bottom:4px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+  .steps button:disabled{cursor:default}
+  .steps .done button{border-color:var(--good);color:var(--ink)}
+  .steps .done button::before{content:"✓ ";color:var(--good)}
+  .steps .now button{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+  h1{font-size:22px;margin:0 0 4px}
+  .lead{color:var(--muted);margin:0 0 18px}
+  label.f{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
+  select,input[type=number],input[type=time]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:100%}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .checks{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 14px}
+  .checks label{display:flex;gap:6px;align-items:center}
+  .msg{border-radius:9px;padding:10px 12px;margin:12px 0;font-size:14px}
+  .msg.err{background:var(--bad-soft);color:var(--bad)}
+  .msg.warn{background:var(--warn-soft);color:var(--warn)}
+  .msg.ok{background:var(--good-soft);color:var(--good)}
+  .msg .row-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .count{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+  .count b{font-size:18px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 6px}
+  .req{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .req:last-child{border-bottom:0}
+  .req input{margin-top:4px}
+  .req .sub{font-size:12px;color:var(--muted)}
+  .grp{padding:8px 0 8px 0;border-bottom:1px solid var(--line)}
+  .grp .opts{display:flex;flex-direction:column;gap:4px;margin:6px 0 0 24px;font-size:14px}
+  .tag{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+  .tag.done{border-style:solid;color:var(--good);border-color:var(--good-soft);background:var(--good-soft)}
+  details.taken{margin-top:10px;font-size:14px}
+  details.taken summary{cursor:pointer;color:var(--accent);font-weight:600}
+  .target{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .target input{width:80px}
+  .total{font-size:18px;font-weight:700}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .pick{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+  .pick label{display:flex;gap:10px;align-items:center;flex:1}
+  .pick.off{color:var(--muted)}
+  .cr{font-size:13px;color:var(--muted);white-space:nowrap}
+  .lims{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .limbox{border:1px solid var(--line);border-radius:10px;padding:12px}
+  .limbox h3{margin:0 0 2px;font-size:15px}
+  .limbox p{margin:0 0 8px;font-size:12px;color:var(--muted)}
+  .lim{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:8px;padding:7px 10px;margin-bottom:6px;font-size:14px}
+  .lim.never{background:var(--bad-soft);color:var(--bad)}
+  .lim.prefer{background:var(--warn-soft);color:var(--warn)}
+  .lim button{border:0;background:none;color:inherit;font-size:17px;cursor:pointer}
+  .empty{font-size:13px;color:var(--muted);font-style:italic}
+  .addform{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:8px;align-items:end;margin-top:16px}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.small{padding:4px 10px;font-size:13px}
+  .btn:disabled{visibility:hidden}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .card.top{border:2px solid var(--accent);padding:13px}
+  .card h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
   .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
   .b-good{background:var(--good-soft);color:var(--good)}
   .b-warn{background:var(--warn-soft);color:var(--warn)}
-  .miss{font-size:12px;color:var(--warn);margin:6px 0 0}
-  .more{background:none;border:1px dashed var(--line);border-radius:12px;padding:10px;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
-  .detail{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
-  .detail h2{margin:0 0 2px;font-size:19px}
-  .legend{font-size:12px;color:var(--muted);margin:10px 0 0}
-  table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
-  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+  .miss{font-size:13px;color:var(--warn);margin:4px 0 0}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
   th{color:var(--muted);font-weight:600}
-  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-  .actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
-  .btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .wk{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:0 4px;margin-top:14px}
-  .wk-d{font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:6px}
-  .wk-hrs{position:relative;font-size:11px;color:var(--muted)}
-  .wk-hrs span{position:absolute;right:6px;transform:translateY(-50%);white-space:nowrap}
-  .wk-col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px)}
-  .wk-hard{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(45deg,#f3dede 0 6px,#fbeeee 6px 12px)}
-  .wk-soft{position:absolute;left:0;right:0;border-top:2px dashed var(--warn)}
-  .blk{position:absolute;left:3px;right:3px;border-left:3px solid;border-radius:6px;padding:4px 6px;font-size:11px;line-height:1.25;overflow:hidden}
-  .blk b{display:block;font-size:12px}
+  .card .foot{display:flex;justify-content:flex-end;margin-top:10px}
   .note{margin-top:40px;border-top:3px solid var(--ink);padding-top:14px}
-  .note h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
-  .note p{margin:0;max-width:760px}
-  @media (max-width:820px){.results{grid-template-columns:1fr}.steps{flex-wrap:wrap}.steps li{flex:1 1 45%}.app{flex-direction:column;align-items:flex-start;gap:4px}.who{text-align:left}}
+  .note h2{font-size:14px;color:var(--ink);margin:0 0 6px}
+  .note p{margin:0}
+  @media (max-width:640px){.grid2,.lims{grid-template-columns:1fr}.addform{grid-template-columns:1fr 1fr}.addform .btn{grid-column:1/-1}.steps button{font-size:11px}.app{flex-direction:column;align-items:flex-start;gap:2px}table{font-size:12px}}
 </style>
 </head>
 <body>
 <header class="app">
   <div class="brand">My Schedule</div>
-  <div class="who">Junior · Business Administration (Finance, Business Analytics) · Graduating May 2028<br>Planning Spring 2027</div>
+  <div class="term">Current term: Fall 2026 · Planning Spring 2027</div>
 </header>
 
 <div class="wrap">
-  <ol class="steps">
-    <li class="done"><b>1. Your program</b>14 requirements left over 3 terms</li>
-    <li class="done"><b>2. Next term's courses</b>5 courses · 15 of 15 credits</li>
-    <li class="done"><b>3. Time limits</b>1 never · 1 prefer</li>
-    <li class="now"><b>4. Your schedules</b>Pick one to save</li>
-  </ol>
-
-  <div class="summary">
-    <span class="chip"><span class="k">Next term:</span> BFIN 422, BMIS 342, ECON 355, BFIN 423, BMIS 445 · 15 of 15 credits<a href="#">Edit</a></span>
-    <span class="chip"><span class="k">Never:</span> No classes before 9:00 AM<a href="#">Edit</a></span>
-    <span class="chip"><span class="k">Prefer:</span> Finish by 5:30 PM<a href="#">Edit</a></span>
-  </div>
-
-  <h1 id="headline"></h1>
-  <p class="sub" id="subline"></p>
-
-  <div class="results">
-    <div>
-      <ol class="list" id="list"></ol>
-    </div>
-    <section class="detail" id="detail"></section>
-  </div>
+  <ol class="steps" id="steps"></ol>
+  <main class="panel" id="panel"></main>
 
   <section class="note">
     <h2>What this mockup assumes about the user</h2>
-    <p>It assumes the student is a first-time or occasional user who wants to be walked through program, courses, and time limits in a fixed order, and mainly cares about the result at the end. It also assumes they will take the top pick or compare a few options one at a time, rather than tweaking inputs and watching the schedules change.</p>
+    <p>It assumes the student is a first-time or once-a-term user who wants to be walked through setup, courses, and time limits in a fixed order before seeing any schedules. It also assumes a ranked list with times written out is enough to choose from, so they don't need to see their week drawn as a calendar.</p>
   </section>
 </div>
 
 <script>
-const COURSES=[
- {code:"BFIN 422",title:"Investment Analysis",cr:3,sections:[
-   {sec:"01",days:"MWF",s:"8:00",e:"8:50",room:"Jepson 108"},
+/* ---------- Sample data ---------- */
+const COURSES={
+ "BFIN 422":{title:"Investment Analysis",cr:3,sections:[
+   {sec:"01",days:"MWF",s:"08:00",e:"08:50",room:"Jepson 108"},
    {sec:"02",days:"MWF",s:"10:00",e:"10:50",room:"Jepson 108"},
    {sec:"03",days:"TR",s:"16:30",e:"17:45",room:"Jepson 213"}]},
- {code:"BMIS 342",title:"Data Analytics for Business",cr:3,sections:[
-   {sec:"01",days:"TR",s:"9:25",e:"10:40",room:"Jepson 120"},
+ "BMIS 342":{title:"Data Analytics for Business",cr:3,sections:[
+   {sec:"01",days:"TR",s:"09:25",e:"10:40",room:"Jepson 120"},
    {sec:"02",days:"MW",s:"13:10",e:"14:25",room:"Jepson 120"}]},
- {code:"ECON 355",title:"Regression Analysis",cr:3,sections:[
+ "ECON 355":{title:"Regression Analysis",cr:3,sections:[
    {sec:"01",days:"MWF",s:"11:00",e:"11:50",room:"Jepson 017"},
    {sec:"02",days:"TR",s:"10:30",e:"11:45",room:"College Hall 101"}]},
- {code:"BFIN 423",title:"Financial Management Cases",cr:3,sections:[
+ "BFIN 423":{title:"Financial Management Cases",cr:3,sections:[
    {sec:"01",days:"TR",s:"13:15",e:"14:30",room:"Jepson 213"},
    {sec:"02",days:"M",s:"18:00",e:"20:30",room:"Jepson 108"}]},
- {code:"BMIS 445",title:"Analytics Practicum 1",cr:3,sections:[
+ "BMIS 445":{title:"Analytics Practicum 1",cr:3,sections:[
    {sec:"01",days:"MW",s:"15:10",e:"16:25",room:"Jepson 018"}]}
+};
+for(const[code,c]of Object.entries(COURSES))c.sections.forEach(s=>{s.code=code;s.id=code+"-"+s.sec});
+
+const REQS=[
+ {id:"econ355",name:"ECON 355 Regression Analysis",grp:"Business Administration major",cr:3,course:"ECON 355"},
+ {id:"cap",name:"Business strategy capstone",grp:"Business Administration major",cr:3},
+ {id:"bfin422",name:"BFIN 422 Investment Analysis",grp:"Finance concentration",cr:3,course:"BFIN 422"},
+ {id:"bfin423",name:"BFIN 423 Financial Management Cases",grp:"Finance concentration",cr:3,course:"BFIN 423"},
+ {id:"finel",name:"Finance elective",grp:"Finance concentration",cr:3,choose:["Real Estate Finance","International Finance","Fixed Income Securities"]},
+ {id:"bmis342",name:"BMIS 342 Data Analytics for Business",grp:"Business Analytics concentration",cr:3,course:"BMIS 342"},
+ {id:"bmis445",name:"BMIS 445 Analytics Practicum 1",grp:"Business Analytics concentration",cr:3,course:"BMIS 445"},
+ {id:"prac2",name:"Analytics Practicum 2",grp:"Business Analytics concentration",cr:3,sub:"Usually taken the term after Practicum 1"},
+ {id:"anel",name:"Business Analytics elective",grp:"Business Analytics concentration",cr:3,choose:["Data Visualization","Machine Learning for Business","Database Design"]},
+ {id:"chist",name:"Core History",grp:"University core",core:true},
+ {id:"cfa",name:"Core Fine Arts",grp:"University core",core:true},
+ {id:"crel",name:"Core Religion (upper division)",grp:"University core",core:true},
+ {id:"cphil",name:"Core Philosophy (upper division)",grp:"University core",core:true},
+ {id:"cglob",name:"Core Global Studies",grp:"University core",core:true}
 ];
-const COL=[["#dce8f8","#1f4e8c"],["#d9f0ec","#17675b"],["#ebe3f7","#5b3a94"],["#fbe6d4","#9a4a0c"],["#f8dfe6","#9b2c4d"]];
-const HARD=9*60,SOFT=17*60+30;
+const ALREADY_TAKEN=["Principles of Finance","Financial Accounting","Managerial Accounting","Principles of Microeconomics","Business Statistics","Core Writing","Core Mathematics","Core Natural Science"];
+const HIDDEN_DONE=26-ALREADY_TAKEN.length; /* the rest of the 26 finished requirements, not listed in the mockup */
+
+const TERMS=[["2026-S","May 2026"],["2026-F","Dec 2026"],["2027-S","May 2027"],["2027-F","Dec 2027"],["2028-S","May 2028"],["2028-F","Dec 2028"],["2029-S","May 2029"]];
+const CURRENT=1; /* Fall 2026 */
 const DN={M:"Mon",T:"Tue",W:"Wed",R:"Thu",F:"Fri"};
+
+/* ---------- State ---------- */
+const S={step:0,maxStep:0,year:"Junior",grad:"2028-S",major:"Business Administration",conc:["Finance","Business Analytics"],minor:"",
+  taken:new Set(),target:15,picked:new Set(["BFIN 422","BMIS 342","ECON 355","BFIN 423","BMIS 445"]),
+  limits:[{kind:"never",days:"MTWRF",from:"00:00",to:"09:00",label:"No classes before 9:00 AM"},
+          {kind:"prefer",days:"MTWRF",from:"17:30",to:"23:59",label:"Prefer to finish by 5:30 PM"}],
+  msg:null};
+
+/* ---------- Helpers ---------- */
 const mins=t=>{const[h,x]=t.split(":").map(Number);return h*60+x};
-const fmt=v=>{if(typeof v==="string")v=mins(v);let h=Math.floor(v/60),x=v%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(x).padStart(2,"0")+" "+ap};
-const daysTxt=d=>[...d].map(c=>DN[c]).join(", ");
-COURSES.forEach((c,i)=>c.sections.forEach(s=>{s.c=c;s.ci=i;s.id=c.code+"-"+s.sec;s.blocked=mins(s.s)<HARD;s.late=mins(s.e)>SOFT}));
+const fmt=t=>{let v=mins(t),h=Math.floor(v/60),x=v%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(x).padStart(2,"0")+" "+ap};
+const daysTxt=d=>d==="MTWRF"?"Mon–Fri":[...d].map(c=>DN[c]).join(", ");
+const reqDone=r=>r.choose?r.choose.some((_,i)=>S.taken.has(r.id+":"+i)):S.taken.has(r.id);
+const left=()=>REQS.filter(r=>!reqDone(r)).length;
+const termIdx=()=>TERMS.findIndex(t=>t[0]===S.grad);
+const termsLeft=()=>termIdx()-CURRENT;
+const supported=()=>S.major==="Business Administration";
+const credits=()=>[...S.picked].reduce((a,id)=>a+(COURSES[id]?COURSES[id].cr:(REQS.find(r=>r.id===id)||{cr:3}).cr),0);
+const pickName=id=>COURSES[id]?`${id} ${COURSES[id].title}`:REQS.find(r=>r.id===id).name;
+const hits=(s,l)=>[...s.days].some(d=>l.days.includes(d))&&mins(s.s)<mins(l.to)&&mins(l.from)<mins(s.e);
 const clash=(a,b)=>[...a.days].some(d=>b.days.includes(d))&&mins(a.s)<mins(b.e)&&mins(b.s)<mins(a.e);
-function buildAll(){let out=[[]];for(const c of COURSES){const n=[];for(const p of out)for(const s of c.sections){if(!s.blocked&&p.every(q=>!clash(q,s)))n.push([...p,s])}out=n}
-  return out.map(secs=>({secs,late:secs.filter(s=>s.late),end:Math.max(...secs.map(s=>mins(s.e)))})).sort((a,b)=>a.late.length-b.late.length||a.end-b.end)}
-const missText=x=>x.late.length?"Misses “Finish by 5:30 PM”: "+x.late.map(s=>`${daysTxt(s.days)} until ${fmt(s.e)}`).join("; "):"";
-function week(el,secs,H){const lo=8*60,hi=Math.max(18*60,Math.ceil(Math.max(...secs.map(s=>mins(s.e)))/60)*60),ph=H*60/(hi-lo),y=v=>(v-lo)/(hi-lo)*H;
-  let hrs="";for(let t=lo;t<=hi;t+=60)hrs+=`<span style="top:${y(t)}px">${fmt(t).replace(":00","")}</span>`;
-  let cols="";for(const d of "MTWRF"){let b="";for(const s of secs.filter(s=>s.days.includes(d))){const[bg,fg]=COL[s.ci];b+=`<div class="blk" style="top:${y(mins(s.s))}px;height:${y(mins(s.e))-y(mins(s.s))}px;background:${bg};border-color:${fg};color:${fg}"><b>${s.c.code}</b><span>${fmt(s.s)}–${fmt(s.e)}</span></div>`}
-    cols+=`<div class="wk-col" style="height:${H}px;background-size:100% ${ph}px"><div class="wk-hard" style="height:${y(HARD)}px"></div><div class="wk-soft" style="top:${y(SOFT)}px"></div>${b}</div>`}
-  el.innerHTML=`<div class="wk"><div></div>${[..."MTWRF"].map(d=>`<div class="wk-d">${DN[d]}</div>`).join("")}<div class="wk-hrs" style="height:${H}px">${hrs}</div>${cols}</div>`}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const msgHtml=()=>S.msg?`<div class="msg ${S.msg.type}">${S.msg.html}</div>`:"";
 
-const ALL=buildAll(),good=ALL.filter(x=>!x.late.length).length;
-const blocked=COURSES.flatMap(c=>c.sections.filter(s=>s.blocked));
-document.getElementById("headline").textContent=`${ALL.length} schedules fit. Best first.`;
-document.getElementById("subline").textContent=`${good} meet every preference. Left out because they break a hard limit: `+blocked.map(s=>`${s.id} (${s.days} ${fmt(s.s)})`).join(", ")+".";
+const STEPS=["Setup","Courses","Time limits","Results"];
+function go(n){S.step=n;S.maxStep=Math.max(S.maxStep,n);S.msg=null;render();window.scrollTo(0,0)}
 
-let shown=5,sel=0;
-function renderList(){
-  const ol=document.getElementById("list");
-  ol.innerHTML=ALL.slice(0,shown).map((x,i)=>{
-    const days=new Set(x.secs.flatMap(s=>[...s.days]));
-    return `<li class="card${i===sel?" sel":""}" data-i="${i}">
-      <h3>Schedule ${i+1}<span class="badge ${x.late.length?"b-warn":"b-good"}">${x.late.length?"Misses 1 preference":"Meets every preference"}</span></h3>
-      <p class="meta">${days.size} days on campus · latest class ends ${fmt(x.end)}</p>
-      <p class="secs">${x.secs.map(s=>s.id).join(" · ")}</p>
-      ${x.late.length?`<p class="miss">${missText(x)}</p>`:""}</li>`}).join("")
-    +(shown<ALL.length?`<li><button class="more" id="more">Show ${ALL.length-shown} more schedules</button></li>`:"");
-  ol.querySelectorAll(".card").forEach(li=>li.onclick=()=>{sel=+li.dataset.i;renderList();renderDetail()});
-  const m=document.getElementById("more");if(m)m.onclick=()=>{shown=ALL.length;renderList()};
+/* ---------- Step 1: Setup ---------- */
+function stepSetup(){
+  const tl=termsLeft(),l=left();
+  let checks="";
+  if(supported()){
+    let g="";
+    for(const r of REQS){
+      if(r.grp!==g){g=r.grp;checks+=`<h2>${g}</h2>`}
+      if(r.choose){
+        checks+=`<div class="grp"><b>${r.name}</b> <span class="sub">· choose one of</span>${reqDone(r)?'<span class="tag done">Done</span>':""}
+          <div class="opts">${r.choose.map((o,i)=>`<label><input type="checkbox" data-take="${r.id}:${i}" ${S.taken.has(r.id+":"+i)?"checked":""}> ${o}</label>`).join("")}</div></div>`;
+      }else{
+        checks+=`<label class="req"><input type="checkbox" data-take="${r.id}" ${S.taken.has(r.id)?"checked":""}><span>${r.name}${r.core?'<span class="tag">Core category</span>':""}${r.sub?`<div class="sub">${r.sub}</div>`:""}</span></label>`;
+      }
+    }
+    checks+=`<details class="taken"><summary>Show ${26} requirements already marked as taken</summary>
+      ${ALREADY_TAKEN.map(n=>`<label class="req"><input type="checkbox" checked disabled><span>${n}</span></label>`).join("")}
+      <p class="sub">…and ${HIDDEN_DONE} more.</p></details>`;
+  }
+  const opt=(v,cur)=>`<option ${v===cur?"selected":""}>${v}</option>`;
+  return `<h1>Set up your program</h1>
+  <p class="lead">Tell us where you are, then check off anything you've already taken.</p>
+  <div class="grid2">
+    <div><label class="f" for="year">Year</label><select id="year"><option value="">Choose…</option>${["First-year","Sophomore","Junior","Senior"].map(v=>opt(v,S.year)).join("")}</select></div>
+    <div><label class="f" for="grad">Expected graduation</label><select id="grad"><option value="">Choose…</option>${TERMS.map(([v,t])=>`<option value="${v}" ${v===S.grad?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div><label class="f" for="major">Major</label><select id="major"><option value="">Choose…</option>${["Business Administration","Accounting","Economics","Computer Science"].map(v=>opt(v,S.major)).join("")}</select></div>
+    <div><label class="f" for="minor">Minor (optional)</label><select id="minor"><option value="">None</option>${["Economics","Spanish"].map(v=>opt(v,S.minor)).join("")}</select></div>
+  </div>
+  ${S.major==="Business Administration"?`<label class="f">Concentrations</label><div class="checks">${["Finance","Business Analytics","Marketing","Accounting"].map(c=>`<label><input type="checkbox" data-conc="${c}" ${S.conc.includes(c)?"checked":""}> ${c}</label>`).join("")}</div>`:""}
+  ${S.major&&!supported()?`<div class="msg warn">${esc(S.major)} isn't available yet. <a href="#" onclick="return false">Add your courses by hand</a> instead.</div>`:""}
+  ${S.grad&&termIdx()<=CURRENT?`<div class="msg err">Pick a graduation term after Fall 2026.</div>`:""}
+  ${supported()&&tl>0&&l/tl>6?`<div class="msg warn">That's more than 6 courses a term. Check your graduation date with your advisor.</div>`:""}
+  ${supported()?`<div class="count"><span>Still needed</span><b>${l} requirements left over ${tl>0?tl:"–"} term${tl===1?"":"s"}</b></div>`:""}
+  ${checks}
+  ${msgHtml()}
+  <div class="nav"><button class="btn" disabled>Back</button><button class="btn primary" id="next">Continue to courses →</button></div>`;
 }
-function renderDetail(){
-  const x=ALL[sel],d=document.getElementById("detail");
-  d.innerHTML=`<h2>Schedule ${sel+1} of ${ALL.length}</h2>
-    <div class="sub" style="margin:0">${x.late.length?missText(x):"Meets every preference. No classes before 9:00 AM, done by 5:30 PM every day."}</div>
-    <div id="wk"></div>
-    <p class="legend">Striped area: Never (before 9:00 AM). Dashed line: Prefer to finish by 5:30 PM.</p>
-    <table><thead><tr><th>Course</th><th>Section</th><th>Days</th><th>Time</th><th>Room</th><th>Credits</th></tr></thead><tbody>
-    ${x.secs.map(s=>`<tr><td><span class="dot" style="background:${COL[s.ci][1]}"></span>${s.c.code} ${s.c.title}</td><td>${s.sec}</td><td>${s.days}</td><td>${fmt(s.s)}–${fmt(s.e)}</td><td>${s.room}</td><td>${s.c.cr}</td></tr>`).join("")}
-    <tr><td colspan="5"><b>Total</b></td><td><b>${x.secs.reduce((a,s)=>a+s.c.cr,0)}</b></td></tr></tbody></table>
-    <div class="actions"><button class="btn">← Back to time limits</button><button class="btn primary">Save this schedule</button></div>`;
-  week(document.getElementById("wk"),x.secs,440);
+function wireSetup(){
+  for(const k of["year","grad","major","minor"])document.getElementById(k).onchange=e=>{S[k]=e.target.value;S.msg=null;render()};
+  document.querySelectorAll("[data-conc]").forEach(b=>b.onchange=()=>{const c=b.dataset.conc;S.conc=b.checked?[...S.conc,c]:S.conc.filter(x=>x!==c)});
+  document.querySelectorAll("[data-take]").forEach(b=>b.onchange=()=>{const id=b.dataset.take;b.checked?S.taken.add(id):S.taken.delete(id);
+    const base=id.split(":")[0];if(b.checked&&S.picked.has(base))S.picked.delete(base);
+    const r=REQS.find(x=>x.id===base);if(r&&r.course&&b.checked)S.picked.delete(r.course);render()});
+  document.getElementById("next").onclick=()=>{
+    const miss=!S.year?"year":!S.grad?"graduation term":!S.major?"major":null;
+    if(miss){S.msg={type:"err",html:`Choose your ${miss} to continue.`};render();return}
+    if(termIdx()<=CURRENT||!supported())return;
+    go(1);
+  };
 }
-renderList();renderDetail();
+
+/* ---------- Step 2: Courses ---------- */
+function stepCourses(){
+  const need=REQS.filter(r=>!reqDone(r)),c=credits(),pct=Math.min(100,c/S.target*100||0);
+  const row=r=>{
+    const id=r.course||r.id;
+    if(r.core)return `<div class="pick off"><label><input type="checkbox" disabled> ${r.name}</label><span class="tag">Core categories can't be scheduled in v1</span></div>`;
+    if(r.choose)return `<div class="pick off"><label><input type="checkbox" disabled> ${r.name} <span class="sub">(choose one of ${r.choose.length})</span></label><span class="tag">No section data in v1</span></div>`;
+    return `<div class="pick"><label><input type="checkbox" data-pick="${id}" ${S.picked.has(id)?"checked":""}> ${r.name}</label><span class="cr">${r.cr} cr</span></div>`;
+  };
+  return `<h1>Pick next term's courses</h1>
+  <p class="lead">Choose from what you still need. ${left()} requirements left over ${termsLeft()} terms.</p>
+  <div class="target"><label class="f" for="target" style="margin:0">Credit target for Spring 2027</label><input type="number" id="target" min="1" max="21" value="${S.target}"></div>
+  <div class="total">${c} of ${S.target} credits</div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <h2>Still needed</h2>
+  ${need.map(row).join("")}
+  ${msgHtml()}
+  <div class="nav"><button class="btn" id="back">← Back</button><button class="btn primary" id="next">Continue to time limits →</button></div>`;
+}
+function checkOffered(){
+  const gone=[...S.picked].filter(id=>!COURSES[id]);
+  if(gone.length){
+    S.msg={type:"warn",html:gone.map(id=>`<div>${esc(pickName(id))} isn't offered next term. <button class="btn small" data-remove="${id}">Remove it</button></div>`).join("")};
+    render();return false}
+  return true;
+}
+function wireCourses(){
+  document.getElementById("target").oninput=e=>{S.target=Math.max(0,+e.target.value||0);S.msg=null;render();const t=document.getElementById("target");t.focus();t.setSelectionRange(t.value.length,t.value.length)};
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onchange=()=>{b.checked?S.picked.add(b.dataset.pick):S.picked.delete(b.dataset.pick);S.msg=null;render()});
+  document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{S.picked.delete(b.dataset.remove);S.msg=null;render()});
+  document.querySelectorAll("[data-keep]").forEach(b=>b.onclick=()=>{if(checkOffered())go(2)});
+  document.querySelectorAll("[data-change]").forEach(b=>b.onclick=()=>{S.msg=null;render()});
+  document.getElementById("back").onclick=()=>go(0);
+  document.getElementById("next").onclick=()=>{
+    if(!S.picked.size){S.msg={type:"err",html:"Pick at least one course for next term."};render();return}
+    const c=credits();
+    if(c!==S.target){S.msg={type:"warn",html:`You've picked ${c} credits; your target is ${S.target}.<div class="row-btns"><button class="btn small" data-keep>Keep these courses</button><button class="btn small" data-change>Change courses</button></div>`};render();return}
+    if(checkOffered())go(2);
+  };
+}
+
+/* ---------- Step 3: Time limits ---------- */
+function stepTimes(){
+  const list=k=>{const L=S.limits.map((l,i)=>({l,i})).filter(o=>o.l.kind===k);
+    return L.length?L.map(({l,i})=>`<div class="lim ${k}"><span>${esc(l.label)}</span><button data-del="${i}" title="Remove">×</button></div>`).join(""):`<p class="empty">None yet</p>`};
+  return `<h1>When can you be in class?</h1>
+  <p class="lead">"Never" times are hard limits: no schedule will break them. "Prefer" times help rank the schedules.</p>
+  <div class="lims">
+    <div class="limbox"><h3>Never</h3><p>Hard limits</p>${list("never")}</div>
+    <div class="limbox"><h3>Prefer</h3><p>Soft preferences</p>${list("prefer")}</div>
+  </div>
+  <div class="addform">
+    <div><label class="f" for="kind">Type</label><select id="kind"><option value="never">Never</option><option value="prefer">Prefer free</option></select></div>
+    <div><label class="f" for="days">Days</label><select id="days"><option value="MTWRF">Mon–Fri</option><option value="MWF">Mon, Wed, Fri</option><option value="TR">Tue, Thu</option><option value="F">Fri</option></select></div>
+    <div><label class="f" for="from">From</label><input type="time" id="from" value="12:00"></div>
+    <div><label class="f" for="to">To</label><input type="time" id="to" value="13:00"></div>
+    <button class="btn" id="add">Add</button>
+  </div>
+  ${msgHtml()}
+  <div class="nav"><button class="btn" id="back">← Back</button><button class="btn primary" id="next">Build my schedule →</button></div>`;
+}
+function wireTimes(){
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.limits.splice(+b.dataset.del,1);S.msg=null;render()});
+  document.getElementById("add").onclick=()=>{
+    const kind=document.getElementById("kind").value,days=document.getElementById("days").value,from=document.getElementById("from").value,to=document.getElementById("to").value;
+    if(!from||!to||mins(to)<=mins(from)){S.msg={type:"err",html:"End time must be after start time."};render();return}
+    S.limits.push({kind,days,from,to,label:`${kind==="never"?"No classes":"Prefer free"} ${daysTxt(days)} ${fmt(from)}–${fmt(to)}`});
+    S.msg={type:"ok",html:`Saved under "${kind==="never"?"Never":"Prefer"}".`};render();
+  };
+  document.getElementById("back").onclick=()=>go(1);
+  document.getElementById("next").onclick=()=>go(3);
+}
+
+/* ---------- Step 4: Results ---------- */
+function build(){
+  const never=S.limits.filter(l=>l.kind==="never"),prefs=S.limits.filter(l=>l.kind==="prefer");
+  const codes=[...S.picked].filter(id=>COURSES[id]);
+  const allowed=codes.map(code=>COURSES[code].sections.filter(s=>!never.some(l=>hits(s,l))));
+  const blocked=codes.flatMap(code=>COURSES[code].sections.filter(s=>never.some(l=>hits(s,l))));
+  const dead=codes.find((code,i)=>!allowed[i].length);
+  if(dead){const ls=never.filter(l=>COURSES[dead].sections.some(s=>hits(s,l))).map(l=>`“${l.label}”`);return{fail:`Every ${dead} section breaks ${ls.length>1?"one of: ":""}${ls.join(", ")}.`}}
+  let out=[[]];for(const list of allowed){const n=[];for(const p of out)for(const s of list)if(p.every(q=>!clash(q,s)))n.push([...p,s]);out=n}
+  if(!out.length){
+    for(let i=0;i<codes.length;i++)for(let j=i+1;j<codes.length;j++)
+      if(allowed[i].every(a=>allowed[j].every(b=>clash(a,b))))return{fail:`Every ${codes[i]} section you're allowed to take overlaps every allowed ${codes[j]} section.`};
+    return{fail:"The sections left after your hard limits always overlap somewhere."}}
+  const scored=out.map(secs=>{const missed=prefs.filter(p=>secs.some(s=>hits(s,p))).map(p=>({p,by:secs.filter(s=>hits(s,p))}));return{secs,missed,met:prefs.length-missed.length}});
+  scored.sort((a,b)=>b.met-a.met);
+  return{list:scored,prefs,blocked};
+}
+let shown=4;
+function stepResults(){
+  const r=build();
+  const head=`<h1>Your schedules for Spring 2027</h1>`;
+  if(r.fail)return `${head}<div class="msg err"><b>No schedule fits your hard limits.</b><br>${esc(r.fail)}<div class="row-btns"><button class="btn small" data-goto="1">Change courses</button><button class="btn small" data-goto="2">Change time limits</button></div></div>
+    <div class="nav"><button class="btn" id="back">← Back</button><span></span></div>`;
+  const {list,prefs,blocked}=r,best=list.filter(x=>x.met===prefs.length).length,one=list.length===1;
+  const cards=list.slice(0,shown).map((x,i)=>`<div class="card${i===0&&!one?" top":""}">
+    <h3>${one?"Your schedule":`${i===0?"Best match · ":""}Schedule ${i+1}`}<span class="badge ${x.missed.length?"b-warn":"b-good"}">Meets ${x.met} of ${prefs.length} preference${prefs.length===1?"":"s"}</span></h3>
+    ${x.missed.map(m=>`<p class="miss">Misses “${esc(m.p.label)}”: ${m.by.map(s=>`${s.id} runs until ${fmt(s.e)} on ${daysTxt(s.days)}`).join("; ")}</p>`).join("")}
+    <table><thead><tr><th>Course</th><th>Section</th><th>Days</th><th>Time</th><th>Room</th></tr></thead><tbody>
+    ${x.secs.map(s=>`<tr><td>${s.code} ${COURSES[s.code].title}</td><td>${s.sec}</td><td>${daysTxt(s.days)}</td><td>${fmt(s.s)}–${fmt(s.e)}</td><td>${s.room}</td></tr>`).join("")}
+    </tbody></table><div class="foot"><button class="btn${i===0?" primary":""}">Save this schedule</button></div></div>`).join("");
+  return `${head}
+  <p class="lead">${one?"Only one schedule fits, so there's nothing to rank.":`${list.length} schedules fit, best first. ${best} meet${best===1?"s":""} every preference.`}
+  ${blocked.length?`<br>Left out because they break a hard limit: ${blocked.map(s=>`${s.id} (${daysTxt(s.days)} ${fmt(s.s)})`).join(", ")}.`:""}</p>
+  ${cards}
+  ${shown<list.length?`<button class="btn" id="more" style="width:100%">Show ${list.length-shown} more</button>`:""}
+  <div class="nav"><button class="btn" id="back">← Back to time limits</button><span></span></div>`;
+}
+function wireResults(){
+  document.getElementById("back").onclick=()=>go(2);
+  const m=document.getElementById("more");if(m)m.onclick=()=>{shown=Infinity;render()};
+  document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>go(+b.dataset.goto));
+}
+
+/* ---------- Render ---------- */
+function render(){
+  document.getElementById("steps").innerHTML=STEPS.map((t,i)=>`<li class="${i===S.step?"now":i<=S.maxStep?"done":""}"><button data-step="${i}" ${i>S.maxStep||i===S.step?"disabled":""}>${i+1}. ${t}</button></li>`).join("");
+  document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>go(+b.dataset.step));
+  const P=document.getElementById("panel");
+  P.innerHTML=[stepSetup,stepCourses,stepTimes,stepResults][S.step]();
+  [wireSetup,wireCourses,wireTimes,wireResults][S.step]();
+}
+render();
 </script>
 </body>
 </html>
