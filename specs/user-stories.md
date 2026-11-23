@@ -23,7 +23,7 @@ Acceptance criteria:
 - WHEN the student sets a soft preference, for example "Prefer to finish by 5:30 PM", THE SYSTEM SHALL save it and show it under "Prefer".
 - WHEN a time range's end time is at or before its start time THE SYSTEM SHALL not save it and show "End time must be after start time."
 
-### S3 (FR-1, FR-4, FR-5): Get my best schedules
+### S3 (FR-1, FR-4, FR-5, FR-11, FR-12): Get my best schedules
 As a **student**, I want **to pick next term's courses and get schedules built for me and ranked by my preferences** so that **I don't spend 3 to 5 hours trying combinations by hand**.
 
 Acceptance criteria:
@@ -32,6 +32,11 @@ Acceptance criteria:
 - IF the picked courses' credits are above or below the target THE SYSTEM SHALL show "You've picked <total> credits; your target is <target>" and still let the student build schedules.
 - WHEN the student clicks "Build my schedule" with no courses picked THE SYSTEM SHALL show "Pick at least one course for next term."
 - IF a picked course has no sections next term THE SYSTEM SHALL show "<course> isn't offered next term" and let the student remove it.
-- WHEN the student clicks "Build my schedule" THE SYSTEM SHALL show only schedules that include one section of every course picked for next term, have no overlapping sections, and break no hard limit.
+- WHEN the student clicks "Build my schedule" THE SYSTEM SHALL show only schedules that include one section of every course picked for next term, have no overlapping sections, and break no hard limit, except that a course whose only section breaks a hard limit is included and marked "* Only section offered".
 - WHEN more than one schedule fits THE SYSTEM SHALL list them best first by how many soft preferences each meets, and show which preferences each one misses.
 - IF no schedule fits THE SYSTEM SHALL show "No schedule fits your hard limits" and name the course and limit that conflict.
+- WHEN the student clicks the left or right arrow THE SYSTEM SHALL show the previous or next schedule on the calendar and "Schedule <n> of <total>".
+- WHEN the student swaps to a section that overlaps another class THE SYSTEM SHALL show "This overlaps with another section" with Acknowledge, which keeps the swap, and Undo, which restores the previous section.
+- WHEN the student swaps to a section that breaks a hard limit or soft preference THE SYSTEM SHALL show "This contradicts a preference/limit" with Acknowledge and Undo.
+- WHEN the student clicks the star on a schedule THE SYSTEM SHALL add it to Favorites, and the Favorites list SHALL show every starred schedule.
+- WHEN the student saves a change in a sidebar pop-up THE SYSTEM SHALL rebuild the schedules and update the calendar.
