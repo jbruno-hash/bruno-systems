@@ -159,6 +159,88 @@ describe("swapping sections in the right panel (FR-11)", () => {
   });
 });
 
+describe("swap alerts (S3-10, S3-11)", () => {
+  const panelFor = (code: string) => within(screen.getByRole("complementary", { name: "Sections" })).getByRole("region", { name: code });
+  const pick = (code: string, id: string) =>
+    fireEvent.click(within(panelFor(code)).getByRole("button", { name: new RegExp(`^${code}-${id},`) }));
+  const chosenId = (code: string) => within(panelFor(code)).getByRole("button", { pressed: true }).getAttribute("aria-label")!.split(",")[0];
+  const dialog = () => screen.queryByRole("alertdialog");
+
+  /** BFIN 322-02 (MWF 10:00) and BFIN 423-01 (TR 1:15) under both preset limits. */
+  function setUp() {
+    finishSetup(["BFIN 322", "BFIN 423"]);
+    render(<ResultsPage />);
+    pick("BFIN 322", "02"); // make sure the starting point is known
+    pick("BFIN 423", "01");
+    while (dialog()) fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
+    expect([chosenId("BFIN 322"), chosenId("BFIN 423")]).toEqual(["BFIN 322-02", "BFIN 423-01"]);
+  }
+
+  test("a clean swap shows no alert", () => {
+    finishSetup(["BFIN 322", "BFIN 423"], []);
+    render(<ResultsPage />);
+    pick("BFIN 423", "02");
+    expect(dialog()).toBeNull();
+  });
+
+  test("an overlapping swap alerts; Acknowledge keeps it", () => {
+    setUp();
+    pick("BFIN 322", "03"); // TR 1:15, same as BFIN 423-01
+    expect(within(dialog()!).getByRole("heading").textContent).toBe("This overlaps with another section");
+    expect(dialog()!.textContent).toContain("BFIN 322-03 overlaps BFIN 423-01 on Tue, Thu.");
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
+    expect(dialog()).toBeNull();
+    expect(chosenId("BFIN 322")).toBe("BFIN 322-03");
+  });
+
+  test("Undo restores the previous section", () => {
+    setUp();
+    pick("BFIN 322", "03");
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(dialog()).toBeNull();
+    expect(chosenId("BFIN 322")).toBe("BFIN 322-02");
+  });
+
+  test("breaking a limit alerts 'This contradicts a preference/limit'", () => {
+    setUp();
+    pick("BFIN 322", "01"); // MWF 8:00 AM
+    expect(within(dialog()!).getByRole("heading").textContent).toBe("This contradicts a preference/limit");
+    expect(dialog()!.textContent).toContain("BFIN 322-01 breaks your limit “No classes before 9:00 AM”.");
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(chosenId("BFIN 322")).toBe("BFIN 322-02");
+  });
+
+  test("breaking a preference alerts too", () => {
+    setUp();
+    pick("BFIN 423", "02"); // MW until 7:00 PM
+    expect(dialog()!.textContent).toContain("BFIN 423-02 breaks your preference “Prefer to finish by 5:30 PM”.");
+  });
+
+  test("overlap and contradiction show one after the other; Undo on the second still restores", () => {
+    finishSetup(["BFIN 322", "ECON 355"]);
+    render(<ResultsPage />);
+    pick("BFIN 322", "02");
+    pick("ECON 355", "01"); // MWF 8:00, breaks before-9
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
+    expect(chosenId("ECON 355")).toBe("ECON 355-01");
+    pick("BFIN 322", "01"); // MWF 8:00: overlaps ECON 355-01 and breaks before-9
+    expect(within(dialog()!).getByRole("heading").textContent).toBe("This overlaps with another section");
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
+    expect(within(dialog()!).getByRole("heading").textContent).toBe("This contradicts a preference/limit");
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(dialog()).toBeNull();
+    expect(chosenId("BFIN 322")).toBe("BFIN 322-02");
+  });
+
+  test("Escape means Undo", () => {
+    setUp();
+    pick("BFIN 322", "03");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(dialog()).toBeNull();
+    expect(chosenId("BFIN 322")).toBe("BFIN 322-02");
+  });
+});
+
 describe("Only section offered (S3-6)", () => {
   test("BFIN 324's 7:30 AM section is kept and marked, instead of no fit", () => {
     finishSetup(["BFIN 322", "BFIN 324"]); // BFIN 324's only section is TR 7:30 AM

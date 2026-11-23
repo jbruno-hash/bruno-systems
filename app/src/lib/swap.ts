@@ -2,7 +2,7 @@
 // Swaps are always allowed (spec "Decisions already made"), but the student is told when the new
 // section overlaps another class or breaks one of their hard limits or soft preferences.
 import { sectionHitsLimit } from "./limits";
-import { blocksOverlap } from "./time";
+import { blocksOverlap, dayLetters, daysText } from "./time";
 import type { Section, TimeLimit } from "./types";
 
 export interface SwapCheck {
@@ -27,4 +27,34 @@ export function checkSwap(sections: Section[], next: Section, limits: TimeLimit[
 /** Sections in the schedule that overlap at least one other section (shown side by side on the calendar). */
 export function overlappingSections(sections: Section[]): Section[] {
   return sections.filter((a) => sections.some((b) => b !== a && blocksOverlap(a, b)));
+}
+
+export interface SwapAlert {
+  title: string;
+  details: string[];
+}
+
+const name = (s: Section) => `${s.courseCode}-${s.sectionId}`;
+
+/** The alerts to show for a swap, overlap first, in the spec's exact wording. Empty when the swap is clean. */
+export function swapAlerts(next: Section, check: SwapCheck): SwapAlert[] {
+  const alerts: SwapAlert[] = [];
+  if (check.overlaps.length > 0) {
+    alerts.push({
+      title: "This overlaps with another section",
+      details: check.overlaps.map((o) => {
+        const shared = dayLetters(next.days).filter((d) => dayLetters(o.days).includes(d)).join("");
+        return `${name(next)} overlaps ${name(o)} on ${daysText(shared)}.`;
+      }),
+    });
+  }
+  if (check.contradicts.length > 0) {
+    alerts.push({
+      title: "This contradicts a preference/limit",
+      details: check.contradicts.map(
+        (l) => `${name(next)} breaks your ${l.kind === "hard" ? "limit" : "preference"} “${l.label}”.`,
+      ),
+    });
+  }
+  return alerts;
 }

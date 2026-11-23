@@ -1,9 +1,12 @@
 "use client";
 // Steps through the ranked schedules one at a time on the calendar (S3-7, S3-9),
 // and lets the student swap sections in the shown schedule from the right panel (FR-11).
+// A swap that overlaps a class or breaks a limit/preference shows an alert (S3-10, S3-11).
 import { useState } from "react";
 import { describeException, describeMiss, softLimits, toSchedule } from "@/lib/scheduler";
+import { checkSwap, swapAlerts, type SwapAlert } from "@/lib/swap";
 import type { Schedule, Section, TimeLimit } from "@/lib/types";
+import AlertDialog from "./AlertDialog";
 import SectionPanel from "./SectionPanel";
 import WeekCalendar from "./WeekCalendar";
 
@@ -25,9 +28,29 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
   // An edited schedule is re-checked so its misses and exceptions stay accurate.
   const current = edited ? toSchedule(edited, limits) : schedules[position];
 
+  // A swap waiting on its alerts: the swap is already on the calendar, and Undo puts `previous` back.
+  const [pending, setPending] = useState<{ position: number; previous?: Section[]; alerts: SwapAlert[] } | null>(null);
+
   const swap = (section: Section) => {
-    const sections = current.sections.map((s) => (s.courseCode === section.courseCode ? section : s));
-    setEdits((e) => ({ ...e, [position]: sections }));
+    const check = checkSwap(current.sections, section, limits);
+    const alerts = swapAlerts(section, check);
+    if (alerts.length > 0) setPending({ position, previous: edited, alerts });
+    setEdits((e) => ({ ...e, [position]: check.sections }));
+  };
+
+  // Acknowledge: on to the next alert, or keep the swap after the last one.
+  const acknowledge = () => setPending((p) => (p && p.alerts.length > 1 ? { ...p, alerts: p.alerts.slice(1) } : null));
+
+  // Undo: restore the sections from before the swap.
+  const undo = () => {
+    if (!pending) return;
+    const { position: at, previous } = pending;
+    setEdits((e) => {
+      const rest = { ...e };
+      delete rest[at];
+      return previous ? { ...rest, [at]: previous } : rest;
+    });
+    setPending(null);
   };
 
   const softCount = softLimits(limits).length;
@@ -80,6 +103,15 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
             <li key={`${e.section.courseCode}:${e.limit.id}`}>{describeException(e)}</li>
           ))}
         </ul>
+      )}
+
+      {pending && (
+        <AlertDialog
+          title={pending.alerts[0].title}
+          details={pending.alerts[0].details}
+          onAcknowledge={acknowledge}
+          onUndo={undo}
+        />
       )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { sectionName, sectionsFor } from "@/data/sections";
 import { PRESETS } from "./limits";
-import { checkSwap, overlappingSections } from "./swap";
+import { checkSwap, overlappingSections, swapAlerts } from "./swap";
 import type { Section } from "./types";
 
 const [before9, finishBy530] = PRESETS;
@@ -55,5 +55,37 @@ describe("overlappingSections", () => {
     expect(overlappingSections(schedule)).toEqual([]);
     const clashing = checkSwap(schedule, section("BFIN 322", "03"), []).sections;
     expect(names(overlappingSections(clashing))).toEqual(["BFIN 322-03", "BFIN 423-01"]);
+  });
+});
+
+describe("swapAlerts", () => {
+  const alertsFor = (sections: Section[], next: Section) => swapAlerts(next, checkSwap(sections, next, limits));
+
+  test("no alerts for a clean swap", () => {
+    expect(swapAlerts(section("BFIN 423", "02"), checkSwap(schedule, section("BFIN 423", "02"), []))).toEqual([]);
+  });
+
+  test("an overlap names both classes and the shared days", () => {
+    expect(alertsFor(schedule, section("BFIN 322", "03"))).toEqual([
+      { title: "This overlaps with another section", details: ["BFIN 322-03 overlaps BFIN 423-01 on Tue, Thu."] },
+    ]);
+  });
+
+  test("a hard limit and a soft preference are worded differently", () => {
+    expect(alertsFor(schedule, section("BFIN 322", "01"))[0]).toEqual({
+      title: "This contradicts a preference/limit",
+      details: ["BFIN 322-01 breaks your limit “No classes before 9:00 AM”."],
+    });
+    expect(alertsFor(schedule, section("BFIN 423", "02"))[0].details).toEqual([
+      "BFIN 423-02 breaks your preference “Prefer to finish by 5:30 PM”.",
+    ]);
+  });
+
+  test("overlap comes first when both apply", () => {
+    const withEcon01 = [section("BFIN 322", "02"), section("ECON 355", "01")];
+    expect(alertsFor(withEcon01, section("BFIN 322", "01")).map((a) => a.title)).toEqual([
+      "This overlaps with another section",
+      "This contradicts a preference/limit",
+    ]);
   });
 });
