@@ -18,23 +18,10 @@ interface Props {
 const heading = "mt-6 mb-1 text-xs font-semibold tracking-wider text-muted uppercase";
 const nameOf = (code: string) => (findCourse(code) ? `${code} · ${findCourse(code)!.title}` : code);
 
-export default function NextTermStep({ profile, taken, manualCourses, plan, onChange }: Props) {
-  const rows = pickRows(profile, taken, manualCourses);
-  const picked = plan.pickedCourseCodes;
-  const total = totalCredits(picked);
+/** The credit target box and the running total with its bar (S3-2). Also the Credit total pop-up. */
+export function CreditTarget({ plan, onChange }: { plan: NextTermPlan; onChange: (plan: NextTermPlan) => void }) {
+  const total = totalCredits(plan.pickedCourseCodes);
   const percent = plan.creditTarget > 0 ? Math.min(100, (total / plan.creditTarget) * 100) : 0;
-
-  const pickBox = (code: string, row: PickRow) => (
-    <label key={code} className="flex flex-1 items-center gap-2.5">
-      <input
-        type="checkbox"
-        checked={picked.includes(code)}
-        onChange={(e) => onChange(setPicked(plan, code, e.target.checked, row.kind === "chooseOne" ? row.requirement : undefined))}
-      />
-      {nameOf(code)}
-    </label>
-  );
-
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
@@ -57,6 +44,28 @@ export default function NextTermStep({ profile, taken, manualCourses, plan, onCh
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-line">
         <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
       </div>
+    </div>
+  );
+}
+
+export default function NextTermStep({ profile, taken, manualCourses, plan, onChange }: Props) {
+  const rows = pickRows(profile, taken, manualCourses);
+  const picked = plan.pickedCourseCodes;
+
+  const pickBox = (code: string, row: PickRow) => (
+    <label key={code} className="flex flex-1 items-center gap-2.5">
+      <input
+        type="checkbox"
+        checked={picked.includes(code)}
+        onChange={(e) => onChange(setPicked(plan, code, e.target.checked, row.kind === "chooseOne" ? row.requirement : undefined))}
+      />
+      {nameOf(code)}
+    </label>
+  );
+
+  return (
+    <div>
+      <CreditTarget plan={plan} onChange={onChange} />
 
       <h2 className={heading}>Next term</h2>
       {picked.length === 0 ? (

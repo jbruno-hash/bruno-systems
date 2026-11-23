@@ -46,7 +46,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 33: Left sidebar with 4 buttons showing live values (spec sidebar)
 - [x] Task 34: Pop-up shell: Save rebuilds and updates the calendar, Cancel discards (S3-13)
 - [x] Task 35: Course picker pop-up (S3-1…S3-5, S3-13)
-- [ ] Task 36: Credit total pop-up (S3-2, S3-3, S3-13)
+- [x] Task 36: Credit total pop-up (S3-2, S3-3, S3-13)
 - [ ] Task 37: Requirements-left pop-up (S1-2, S3-13)
 - [ ] Task 38: Preferences pop-up (S2-1…S2-3, S3-13)
 - [ ] Task 39: Favorites logic: toggle and save in localStorage including swaps, with tests (S3-12)

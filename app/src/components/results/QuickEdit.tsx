@@ -2,7 +2,7 @@
 // The sidebar pop-ups (S3-13). Each one edits a draft copy of the saved data, reusing a setup
 // step's form. Save checks the draft, writes it, and closes; Cancel throws the draft away.
 import { type ReactNode, useState } from "react";
-import NextTermStep from "@/components/wizard/NextTermStep";
+import NextTermStep, { CreditTarget } from "@/components/wizard/NextTermStep";
 import { checkNextTermStep } from "@/components/wizard/nextTermChecks";
 import { type CheckResult, type ProblemAction, problemsFrom } from "@/components/wizard/steps";
 import { setPicked } from "@/lib/nextTerm";
@@ -30,7 +30,18 @@ const EDITORS: Record<PopupKind, Editor> = {
     check: (d, accepted, change) =>
       checkNextTermStep(d, accepted, (code) => change((old) => ({ plan: setPicked(old.plan, code, false) }))),
   },
-  credits: { body: () => <p className="text-muted">Coming soon.</p> },
+  // The credit target and running total, with step 4's credit checks (S3-2, S3-3).
+  credits: {
+    body: (d, change) => (
+      <>
+        <CreditTarget plan={d.plan} onChange={(plan) => change({ plan })} />
+        <p className="mt-3 text-sm text-muted">
+          Picked: {d.plan.pickedCourseCodes.length > 0 ? d.plan.pickedCourseCodes.join(", ") : "nothing yet"}
+        </p>
+      </>
+    ),
+    check: (d, accepted) => checkNextTermStep(d, accepted),
+  },
   requirements: { body: () => <p className="text-muted">Coming soon.</p> },
   preferences: { body: () => <p className="text-muted">Coming soon.</p> },
 };

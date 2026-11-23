@@ -189,6 +189,49 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
   });
 });
 
+describe("Credit total pop-up (S3-2, S3-3, S3-13)", () => {
+  const openCredits = () => fireEvent.click(screen.getByRole("button", { name: /Credit total/ }));
+  const dialog = () => screen.getByRole("dialog", { name: "Credit total" });
+  const target = () => within(dialog()).getByLabelText("Credit target for Spring 2027");
+  const save = () => fireEvent.click(within(dialog()).getByRole("button", { name: "Save" }));
+
+  test("changing the target updates the running total; Save stores it", () => {
+    finishSetup(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
+    updateData({ plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"] } });
+    render(<ResultsPage />);
+    openCredits();
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("12 of 15 credits");
+    fireEvent.change(target(), { target: { value: "12" } });
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("12 of 12 credits");
+    save();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByTestId("sidebar-credits").textContent).toBe("12 of 12 credits");
+    expect(getData().plan.creditTarget).toBe(12);
+  });
+
+  test("a target that doesn't match warns first (S3-3)", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    openCredits();
+    fireEvent.change(target(), { target: { value: "18" } });
+    save();
+    expect(within(dialog()).getByRole("alert").textContent).toContain("You've picked 15 credits; your target is 18.");
+    fireEvent.click(screen.getByRole("button", { name: "Keep these courses" }));
+    expect(screen.getByTestId("sidebar-credits").textContent).toBe("15 of 18 credits");
+  });
+
+  test("an empty target can't be saved", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    openCredits();
+    fireEvent.change(target(), { target: { value: "" } });
+    save();
+    expect(within(dialog()).getByRole("alert").textContent).toBe("Enter a credit target for next term.");
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Cancel" }));
+    expect(getData().plan.creditTarget).toBe(15);
+  });
+});
+
 describe("stepping through schedules (S3-7, S3-9)", () => {
   const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
   const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;
