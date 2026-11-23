@@ -24,6 +24,8 @@ function fillValidProfile() {
       concentrations: ["Finance", "Business Analytics"],
       minors: [],
     },
+    // 5 offered courses = 15 credits, matching the default target, so step 4 passes too
+    plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"] },
   });
 }
 
@@ -285,7 +287,7 @@ describe("step 3: adding courses by hand (S1-8)", () => {
 describe("step 4: next term's courses", () => {
   beforeEach(() => {
     fillValidProfile();
-    updateData({ wizardStep: 4 });
+    updateData({ wizardStep: 4, plan: { creditTarget: 15, pickedCourseCodes: [] } });
   });
   const total = () => screen.getByTestId("credit-total").textContent;
   const nextTermList = () => screen.queryByRole("list", { name: "Next term" })?.textContent ?? "";
@@ -329,5 +331,68 @@ describe("step 4: next term's courses", () => {
     updateData({ profile: { ...getData().profile, major: "Economics" }, manualCourses: ["ECON 355"] });
     render(<SetupPage />);
     expect(screen.getByLabelText("ECON 355 · Regression Analysis")).toBeDefined();
+  });
+});
+
+describe("step 4 checks on Next", () => {
+  const pick = (codes: string[], creditTarget = 15) => {
+    fillValidProfile();
+    updateData({ wizardStep: 4, plan: { creditTarget, pickedCourseCodes: codes } });
+  };
+  const five = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"];
+
+  test("no courses picked: Pick at least one course for next term. (S3-4)", () => {
+    pick([]);
+    render(<SetupPage />);
+    click(/^Next →$/);
+    expect(alerts()).toEqual(["Pick at least one course for next term."]);
+    expect(screen.getByText("Step 4 of 5")).toBeDefined();
+  });
+
+  test("credits off target: warning, and Change courses stays to edit (S3-3)", () => {
+    pick(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
+    render(<SetupPage />);
+    click(/^Next →$/);
+    expect(alerts()[0]).toContain("You've picked 12 credits; your target is 15.");
+    click(/Change courses/);
+    expect(alerts()).toEqual([]);
+    expect(screen.getByText("Step 4 of 5")).toBeDefined();
+  });
+
+  test("credits off target: Keep these courses still goes on (S3-3)", () => {
+    pick(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
+    render(<SetupPage />);
+    click(/^Next →$/);
+    click(/Keep these courses/);
+    expect(screen.getByText("Step 5 of 5")).toBeDefined();
+  });
+
+  test("credits on target go straight on", () => {
+    pick(five);
+    render(<SetupPage />);
+    click(/^Next →$/);
+    expect(screen.getByText("Step 5 of 5")).toBeDefined();
+  });
+
+  test("a course with no sections: isn't offered next term, with Remove it (S3-5)", () => {
+    pick(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BFIN 426"]);
+    render(<SetupPage />);
+    click(/^Next →$/);
+    expect(alerts()[0]).toContain("BFIN 426 isn't offered next term.");
+    expect(screen.getByText("Step 4 of 5")).toBeDefined();
+    click(/Remove it/);
+    expect(getData().plan.pickedCourseCodes).not.toContain("BFIN 426");
+    // Now 12 of 15 credits, so the credit warning shows next
+    expect(alerts()[0]).toContain("You've picked 12 credits; your target is 15.");
+    click(/Keep these courses/);
+    expect(screen.getByText("Step 5 of 5")).toBeDefined();
+  });
+
+  test("Build my schedule with nothing picked shows the same message (S3-4)", () => {
+    fillValidProfile();
+    updateData({ wizardStep: 5, plan: { creditTarget: 15, pickedCourseCodes: [] } });
+    render(<SetupPage />);
+    click(/Build my schedule/);
+    expect(alerts()).toEqual(["Pick at least one course for next term."]);
   });
 });

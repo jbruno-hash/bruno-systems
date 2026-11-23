@@ -8,6 +8,7 @@ import { updateData, useAppData } from "@/state/store";
 import ChecklistStep from "./ChecklistStep";
 import ManualCourses from "./ManualCourses";
 import NextTermStep from "./NextTermStep";
+import { checkNextTermStep } from "./nextTermChecks";
 import ProgramStep from "./ProgramStep";
 import YearStep from "./YearStep";
 
@@ -70,10 +71,33 @@ export interface WizardStep {
   lead: string;
   /** The step's form, as a component. */
   body: ComponentType;
-  /** Returns a message when the student can't continue yet, or null when they can. Shown after Next is clicked. */
-  check?: (data: AppData) => string | null;
+  /**
+   * What stops the student from leaving the step: a message, a list of problems, or null when
+   * they can continue. Shown after Next is clicked. `accepted` holds warnings they chose to keep.
+   */
+  check?: (data: AppData, accepted: string[]) => CheckResult;
   /** A problem to show right away, without waiting for Next (e.g. a past graduation term). */
-  liveCheck?: (data: AppData) => string | null;
+  liveCheck?: (data: AppData) => CheckResult;
+}
+
+/** A button inside a step's message. */
+export type ProblemAction =
+  | { label: string; kind: "accept"; id: string } // accept the warning and continue, e.g. "Keep these courses"
+  | { label: string; kind: "dismiss" } // close the message, e.g. "Change courses"
+  | { label: string; kind: "run"; run: () => void }; // do something, e.g. "Remove it"
+
+export interface StepProblem {
+  text: string;
+  tone?: "bad" | "warn"; // red (default) or amber
+  actions?: ProblemAction[];
+}
+
+export type CheckResult = string | StepProblem[] | null | undefined;
+
+/** Turns any check result into a list of problems (empty when the step is fine). */
+export function problemsFrom(result: CheckResult): StepProblem[] {
+  if (!result) return [];
+  return typeof result === "string" ? [{ text: result }] : result;
 }
 
 const comingSoon = (task: string) =>
@@ -112,11 +136,14 @@ export const STEPS: WizardStep[] = [
     title: "Pick next term's courses",
     lead: "Set a credit target, then choose from what you still need.",
     body: NextTermStepBody,
+    check: (data, accepted) => checkNextTermStep(data, accepted),
   },
   {
     name: "Limits",
     title: "When can you be in class?",
     lead: '"Never" times are hard limits: no schedule will break them. "Prefer" times help rank the schedules.',
     body: comingSoon("Task 17"),
+    // S3-4: in case every course was unpicked after leaving step 4
+    check: (data) => (data.plan.pickedCourseCodes.length === 0 ? "Pick at least one course for next term." : null),
   },
 ];
