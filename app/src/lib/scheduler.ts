@@ -73,3 +73,53 @@ export function rankSchedules(schedules: Schedule[]): Schedule[] {
 export function buildRankedSchedules(courseCodes: string[], limits: TimeLimit[]): Schedule[] {
   return rankSchedules(buildSchedules(courseCodes, limits).map((sections) => toSchedule(sections, limits)));
 }
+
+/** What the student sees when no schedule fits (S3-8): which course and limit, or which courses, conflict. */
+export interface NoFitReason {
+  text: string;
+  courses: string[];
+  limits: TimeLimit[];
+}
+
+const quoted = (limits: TimeLimit[]) => limits.map((l) => `“${l.label}”`).join(" or ");
+
+/** Why buildSchedules found nothing. Returns null when at least one schedule fits. */
+export function explainNoFit(courseCodes: string[], limits: TimeLimit[]): NoFitReason | null {
+  if (courseCodes.length === 0 || buildSchedules(courseCodes, limits).length > 0) return null;
+
+  // 1. A course with no sections at all (step 4 normally stops this before building).
+  for (const code of courseCodes) {
+    if (sectionsFor(code).length === 0) return { text: `${code} isn't offered next term.`, courses: [code], limits: [] };
+  }
+
+  // 2. A course whose every section breaks a hard limit.
+  for (const code of courseCodes) {
+    if (allowedSections(code, limits).length === 0) {
+      const sections = sectionsFor(code);
+      const blocking = hardLimits(limits).filter((l) => sections.some((s) => sectionHitsLimit(s, l)));
+      const every = sections.length === 1 ? `${code}'s only section breaks` : `Every ${code} section breaks`;
+      return { text: `${every} ${quoted(blocking)}.`, courses: [code], limits: blocking };
+    }
+  }
+
+  // 3. Two courses whose allowed sections always overlap.
+  for (let i = 0; i < courseCodes.length; i++) {
+    for (let j = i + 1; j < courseCodes.length; j++) {
+      const [a, b] = [courseCodes[i], courseCodes[j]];
+      if (buildSchedules([a, b], limits).length === 0) {
+        return {
+          text: `Every ${a} section you can take overlaps every ${b} section you can take.`,
+          courses: [a, b],
+          limits: [],
+        };
+      }
+    }
+  }
+
+  // 4. Only three or more courses together clash.
+  return {
+    text: "The sections left after your hard limits always overlap somewhere. Try removing a course or a limit.",
+    courses: [],
+    limits: [],
+  };
+}
