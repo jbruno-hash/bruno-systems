@@ -1,17 +1,29 @@
+"use client";
 // The five setup steps, in the order specs/v1-spec.md gives them.
 // Tasks 9–17 fill in each step's body and its check.
-import type { ReactNode } from "react";
+import type { ComponentType } from "react";
+import { checkYearStep, graduationTermProblem } from "@/lib/setupChecks";
 import type { AppData } from "@/state/appData";
+import { updateData, useAppData } from "@/state/store";
+import YearStep from "./YearStep";
+
+/** Step 1 wired to the saved data. */
+function YearStepBody() {
+  const { profile } = useAppData();
+  return <YearStep profile={profile} onChange={(p) => updateData({ profile: p })} />;
+}
 
 export interface WizardStep {
   /** Short name for the step indicator. */
   name: string;
   title: string;
   lead: string;
-  /** The step's form. */
-  body: () => ReactNode;
-  /** Returns a message when the student can't continue yet, or null when they can. */
+  /** The step's form, as a component. */
+  body: ComponentType;
+  /** Returns a message when the student can't continue yet, or null when they can. Shown after Next is clicked. */
   check?: (data: AppData) => string | null;
+  /** A problem to show right away, without waiting for Next (e.g. a past graduation term). */
+  liveCheck?: (data: AppData) => string | null;
 }
 
 const comingSoon = (task: string) =>
@@ -28,7 +40,9 @@ export const STEPS: WizardStep[] = [
     name: "Year",
     title: "Your year and graduation",
     lead: "Tell us where you are so we can count the terms you have left.",
-    body: comingSoon("Task 9"),
+    body: YearStepBody,
+    check: (data) => checkYearStep(data.profile),
+    liveCheck: (data) => graduationTermProblem(data.profile),
   },
   {
     name: "Program",

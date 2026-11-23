@@ -8,26 +8,35 @@ const btn = "rounded-lg border px-4 py-2 font-semibold";
 
 export default function SetupPage() {
   const data = useAppData();
-  const [message, setMessage] = useState<string | null>(null);
+  // After the student clicks Next once, the step's check runs on every change,
+  // so its message updates or disappears as soon as they fix the field.
+  const [triedNext, setTriedNext] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const stepNumber = Math.min(Math.max(data.wizardStep, 1), STEPS.length); // 1 to 5
   const step = STEPS[stepNumber - 1];
   const isLast = stepNumber === STEPS.length;
+  const StepBody = step.body; // a component, so each step's form keeps its own React state
+
+  // Live problems show right away; the step's check shows after Next is clicked.
+  const messages = [...new Set([step.liveCheck?.(data), triedNext ? step.check?.(data) : null])].filter(
+    (m): m is string => !!m,
+  );
 
   function goTo(n: number) {
-    setMessage(null);
+    setTriedNext(false);
+    setNotice(null);
     updateData({ wizardStep: n });
     window.scrollTo(0, 0);
   }
 
   function next() {
-    const problem = step.check?.(data) ?? null;
-    if (problem) {
-      setMessage(problem);
+    if (step.check?.(data)) {
+      setTriedNext(true);
       return;
     }
     if (isLast) {
-      setMessage("Building schedules arrives in Task 18.");
+      setNotice("Building schedules arrives in Task 18.");
       return;
     }
     goTo(stepNumber + 1);
@@ -68,13 +77,14 @@ export default function SetupPage() {
         <h1 className="mt-1 text-2xl font-bold">{step.title}</h1>
         <p className="mt-1 mb-5 text-muted">{step.lead}</p>
 
-        {step.body()}
+        <StepBody key={stepNumber} />
 
-        {message && (
-          <p role="alert" className="mt-4 rounded-lg bg-bad-soft px-3 py-2.5 text-sm text-bad">
-            {message}
+        {messages.map((m) => (
+          <p key={m} role="alert" className="mt-4 rounded-lg bg-bad-soft px-3 py-2.5 text-sm text-bad">
+            {m}
           </p>
-        )}
+        ))}
+        {notice && <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2.5 text-sm text-accent">{notice}</p>}
 
         <div className="mt-6 flex flex-wrap justify-between gap-3">
           <button

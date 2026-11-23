@@ -11,8 +11,25 @@ afterEach(cleanup);
 
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 const click = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const alerts = () => screen.queryAllByRole("alert").map((a) => a.textContent);
+const choose = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+/** A student who has finished every step's required fields, so Next always works. */
+function fillValidProfile() {
+  updateData({
+    profile: {
+      year: "Junior",
+      graduationTerm: "Spring 2028",
+      major: "Business Administration",
+      concentrations: ["Finance", "Business Analytics"],
+      minors: [],
+    },
+  });
+}
 
 describe("setup wizard shell", () => {
+  beforeEach(fillValidProfile);
+
   test("starts on step 1 of 5 with Back hidden", () => {
     render(<SetupPage />);
     expect(screen.getByText("Step 1 of 5")).toBeDefined();
@@ -57,5 +74,48 @@ describe("setup wizard shell", () => {
     expect((screen.getByRole("button", { name: /5\. Limits/ }) as HTMLButtonElement).disabled).toBe(true);
     click(/1\. Year/);
     expect(heading()).toBe("Your year and graduation");
+  });
+});
+
+describe("step 1: year and graduation term", () => {
+  test("Next with nothing chosen stays on the page and asks for the year (S1-5)", () => {
+    render(<SetupPage />);
+    click(/^Next →$/);
+    expect(screen.getByText("Step 1 of 5")).toBeDefined();
+    expect(alerts()).toEqual(["Choose your year to continue."]);
+  });
+
+  test("the message moves on to the graduation term once a year is chosen (S1-5)", () => {
+    render(<SetupPage />);
+    click(/^Next →$/);
+    choose("Year", "Junior");
+    expect(alerts()).toEqual(["Choose your graduation term to continue."]);
+  });
+
+  test("picking the current term shows the message right away and blocks Next (S1-6)", () => {
+    render(<SetupPage />);
+    choose("Year", "Junior");
+    choose("Expected graduation", "Fall 2026");
+    expect(alerts()).toEqual(["Pick a graduation term after Fall 2026."]);
+    click(/^Next →$/);
+    expect(screen.getByText("Step 1 of 5")).toBeDefined();
+  });
+
+  test("graduation menu shows May/Dec labels", () => {
+    render(<SetupPage />);
+    const options = [...(screen.getByLabelText("Expected graduation") as HTMLSelectElement).options].map((o) => o.text);
+    expect(options).toContain("May 2028");
+    expect(options).toContain("Dec 2026");
+  });
+
+  test("a valid choice shows terms left, saves, and Next goes to step 2", () => {
+    render(<SetupPage />);
+    choose("Year", "Junior");
+    choose("Expected graduation", "Spring 2028");
+    expect(alerts()).toEqual([]);
+    expect(screen.getByText("3 terms left: Spring 2027 through Spring 2028")).toBeDefined();
+    expect(getData().profile).toMatchObject({ year: "Junior", graduationTerm: "Spring 2028" });
+    click(/^Next →$/);
+    expect(screen.getByText("Step 2 of 5")).toBeDefined();
   });
 });
