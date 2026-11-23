@@ -90,13 +90,15 @@ export interface WizardStep {
 /** A button inside a step's message. */
 export type ProblemAction =
   | { label: string; kind: "accept"; id: string } // accept the warning and continue, e.g. "Keep these courses"
-  | { label: string; kind: "dismiss" } // close the message, e.g. "Change courses"
-  | { label: string; kind: "run"; run: () => void }; // do something, e.g. "Remove it"
+  | { label: string; kind: "remove"; code: string } // take a course out of next term's picks and continue ("Remove it")
+  | { label: string; kind: "undo" }; // put next term's courses back to how they were before this edit
 
 export interface StepProblem {
   text: string;
   tone?: "bad" | "warn"; // red (default) or amber
   actions?: ProblemAction[];
+  /** Shown right away in an alert dialog on top, instead of under the form (usability test 1). */
+  dialog?: boolean;
 }
 
 export type CheckResult = string | StepProblem[] | null | undefined;

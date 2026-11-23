@@ -354,22 +354,47 @@ describe("step 4 checks on Next", () => {
     expect(screen.getByText("Step 4 of 5")).toBeDefined();
   });
 
-  test("credits off target: warning, and Change courses stays to edit (S3-3)", () => {
+  const alertTitle = () => screen.queryByRole("alertdialog")?.querySelector("h2")?.textContent ?? null;
+
+  test("credits off target: an alert on top right away, not under the form (S3-3)", () => {
     pick(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
     render(<SetupPage />);
     click(/^Next →$/);
-    expect(alerts()[0]).toContain("You've picked 12 credits; your target is 15.");
-    click(/Change courses/);
+    expect(alertTitle()).toBe("You've picked 12 credits; your target is 15.");
     expect(alerts()).toEqual([]);
     expect(screen.getByText("Step 4 of 5")).toBeDefined();
   });
 
-  test("credits off target: Keep these courses still goes on (S3-3)", () => {
+  test("credits off target: Keep these courses goes on (S3-3)", () => {
     pick(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
     render(<SetupPage />);
     click(/^Next →$/);
     click(/Keep these courses/);
     expect(screen.getByText("Step 5 of 5")).toBeDefined();
+  });
+
+  test("Undo puts the courses back to how they were when the step opened", () => {
+    fillValidProfile();
+    updateData({ wizardStep: 3, plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"] } });
+    render(<SetupPage />);
+    click(/^Next →$/); // arrive on step 4 with 5 courses
+    fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove OPER 340 from next term" }));
+    click(/^Next →$/);
+    expect(alertTitle()).toBe("You've picked 9 credits; your target is 15.");
+    click(/^Undo$/);
+    expect(alertTitle()).toBeNull();
+    expect(getData().plan.pickedCourseCodes).toEqual(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"]);
+    expect(screen.getByText("Step 4 of 5")).toBeDefined();
+  });
+
+  test("Escape closes the alert and keeps the courses as they are", () => {
+    pick(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
+    render(<SetupPage />);
+    click(/^Next →$/);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(alertTitle()).toBeNull();
+    expect(getData().plan.pickedCourseCodes).toHaveLength(4);
   });
 
   test("credits on target go straight on", () => {
@@ -379,16 +404,16 @@ describe("step 4 checks on Next", () => {
     expect(screen.getByText("Step 5 of 5")).toBeDefined();
   });
 
-  test("a course with no sections: isn't offered next term, with Remove it (S3-5)", () => {
+  test("a course with no sections: alert on top with Remove it (S3-5)", () => {
     pick(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BFIN 426"]);
     render(<SetupPage />);
     click(/^Next →$/);
-    expect(alerts()[0]).toContain("BFIN 426 isn't offered next term.");
+    expect(alertTitle()).toBe("BFIN 426 isn't offered next term.");
     expect(screen.getByText("Step 4 of 5")).toBeDefined();
     click(/Remove it/);
     expect(getData().plan.pickedCourseCodes).not.toContain("BFIN 426");
-    // Now 12 of 15 credits, so the credit warning shows next
-    expect(alerts()[0]).toContain("You've picked 12 credits; your target is 15.");
+    // Now 12 of 15 credits, so the credit alert shows next
+    expect(alertTitle()).toBe("You've picked 12 credits; your target is 15.");
     click(/Keep these courses/);
     expect(screen.getByText("Step 5 of 5")).toBeDefined();
   });

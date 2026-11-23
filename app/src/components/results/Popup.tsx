@@ -12,9 +12,11 @@ interface Props {
   onCancel: () => void;
   problems?: StepProblem[];
   onAction?: (a: ProblemAction) => void;
+  /** False while an alert is open on top, so Escape closes only the alert. */
+  escapeCancels?: boolean;
 }
 
-export default function Popup({ title, children, onSave, onCancel, problems = [], onAction = () => {} }: Props) {
+export default function Popup({ title, children, onSave, onCancel, problems = [], onAction = () => {}, escapeCancels = true }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   // Move keyboard focus into the pop-up when it opens.
@@ -24,10 +26,11 @@ export default function Popup({ title, children, onSave, onCancel, problems = []
 
   // Escape means Cancel.
   useEffect(() => {
+    if (!escapeCancels) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, [onCancel, escapeCancels]);
 
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 sm:items-center">

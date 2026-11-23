@@ -7,8 +7,9 @@ import LimitsStep from "@/components/wizard/LimitsStep";
 import ManualCourses from "@/components/wizard/ManualCourses";
 import NextTermStep, { CreditTarget } from "@/components/wizard/NextTermStep";
 import { checkNextTermStep } from "@/components/wizard/nextTermChecks";
+import ProblemDialog from "@/components/wizard/ProblemDialog";
 import { type CheckResult, type ProblemAction, problemsFrom } from "@/components/wizard/steps";
-import { setPicked } from "@/lib/nextTerm";
+import { removePickFrom } from "@/lib/nextTerm";
 import { unsupportedPrograms } from "@/lib/setupChecks";
 import type { AppData } from "@/state/appData";
 import { getData, updateData } from "@/state/store";
@@ -22,17 +23,16 @@ export type ChangeDraft = (change: Partial<Draft> | ((d: Draft) => Partial<Draft
 /** What one pop-up shows, and what stops it from saving. */
 interface Editor {
   body: (draft: Draft, change: ChangeDraft) => ReactNode;
-  check?: (draft: Draft, accepted: string[], change: ChangeDraft) => CheckResult;
+  check?: (draft: Draft, accepted: string[]) => CheckResult;
 }
 
 const EDITORS: Record<PopupKind, Editor> = {
-  // Step 4's form and checks (S3-1 to S3-5). "Remove it" takes the course out of the draft only.
+  // Step 4's form and checks (S3-1 to S3-5). "Remove it" and "Undo" change the draft only.
   courses: {
     body: (d, change) => (
       <NextTermStep profile={d.profile} taken={d.taken} manualCourses={d.manualCourses} plan={d.plan} onChange={(plan) => change({ plan })} />
     ),
-    check: (d, accepted, change) =>
-      checkNextTermStep(d, accepted, (code) => change((old) => ({ plan: setPicked(old.plan, code, false) }))),
+    check: (d, accepted) => checkNextTermStep(d, accepted),
   },
   // The credit target and running total, with step 4's credit checks (S3-2, S3-3).
   credits: {
@@ -94,18 +94,23 @@ export default function QuickEdit({ kind, onClose, onSaved }: Props) {
     const { plan, taken, limits, manualCourses, profile } = getData();
     return structuredClone({ plan, taken, limits, manualCourses, profile });
   });
+  // Next term's courses as they were when the pop-up opened: what Undo puts back.
+  const [startPlan] = useState(() => structuredClone(getData().plan));
   const [triedSave, setTriedSave] = useState(false);
   const [accepted, setAccepted] = useState<string[]>([]);
   const change: ChangeDraft = (c) => setDraft((old) => ({ ...old, ...(typeof c === "function" ? c(old) : c) }));
   const editor = EDITORS[kind];
-  const problemsFor = (ids: string[]) => problemsFrom(editor.check?.(draft, ids, change));
+  const problemsFor = (ids: string[], d = draft) => problemsFrom(editor.check?.(d, ids));
+  const checked = triedSave ? problemsFor(accepted) : [];
+  // A problem marked `dialog` shows right away in an alert on top (usability test 1).
+  const dialogProblem = checked.find((p) => p.dialog);
 
-  function save(ids = accepted) {
-    if (problemsFor(ids).length > 0) {
+  function save(ids = accepted, d = draft) {
+    if (problemsFor(ids, d).length > 0) {
       setTriedSave(true);
       return;
     }
-    updateData({ plan: draft.plan, taken: draft.taken, limits: draft.limits, manualCourses: draft.manualCourses });
+    updateData({ plan: d.plan, taken: d.taken, limits: d.limits, manualCourses: d.manualCourses });
     onSaved();
     onClose();
   }
@@ -115,10 +120,13 @@ export default function QuickEdit({ kind, onClose, onSaved }: Props) {
       const ids = [...accepted, action.id];
       setAccepted(ids);
       save(ids); // e.g. "Keep these courses": save unless something else is wrong
-    } else if (action.kind === "dismiss") {
-      setTriedSave(false);
+    } else if (action.kind === "remove") {
+      const d = { ...draft, plan: removePickFrom(draft.plan, action.code) };
+      setDraft(d);
+      save(accepted, d); // "Remove it": save unless something else is wrong
     } else {
-      action.run();
+      change({ plan: startPlan }); // "Undo"
+      setTriedSave(false);
     }
   }
 
@@ -127,10 +135,12 @@ export default function QuickEdit({ kind, onClose, onSaved }: Props) {
       title={POPUP_TITLES[kind]}
       onSave={() => save()}
       onCancel={onClose}
-      problems={triedSave ? problemsFor(accepted) : []}
+      problems={checked.filter((p) => !p.dialog)}
       onAction={runAction}
+      escapeCancels={!dialogProblem}
     >
       {editor.body(draft, change)}
+      {dialogProblem && <ProblemDialog problem={dialogProblem} onAction={runAction} onClose={() => setTriedSave(false)} />}
     </Popup>
   );
 }

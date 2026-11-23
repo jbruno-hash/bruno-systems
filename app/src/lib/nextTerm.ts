@@ -44,6 +44,11 @@ export function setPicked(plan: NextTermPlan, code: string, on: boolean, chooseO
 }
 
 /** Picked courses with no Spring 2027 sections (S3-5). */
+/** Next term's picks without one course ("Remove it", or × in the list). */
+export function removePickFrom(plan: NextTermPlan, code: string): NextTermPlan {
+  return setPicked(plan, code, false);
+}
+
 export function notOffered(codes: string[]): string[] {
   return codes.filter((code) => sectionsFor(code).length === 0);
 }

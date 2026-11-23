@@ -129,7 +129,9 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
     expect(getData().plan.pickedCourseCodes).toHaveLength(5);
   });
 
-  test("Save warns about credits (S3-3); Keep these courses saves and rebuilds", () => {
+  const alert = () => screen.queryByRole("alertdialog");
+
+  test("Save with credits off target shows an alert on top right away (S3-3)", () => {
     finishSetup();
     withProfile();
     render(<ResultsPage />);
@@ -137,9 +139,11 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
     openPicker();
     fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
     save();
-    expect(within(dialog()).getByRole("alert").textContent).toContain("You've picked 12 credits; your target is 15.");
+    expect(screen.getByRole("alertdialog", { name: "You've picked 12 credits; your target is 15." })).toBeDefined();
+    expect(within(dialog()).queryByRole("alert")).toBeNull(); // not at the bottom of the pop-up any more
     expect(getData().plan.pickedCourseCodes).toHaveLength(5); // not saved yet
     fireEvent.click(screen.getByRole("button", { name: "Keep these courses" }));
+    expect(alert()).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByTestId("sidebar-courses").textContent).toBe("4 courses");
     expect(screen.getByTestId("sidebar-credits").textContent).toBe("12 of 15 credits");
@@ -147,16 +151,30 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
     expect(screen.getByRole("heading", { level: 2 }).textContent).toMatch(/^Schedule 1 of /);
   });
 
-  test("Change courses keeps the pop-up open", () => {
+  test("Undo puts the courses back to how they were when the pop-up opened", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove OPER 340 from next term" }));
+    save();
+    fireEvent.click(within(alert()!).getByRole("button", { name: "Undo" }));
+    expect(alert()).toBeNull();
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("15 of 15 credits");
+    expect(within(within(dialog()).getByRole("list", { name: "Next term" })).getAllByRole("listitem")).toHaveLength(5);
+  });
+
+  test("Escape closes only the alert, so the student can keep editing", () => {
     finishSetup();
     withProfile();
     render(<ResultsPage />);
     openPicker();
     fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
     save();
-    fireEvent.click(screen.getByRole("button", { name: "Change courses" }));
-    expect(dialog()).toBeDefined();
-    expect(within(dialog()).queryByRole("alert")).toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(alert()).toBeNull();
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("12 of 15 credits");
   });
 
   test("with nothing picked, Save says Pick at least one course (S3-4)", () => {
@@ -170,22 +188,39 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
     expect(within(dialog()).getByRole("alert").textContent).toBe("Pick at least one course for next term.");
   });
 
-  test("a course with no sections must be removed (S3-5); Remove it changes only the draft", () => {
-    finishSetup(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
-    updateData({ plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"] } });
+  test("a course that isn't offered shows an alert on top (S3-5); Remove it takes it out and saves", () => {
+    const four = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"];
+    finishSetup(four);
+    updateData({ plan: { creditTarget: 12, pickedCourseCodes: four } });
     withProfile();
     render(<ResultsPage />);
     openPicker();
     fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^BFIN 426/ }));
+    fireEvent.change(within(dialog()).getByLabelText("Credit target for Spring 2027"), { target: { value: "15" } });
     save();
-    expect(within(dialog()).getByRole("alert").textContent).toContain("BFIN 426 isn't offered next term.");
+    expect(screen.getByRole("alertdialog", { name: "BFIN 426 isn't offered next term." })).toBeDefined();
+    expect(getData().plan.pickedCourseCodes).toEqual(four); // the saved data is untouched
     fireEvent.click(screen.getByRole("button", { name: "Remove it" }));
-    expect(getData().plan.pickedCourseCodes).not.toContain("BFIN 426");
-    expect(within(dialog()).queryByText("BFIN 426 isn't offered next term.")).toBeNull();
-    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^BMIS 301/ }));
-    save();
+    // Now 12 credits against 15, so the credit alert comes next.
+    expect(screen.getByRole("alertdialog", { name: "You've picked 12 credits; your target is 15." })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Keep these courses" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByTestId("sidebar-courses").textContent).toBe("5 courses");
+    expect(getData().plan).toEqual({ creditTarget: 15, pickedCourseCodes: four });
+  });
+
+  test("Undo on the not-offered alert puts the courses back", () => {
+    const four = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"];
+    finishSetup(four);
+    updateData({ plan: { creditTarget: 12, pickedCourseCodes: four } });
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^BFIN 426/ }));
+    fireEvent.change(within(dialog()).getByLabelText("Credit target for Spring 2027"), { target: { value: "15" } });
+    save();
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Undo" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("12 of 12 credits");
   });
 });
 
@@ -209,15 +244,25 @@ describe("Credit total pop-up (S3-2, S3-3, S3-13)", () => {
     expect(getData().plan.creditTarget).toBe(12);
   });
 
-  test("a target that doesn't match warns first (S3-3)", () => {
+  test("a target that doesn't match shows the credit alert (S3-3)", () => {
     finishSetup();
     render(<ResultsPage />);
     openCredits();
     fireEvent.change(target(), { target: { value: "18" } });
     save();
-    expect(within(dialog()).getByRole("alert").textContent).toContain("You've picked 15 credits; your target is 18.");
+    expect(screen.getByRole("alertdialog", { name: "You've picked 15 credits; your target is 18." })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Keep these courses" }));
     expect(screen.getByTestId("sidebar-credits").textContent).toBe("15 of 18 credits");
+  });
+
+  test("Undo puts the target back", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    openCredits();
+    fireEvent.change(target(), { target: { value: "18" } });
+    save();
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Undo" }));
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("15 of 15 credits");
   });
 
   test("an empty target can't be saved", () => {
