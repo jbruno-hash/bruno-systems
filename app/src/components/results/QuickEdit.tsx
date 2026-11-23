@@ -2,10 +2,13 @@
 // The sidebar pop-ups (S3-13). Each one edits a draft copy of the saved data, reusing a setup
 // step's form. Save checks the draft, writes it, and closes; Cancel throws the draft away.
 import { type ReactNode, useState } from "react";
+import ChecklistStep from "@/components/wizard/ChecklistStep";
+import ManualCourses from "@/components/wizard/ManualCourses";
 import NextTermStep, { CreditTarget } from "@/components/wizard/NextTermStep";
 import { checkNextTermStep } from "@/components/wizard/nextTermChecks";
 import { type CheckResult, type ProblemAction, problemsFrom } from "@/components/wizard/steps";
 import { setPicked } from "@/lib/nextTerm";
+import { unsupportedPrograms } from "@/lib/setupChecks";
 import type { AppData } from "@/state/appData";
 import { getData, updateData } from "@/state/store";
 import Popup from "./Popup";
@@ -42,7 +45,35 @@ const EDITORS: Record<PopupKind, Editor> = {
     ),
     check: (d, accepted) => checkNextTermStep(d, accepted),
   },
-  requirements: { body: () => <p className="text-muted">Coming soon.</p> },
+  // Step 3's checklist with its live "left over N terms" count (S1-2). On the unsupported-program
+  // path it shows the add-by-hand box instead, and an added course is picked for next term, as in step 3.
+  requirements: {
+    body: (d, change) => {
+      const unsupported = unsupportedPrograms(d.profile);
+      return (
+        <ChecklistStep profile={d.profile} taken={d.taken} onChange={(taken) => change({ taken })}>
+          {unsupported.length > 0 && (
+            <ManualCourses
+              programs={unsupported}
+              courses={d.manualCourses}
+              onAdd={(code) =>
+                change((old) => ({
+                  manualCourses: [...old.manualCourses, code],
+                  plan: { ...old.plan, pickedCourseCodes: [...old.plan.pickedCourseCodes.filter((c) => c !== code), code] },
+                }))
+              }
+              onRemove={(code) =>
+                change((old) => ({
+                  manualCourses: old.manualCourses.filter((c) => c !== code),
+                  plan: { ...old.plan, pickedCourseCodes: old.plan.pickedCourseCodes.filter((c) => c !== code) },
+                }))
+              }
+            />
+          )}
+        </ChecklistStep>
+      );
+    },
+  },
   preferences: { body: () => <p className="text-muted">Coming soon.</p> },
 };
 

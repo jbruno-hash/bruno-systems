@@ -232,6 +232,36 @@ describe("Credit total pop-up (S3-2, S3-3, S3-13)", () => {
   });
 });
 
+describe("Requirements left pop-up (S1-2, S3-13)", () => {
+  const openReqs = () => fireEvent.click(screen.getByRole("button", { name: /Requirements left/ }));
+  const dialog = () => screen.getByRole("dialog", { name: "Requirements left" });
+
+  test("checking a requirement updates the count live; Save updates the sidebar", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    const before = screen.getByTestId("sidebar-requirements").textContent!;
+    const left = Number(before.split(" ")[0]);
+    openReqs();
+    expect(within(dialog()).getByTestId("left-count").textContent).toBe(`${left} requirements left over 3 terms`);
+    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^ENGL 101/ }));
+    expect(within(dialog()).getByTestId("left-count").textContent).toBe(`${left - 1} requirements left over 3 terms`);
+    expect(screen.getByTestId("sidebar-requirements").textContent).toBe(before); // not saved yet
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Save" }));
+    expect(screen.getByTestId("sidebar-requirements").textContent).toBe(`${left - 1} left over 3 terms`);
+  });
+
+  test("Cancel throws the checks away", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    openReqs();
+    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^ENGL 101/ }));
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Cancel" }));
+    expect(getData().taken).toEqual([]);
+  });
+});
+
 describe("stepping through schedules (S3-7, S3-9)", () => {
   const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
   const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;
