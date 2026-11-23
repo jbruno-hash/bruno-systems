@@ -74,7 +74,8 @@ export function loadData(storage: StorageLike | undefined): AppData {
         pickedCourseCodes: arrayOr(plan.pickedCourseCodes, []),
       },
       limits: arrayOr(saved.limits, []),
-      favorites: arrayOr(saved.favorites, []),
+      // A damaged favorite (no sections list) is dropped instead of breaking the results screen.
+      favorites: arrayOr<FavoriteSchedules[number]>(saved.favorites, []).filter((f) => isObject(f) && Array.isArray(f.sections)),
       manualCourses: arrayOr(saved.manualCourses, []),
       wizardStep: typeof saved.wizardStep === "number" ? saved.wizardStep : DEFAULT_DATA.wizardStep,
       setupDone: saved.setupDone === true,
