@@ -225,3 +225,59 @@ describe("step 3: checklist", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 });
+
+describe("step 3: adding courses by hand (S1-8)", () => {
+  const addCode = (code: string) => {
+    fireEvent.change(screen.getByLabelText("Course code"), { target: { value: code } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  };
+
+  test("an unsupported major gets the add-by-hand box instead of a checklist", () => {
+    updateData({ wizardStep: 3, profile: { ...getData().profile, year: "Junior", graduationTerm: "Spring 2028", major: "Accounting" } });
+    render(<SetupPage />);
+    const box = screen.getByRole("region", { name: "Add your courses by hand" });
+    expect(box.textContent).toContain("Accounting isn't available yet.");
+    expect(screen.queryByTestId("left-count")).toBeNull();
+  });
+
+  test("added courses are listed, saved, and picked for next term; × removes them", () => {
+    updateData({ wizardStep: 3, profile: { ...getData().profile, major: "Economics" } });
+    render(<SetupPage />);
+    addCode("bfin322");
+    addCode("ECON 355");
+    expect(getData().manualCourses).toEqual(["BFIN 322", "ECON 355"]);
+    expect(getData().plan.pickedCourseCodes).toEqual(["BFIN 322", "ECON 355"]);
+    expect(screen.getByText("BFIN 322")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Remove BFIN 322" }));
+    expect(getData().manualCourses).toEqual(["ECON 355"]);
+    expect(getData().plan.pickedCourseCodes).toEqual(["ECON 355"]);
+  });
+
+  test("unknown or repeated codes show a message and aren't added", () => {
+    updateData({ wizardStep: 3, profile: { ...getData().profile, major: "Economics" } });
+    render(<SetupPage />);
+    addCode("CPSC 121");
+    expect(alerts()).toContain("CPSC 121 isn't in the sample course list.");
+    addCode("BMIS 445");
+    addCode("bmis445");
+    expect(alerts()).toContain("BMIS 445 is already on your list.");
+    expect(getData().manualCourses).toEqual(["BMIS 445"]);
+  });
+
+  test("the sample program with a Spanish minor shows the checklist and the box", () => {
+    fillValidProfile();
+    updateData({ wizardStep: 3, profile: { ...getData().profile, minors: ["Spanish"] } });
+    render(<SetupPage />);
+    expect(screen.getByTestId("left-count")).toBeDefined();
+    expect(screen.getByRole("region", { name: "Add your courses by hand" }).textContent).toContain(
+      "Spanish minor isn't available yet.",
+    );
+  });
+
+  test("the sample program alone doesn't show the box", () => {
+    fillValidProfile();
+    updateData({ wizardStep: 3 });
+    render(<SetupPage />);
+    expect(screen.queryByRole("region", { name: "Add your courses by hand" })).toBeNull();
+  });
+});

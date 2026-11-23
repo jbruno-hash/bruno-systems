@@ -67,6 +67,7 @@ describe("loadData", () => {
     expect(data.profile).toEqual({ ...DEFAULT_DATA.profile, year: "Senior" });
     expect(data.taken).toEqual([]);
     expect(data.plan).toEqual(DEFAULT_DATA.plan);
+    expect(data.manualCourses).toEqual([]); // saved before Task 13 added this field
   });
 });
 

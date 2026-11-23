@@ -2,17 +2,38 @@
 // The five setup steps, in the order specs/v1-spec.md gives them.
 // Tasks 9–17 fill in each step's body and its check.
 import type { ComponentType } from "react";
-import { checkProgramStep, checkYearStep, graduationTermProblem } from "@/lib/setupChecks";
+import { checkProgramStep, checkYearStep, graduationTermProblem, unsupportedPrograms } from "@/lib/setupChecks";
 import type { AppData } from "@/state/appData";
 import { updateData, useAppData } from "@/state/store";
 import ChecklistStep from "./ChecklistStep";
+import ManualCourses from "./ManualCourses";
 import ProgramStep from "./ProgramStep";
 import YearStep from "./YearStep";
 
 /** Step 3 wired to the saved data. */
 function ChecklistStepBody() {
-  const { profile, taken } = useAppData();
-  return <ChecklistStep profile={profile} taken={taken} onChange={(t) => updateData({ taken: t })} />;
+  const { profile, taken, manualCourses } = useAppData();
+  const unsupported = unsupportedPrograms(profile);
+
+  // A course added by hand is also picked for next term; removing it unpicks it.
+  const addManual = (code: string) =>
+    updateData((d) => ({
+      manualCourses: [...d.manualCourses, code],
+      plan: { ...d.plan, pickedCourseCodes: [...d.plan.pickedCourseCodes.filter((c) => c !== code), code] },
+    }));
+  const removeManual = (code: string) =>
+    updateData((d) => ({
+      manualCourses: d.manualCourses.filter((c) => c !== code),
+      plan: { ...d.plan, pickedCourseCodes: d.plan.pickedCourseCodes.filter((c) => c !== code) },
+    }));
+
+  return (
+    <ChecklistStep profile={profile} taken={taken} onChange={(t) => updateData({ taken: t })}>
+      {unsupported.length > 0 && (
+        <ManualCourses programs={unsupported} courses={manualCourses} onAdd={addManual} onRemove={removeManual} />
+      )}
+    </ChecklistStep>
+  );
 }
 
 /** Step 2 wired to the saved data. */

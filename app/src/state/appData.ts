@@ -18,6 +18,8 @@ export interface AppData {
   plan: NextTermPlan;
   limits: TimeLimit[];
   favorites: FavoriteSchedules;
+  /** Courses added by hand because the student's program isn't available yet (S1-8). */
+  manualCourses: string[];
   /** Which setup step the student is on, 1 to 5. */
   wizardStep: number;
   /** True once the student finishes step 5. */
@@ -31,6 +33,7 @@ export const DEFAULT_DATA: AppData = {
   plan: { creditTarget: 15, pickedCourseCodes: [] },
   limits: [],
   favorites: [],
+  manualCourses: [],
   wizardStep: 1,
   setupDone: false,
 };
@@ -72,6 +75,7 @@ export function loadData(storage: StorageLike | undefined): AppData {
       },
       limits: arrayOr(saved.limits, []),
       favorites: arrayOr(saved.favorites, []),
+      manualCourses: arrayOr(saved.manualCourses, []),
       wizardStep: typeof saved.wizardStep === "number" ? saved.wizardStep : DEFAULT_DATA.wizardStep,
       setupDone: saved.setupDone === true,
     };
