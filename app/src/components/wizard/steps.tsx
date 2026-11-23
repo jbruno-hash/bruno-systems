@@ -5,8 +5,15 @@ import type { ComponentType } from "react";
 import { checkProgramStep, checkYearStep, graduationTermProblem } from "@/lib/setupChecks";
 import type { AppData } from "@/state/appData";
 import { updateData, useAppData } from "@/state/store";
+import ChecklistStep from "./ChecklistStep";
 import ProgramStep from "./ProgramStep";
 import YearStep from "./YearStep";
+
+/** Step 3 wired to the saved data. */
+function ChecklistStepBody() {
+  const { profile, taken } = useAppData();
+  return <ChecklistStep profile={profile} taken={taken} onChange={(t) => updateData({ taken: t })} />;
+}
 
 /** Step 2 wired to the saved data. */
 function ProgramStepBody() {
@@ -62,7 +69,7 @@ export const STEPS: WizardStep[] = [
     name: "Checklist",
     title: "Check off what you've taken",
     lead: "Mark every requirement you've already finished.",
-    body: comingSoon("Task 12"),
+    body: ChecklistStepBody,
   },
   {
     name: "Next term",

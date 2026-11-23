@@ -170,3 +170,58 @@ describe("step 2: program", () => {
     expect(getData().profile.concentrations).toEqual([]);
   });
 });
+
+describe("step 3: checklist", () => {
+  beforeEach(() => {
+    fillValidProfile();
+    updateData({ wizardStep: 3 });
+  });
+  const count = () => screen.getByTestId("left-count").textContent;
+
+  test("shows every requirement for the program, university core included, grouped (S1-1)", () => {
+    render(<SetupPage />);
+    for (const h of ["University core", "Business core", "Finance concentration", "Business Analytics concentration"]) {
+      expect(screen.getByRole("heading", { level: 2, name: h })).toBeDefined();
+    }
+    expect(screen.getByLabelText("PHIL 101 Reasoning")).toBeDefined();
+    expect(screen.getByLabelText("BFIN 322 · Intermediate Finance")).toBeDefined();
+    expect(count()).toBe("40 requirements left over 3 terms");
+  });
+
+  test("checking a requirement updates the count, and unchecking puts it back (S1-2)", () => {
+    render(<SetupPage />);
+    fireEvent.click(screen.getByLabelText("ENGL 101"));
+    expect(count()).toBe("39 requirements left over 3 terms");
+    expect(getData().taken).toEqual(["engl-101"]);
+    fireEvent.click(screen.getByLabelText("ENGL 101"));
+    expect(count()).toBe("40 requirements left over 3 terms");
+  });
+
+  test("a choose-one group counts once, whichever course is checked (S1-3)", () => {
+    render(<SetupPage />);
+    const group = screen.getByRole("group", { name: /Choose one: MATH 114, MATH 148, or MATH 157/ });
+    expect(group.textContent).not.toContain("Done");
+    fireEvent.click(screen.getByLabelText("MATH 148"));
+    expect(count()).toBe("39 requirements left over 3 terms");
+    expect(group.textContent).toContain("Done");
+    fireEvent.click(screen.getByLabelText("MATH 114"));
+    expect(count()).toBe("39 requirements left over 3 terms");
+  });
+
+  test("a core category is one checkbox (S1-4)", () => {
+    render(<SetupPage />);
+    fireEvent.click(screen.getByLabelText(/Core History/));
+    expect(count()).toBe("39 requirements left over 3 terms");
+  });
+
+  test("more than 6 courses a term shows the warning until enough are checked (S1-7)", () => {
+    const warning = "That's more than 6 courses a term. Check your graduation date with your advisor.";
+    render(<SetupPage />);
+    expect(screen.getByRole("status").textContent).toBe(warning);
+    // Check the first 22 single-box requirements: 40 - 22 = 18 left = exactly 6 a term.
+    const boxes = screen.getAllByRole("checkbox").filter((b) => !b.closest("fieldset"));
+    boxes.slice(0, 22).forEach((b) => fireEvent.click(b));
+    expect(count()).toBe("18 requirements left over 3 terms");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+});
