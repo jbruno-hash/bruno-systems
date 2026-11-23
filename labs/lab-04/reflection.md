@@ -1,0 +1,10 @@
+# Lab 4 reflection
+
+## Which acceptance criterion caught something the agent's own report said was done?
+In Task 8, the agent reported the setup wizard done: tests, lint, and build all passed. When I checked it in the browser, the Next → button was invisible. I could click where it should be, but it was white text on a white panel. The tests only checked the page's content, not how it looked, so they couldn't catch it.
+
+## What did the three mockups show you that you would not have thought of with one?
+My first three mockups were all calendars, so they only differed in how much information they showed. Mockup 2 showed me that putting everything on one screen gets busy and distracting. When I replaced Mockup 1 with a step-by-step wizard, I saw that setup and results work better as two different designs: a wizard is easier for entering information one piece at a time, and a calendar is easier for seeing a schedule. With only one mockup I would have tried to fit setup and results onto a single screen. My final design uses the wizard from Mockup 1 for setup and the clean calendar from Mockup 3 for results.
+
+## What did the usability test reveal that you could not see yourself? What did you change?
+My tester set up everything easily, added preferences easily, and found favorites very useful. But in the Course picker pop-up they clicked Save and thought it didn't work, because the "Keep these courses" warning appeared at the bottom of the pop-up where they didn't see it. They also changed their courses several times without knowing some weren't offered next semester until after clicking Save. I already knew how the app worked, so I couldn't see either problem. I made both changes: the credit and "not offered" warnings now appear right away as an alert on top with "Keep these courses" and "Undo", and courses not offered next semester show a red dot with a key, while staying visible so students know they'll need them in a future term. Details are in design/usability-test-1.md.
