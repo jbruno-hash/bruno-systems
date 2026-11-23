@@ -39,7 +39,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 
 ## Phase D: After the checkpoint
 - [x] Task 28: "* Only section offered" exception in the builder, ranking, and calendar, with tests (S3-6)
-- [ ] Task 29: Right panel: each course's sections, swap a section in the shown schedule (S3-10, FR-11)
+- [x] Task 29: Right panel: each course's sections, swap a section in the shown schedule (S3-10, FR-11)
 - [ ] Task 30: Swap check logic: overlaps, contradicts a limit/preference, with tests (S3-10, S3-11)
 - [ ] Task 31: Swap alerts with Acknowledge and Undo (S3-10, S3-11)
 - [ ] Task 32: Show acknowledged overlaps on the calendar (S3-10)

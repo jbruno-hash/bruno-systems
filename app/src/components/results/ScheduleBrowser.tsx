@@ -1,8 +1,10 @@
 "use client";
-// Steps through the ranked schedules one at a time on the calendar (S3-7, S3-9).
+// Steps through the ranked schedules one at a time on the calendar (S3-7, S3-9),
+// and lets the student swap sections in the shown schedule from the right panel (FR-11).
 import { useState } from "react";
-import { describeException, describeMiss, softLimits } from "@/lib/scheduler";
-import type { Schedule, TimeLimit } from "@/lib/types";
+import { describeException, describeMiss, softLimits, toSchedule } from "@/lib/scheduler";
+import type { Schedule, Section, TimeLimit } from "@/lib/types";
+import SectionPanel from "./SectionPanel";
 import WeekCalendar from "./WeekCalendar";
 
 interface Props {
@@ -16,8 +18,18 @@ const arrow =
 
 export default function ScheduleBrowser({ schedules, limits, courseOrder }: Props) {
   const [index, setIndex] = useState(0);
-  const current = schedules[Math.min(index, schedules.length - 1)];
-  const position = schedules.indexOf(current);
+  // Swapped sections, by schedule position. Each ranked schedule keeps its own swaps while you browse.
+  const [edits, setEdits] = useState<Record<number, Section[]>>({});
+  const position = Math.min(index, schedules.length - 1);
+  const edited = edits[position];
+  // An edited schedule is re-checked so its misses and exceptions stay accurate.
+  const current = edited ? toSchedule(edited, limits) : schedules[position];
+
+  const swap = (section: Section) => {
+    const sections = current.sections.map((s) => (s.courseCode === section.courseCode ? section : s));
+    setEdits((e) => ({ ...e, [position]: sections }));
+  };
+
   const softCount = softLimits(limits).length;
   const allMet = current.preferencesMet === softCount;
 
@@ -30,6 +42,7 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
           </button>
           <h2 className="mx-1 text-xl font-bold" aria-live="polite">
             Schedule {position + 1} of {schedules.length}
+            {edited && " (edited)"}
           </h2>
           <button
             className={arrow}
@@ -69,7 +82,15 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
         </ul>
       )}
 
-      <WeekCalendar sections={current.sections} limits={limits} courseOrder={courseOrder} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
+        <WeekCalendar sections={current.sections} limits={limits} courseOrder={courseOrder} />
+        <SectionPanel
+          sections={current.sections}
+          courseOrder={courseOrder}
+          onlySectionCourses={current.onlySectionExceptions.map((e) => e.section.courseCode)}
+          onSwap={swap}
+        />
+      </div>
     </section>
   );
 }

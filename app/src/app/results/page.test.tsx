@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { PRESETS, makeLimit } from "@/lib/limits";
 import { __resetStoreForTests, getData, updateData } from "@/state/store";
 import ResultsPage from "./page";
@@ -114,6 +114,51 @@ describe("stepping through schedules (S3-7, S3-9)", () => {
   });
 });
 
+describe("swapping sections in the right panel (FR-11)", () => {
+  const panelFor = (code: string) => within(screen.getByRole("complementary", { name: "Sections" })).getByRole("region", { name: code });
+  const chosen = (code: string) => within(panelFor(code)).getByRole("button", { pressed: true });
+
+  test("lists every section of each course, with the shown one selected", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    expect(within(panelFor("BFIN 322")).getAllByRole("button")).toHaveLength(3);
+    expect(within(panelFor("BMIS 445")).getAllByRole("button")).toHaveLength(1);
+    expect(within(panelFor("BMIS 445")).getByText("Only one section")).toBeDefined();
+    const label = chosen("BFIN 322").getAttribute("aria-label")!;
+    expect(label.startsWith("BFIN 322-")).toBe(true);
+  });
+
+  test("clicking another section swaps it into the shown schedule", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    const before = chosen("BFIN 322").getAttribute("aria-label");
+    const other = within(panelFor("BFIN 322"))
+      .getAllByRole("button", { pressed: false })[0];
+    const otherName = other.getAttribute("aria-label")!.split(",")[0];
+    fireEvent.click(other);
+    expect(chosen("BFIN 322").getAttribute("aria-label")).not.toBe(before);
+    expect(chosen("BFIN 322").getAttribute("aria-label")!.split(",")[0]).toBe(otherName);
+    expect(screen.getAllByLabelText(new RegExp(`^${otherName}, `)).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Schedule 1 of 10 (edited)");
+  });
+
+  test("each schedule keeps its own swaps while browsing", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    fireEvent.click(within(panelFor("BFIN 322")).getAllByRole("button", { pressed: false })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Next schedule" }));
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Schedule 2 of 10");
+    fireEvent.click(screen.getByRole("button", { name: "Previous schedule" }));
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Schedule 1 of 10 (edited)");
+  });
+
+  test("BFIN 324's panel says Only section offered", () => {
+    finishSetup(["BFIN 322", "BFIN 324"]);
+    render(<ResultsPage />);
+    expect(within(panelFor("BFIN 324")).getByText("* Only section offered")).toBeDefined();
+  });
+});
+
 describe("Only section offered (S3-6)", () => {
   test("BFIN 324's 7:30 AM section is kept and marked, instead of no fit", () => {
     finishSetup(["BFIN 322", "BFIN 324"]); // BFIN 324's only section is TR 7:30 AM
@@ -123,7 +168,7 @@ describe("Only section offered (S3-6)", () => {
     expect(screen.getByRole("list", { name: "Only section offered" }).textContent).toBe(
       "* Only section offered: BFIN 324-01 breaks “No classes before 9:00 AM”",
     );
-    expect(screen.getAllByText("* Only section offered")).toHaveLength(2); // Tue and Thu blocks
+    expect(screen.getAllByText("* Only section offered")).toHaveLength(3); // Tue and Thu blocks, plus the panel
   });
 });
 
