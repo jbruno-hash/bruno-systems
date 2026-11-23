@@ -8,7 +8,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 3: Time helpers: parse/format AM-PM times, shared days, overlapping ranges, with tests (S3-6 groundwork)
 - [x] Task 4: Sample program requirements: university core, business core, Finance, Business Analytics (S1-1)
 - [x] Task 5: Spring 2027 sample sections and course titles, with tests (S3-5, S3-6)
-- [ ] Task 6: Terms helpers: current term Fall 2026, terms left (May 2028 = 3), with tests (S1-2, S1-6)
+- [x] Task 6: Terms helpers: current term Fall 2026, terms left (May 2028 = 3), with tests (S1-2, S1-6)
 - [ ] Task 7: App state saved in localStorage, with a "Start over" reset (spec Data)
 
 ## Phase B: Setup wizard
