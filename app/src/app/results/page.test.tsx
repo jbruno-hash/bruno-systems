@@ -300,6 +300,45 @@ describe("Preferences pop-up (S2-1 to S2-3, S3-13)", () => {
   });
 });
 
+describe("star (S3-12)", () => {
+  const star = () => screen.getByRole("button", { name: /favorites$/ });
+
+  test("clicking the star adds the shown schedule to Favorites; clicking again removes it", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    expect(star().getAttribute("aria-label")).toBe("Add to favorites");
+    expect(star().getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(star());
+    expect(star().getAttribute("aria-label")).toBe("Remove from favorites");
+    expect(getData().favorites).toHaveLength(1);
+    fireEvent.click(star());
+    expect(getData().favorites).toEqual([]);
+  });
+
+  test("each schedule has its own star", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    fireEvent.click(star());
+    fireEvent.click(screen.getByRole("button", { name: "Next schedule" }));
+    expect(star().getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Previous schedule" }));
+    expect(star().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  test("a swapped schedule is starred with its swap", () => {
+    finishSetup(["BFIN 322", "BFIN 423"], []);
+    render(<ResultsPage />);
+    const panel = within(screen.getByRole("complementary", { name: "Sections" })).getByRole("region", { name: "BFIN 423" });
+    const other = within(panel).getByRole("button", { pressed: false });
+    const otherName = other.getAttribute("aria-label")!.split(",")[0];
+    fireEvent.click(other);
+    while (screen.queryByRole("alertdialog")) fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
+    fireEvent.click(star());
+    const saved = getData().favorites[0].sections.map((s) => `${s.courseCode}-${s.sectionId}`);
+    expect(saved).toContain(otherName);
+  });
+});
+
 describe("stepping through schedules (S3-7, S3-9)", () => {
   const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
   const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;

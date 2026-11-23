@@ -2,10 +2,13 @@
 // Steps through the ranked schedules one at a time on the calendar (S3-7, S3-9),
 // and lets the student swap sections in the shown schedule from the right panel (FR-11).
 // A swap that overlaps a class or breaks a limit/preference shows an alert (S3-10, S3-11).
+// The star in the corner adds the shown schedule, swaps included, to Favorites (S3-12).
 import { useState } from "react";
+import { isFavorite, toggleFavorite } from "@/lib/favorites";
 import { describeException, describeMiss, softLimits, toSchedule } from "@/lib/scheduler";
 import { checkSwap, swapAlerts, type SwapAlert } from "@/lib/swap";
 import type { Schedule, Section, TimeLimit } from "@/lib/types";
+import { updateData, useAppData } from "@/state/store";
 import AlertDialog from "./AlertDialog";
 import SectionPanel from "./SectionPanel";
 import WeekCalendar from "./WeekCalendar";
@@ -53,6 +56,10 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
     setPending(null);
   };
 
+  const { favorites } = useAppData();
+  const starred = isFavorite(favorites, current.sections);
+  const toggleStar = () => updateData((d) => ({ favorites: toggleFavorite(d.favorites, current) }));
+
   const softCount = softLimits(limits).length;
   const allMet = current.preferencesMet === softCount;
 
@@ -84,6 +91,17 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
             Meets {current.preferencesMet} of {softCount} preference{softCount === 1 ? "" : "s"}
           </span>
         )}
+        <button
+          onClick={toggleStar}
+          aria-pressed={starred}
+          aria-label={starred ? "Remove from favorites" : "Add to favorites"}
+          title={starred ? "Remove from favorites" : "Add to favorites"}
+          className={`ml-auto h-10 w-10 rounded-full border text-2xl leading-none ${
+            starred ? "border-warn bg-warn-soft text-warn" : "border-muted bg-surface text-muted hover:bg-page"
+          }`}
+        >
+          {starred ? "★" : "☆"}
+        </button>
       </div>
 
       {schedules.length === 1 && (

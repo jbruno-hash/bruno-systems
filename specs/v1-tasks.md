@@ -50,6 +50,6 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 37: Requirements-left pop-up (S1-2, S3-13)
 - [x] Task 38: Preferences pop-up (S2-1…S2-3, S3-13)
 - [x] Task 39: Favorites logic: toggle and save in localStorage including swaps, with tests (S3-12)
-- [ ] Task 40: Star in the calendar's top corner (S3-12)
+- [x] Task 40: Star in the calendar's top corner (S3-12)
 - [ ] Task 41: Favorites button and list; clicking one shows it on the calendar (S3-12)
 - [ ] Task 42: Final walkthrough of all ACs; build, lint, tests pass; redeploy (all)
