@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { DEFAULT_DATA } from "@/state/appData";
-import { checkYearStep, graduationTermProblem } from "./setupChecks";
+import { checkProgramStep, checkYearStep, graduationTermProblem, unsupportedPrograms } from "./setupChecks";
 import type { StudentProfile } from "./types";
 
 const profile = (changes: Partial<StudentProfile>): StudentProfile => ({ ...DEFAULT_DATA.profile, ...changes });
@@ -34,5 +34,28 @@ describe("step 1 check (S1-5, S1-6)", () => {
       "Pick a graduation term after Fall 2026.",
     );
     expect(graduationTermProblem(profile({}))).toBeNull();
+  });
+});
+
+describe("step 2 check and unsupported programs (S1-5, S1-8)", () => {
+  test("a major is required", () => {
+    expect(checkProgramStep(profile({}))).toBe("Choose your major to continue.");
+    expect(checkProgramStep(profile({ major: "Accounting" }))).toBeNull();
+    expect(checkProgramStep(profile({ major: "Business Administration" }))).toBeNull();
+  });
+
+  test("the sample program is fully supported", () => {
+    expect(
+      unsupportedPrograms(profile({ major: "Business Administration", concentrations: ["Finance", "Business Analytics"] })),
+    ).toEqual([]);
+  });
+
+  test("other majors, Marketing, and every minor aren't available yet", () => {
+    expect(unsupportedPrograms(profile({ major: "Accounting" }))).toEqual(["Accounting"]);
+    expect(
+      unsupportedPrograms(
+        profile({ major: "Business Administration", concentrations: ["Finance", "Marketing"], minors: ["Spanish"] }),
+      ),
+    ).toEqual(["Marketing concentration", "Spanish minor"]);
   });
 });

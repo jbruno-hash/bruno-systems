@@ -7,6 +7,13 @@ import type { Requirement, RequirementGroup } from "@/lib/types";
 
 export const SUPPORTED_MAJOR = "Business Administration";
 
+/** Choices in the setup wizard (from Mockup 1). Only the sample program has requirement data. */
+export const MAJORS = ["Business Administration", "Accounting", "Economics", "Computer Science"];
+/** Concentrations offered for Business Administration. Marketing has no data yet. */
+export const BA_CONCENTRATIONS = ["Finance", "Business Analytics", "Marketing"];
+/** Minors offered. None have requirement data in v1. */
+export const MINORS = ["Economics", "Spanish"];
+
 /** Concentrations the sample program supports, and the requirement group each one adds. */
 export const CONCENTRATION_GROUPS: Record<string, RequirementGroup> = {
   Finance: "finance",

@@ -119,3 +119,54 @@ describe("step 1: year and graduation term", () => {
     expect(screen.getByText("Step 2 of 5")).toBeDefined();
   });
 });
+
+describe("step 2: program", () => {
+  beforeEach(() => {
+    updateData({ wizardStep: 2, profile: { ...getData().profile, year: "Junior", graduationTerm: "Spring 2028" } });
+  });
+
+  test("Next without a major stays on the page and asks for it (S1-5)", () => {
+    render(<SetupPage />);
+    click(/^Next →$/);
+    expect(screen.getByText("Step 2 of 5")).toBeDefined();
+    expect(alerts()).toEqual(["Choose your major to continue."]);
+  });
+
+  test("Business Administration shows its concentrations and saves them (S1-1)", () => {
+    render(<SetupPage />);
+    choose("Major", "Business Administration");
+    fireEvent.click(screen.getByLabelText("Finance"));
+    fireEvent.click(screen.getByLabelText("Business Analytics"));
+    expect(getData().profile.concentrations).toEqual(["Finance", "Business Analytics"]);
+    expect(screen.queryByRole("status")).toBeNull();
+    click(/^Next →$/);
+    expect(screen.getByText("Step 3 of 5")).toBeDefined();
+  });
+
+  test("an unsupported major shows it isn't available yet but still lets you continue (S1-8)", () => {
+    render(<SetupPage />);
+    choose("Major", "Accounting");
+    expect(screen.getByRole("status").textContent).toContain("Accounting isn't available yet.");
+    expect(screen.queryByLabelText("Finance")).toBeNull(); // concentrations are only for Business Administration
+    click(/^Next →$/);
+    expect(screen.getByText("Step 3 of 5")).toBeDefined();
+  });
+
+  test("Marketing and minors aren't available yet either (S1-8)", () => {
+    render(<SetupPage />);
+    choose("Major", "Business Administration");
+    fireEvent.click(screen.getByLabelText("Marketing"));
+    fireEvent.click(screen.getByLabelText("Spanish"));
+    const note = screen.getByRole("status").textContent;
+    expect(note).toContain("Marketing concentration isn't available yet.");
+    expect(note).toContain("Spanish minor isn't available yet.");
+  });
+
+  test("changing the major clears concentrations", () => {
+    render(<SetupPage />);
+    choose("Major", "Business Administration");
+    fireEvent.click(screen.getByLabelText("Finance"));
+    choose("Major", "Economics");
+    expect(getData().profile.concentrations).toEqual([]);
+  });
+});

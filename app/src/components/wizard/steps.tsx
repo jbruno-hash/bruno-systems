@@ -2,10 +2,17 @@
 // The five setup steps, in the order specs/v1-spec.md gives them.
 // Tasks 9–17 fill in each step's body and its check.
 import type { ComponentType } from "react";
-import { checkYearStep, graduationTermProblem } from "@/lib/setupChecks";
+import { checkProgramStep, checkYearStep, graduationTermProblem } from "@/lib/setupChecks";
 import type { AppData } from "@/state/appData";
 import { updateData, useAppData } from "@/state/store";
+import ProgramStep from "./ProgramStep";
 import YearStep from "./YearStep";
+
+/** Step 2 wired to the saved data. */
+function ProgramStepBody() {
+  const { profile } = useAppData();
+  return <ProgramStep profile={profile} onChange={(p) => updateData({ profile: p })} />;
+}
 
 /** Step 1 wired to the saved data. */
 function YearStepBody() {
@@ -48,7 +55,8 @@ export const STEPS: WizardStep[] = [
     name: "Program",
     title: "Your program",
     lead: "Pick your major and any concentrations or minors.",
-    body: comingSoon("Task 10"),
+    body: ProgramStepBody,
+    check: (data) => checkProgramStep(data.profile),
   },
   {
     name: "Checklist",
