@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { PRESETS } from "@/lib/limits";
 import { __resetStoreForTests, updateData } from "@/state/store";
@@ -10,26 +10,43 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 beforeEach(() => {
   localStorage.clear();
   __resetStoreForTests();
+  router.push.mockClear();
   router.replace.mockClear();
 });
 afterEach(cleanup);
 
-test("unfinished setup is sent back to setup (design/flow.md)", () => {
-  render(<ResultsPage />);
-  expect(router.replace).toHaveBeenCalledWith("/setup");
-});
+const FIVE = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"];
 
-test("finished setup shows the picked courses, credits, and limits", () => {
-  updateData({
-    setupDone: true,
-    plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "BMIS 445"] },
-    limits: PRESETS,
+/** A student who finished setup with the five sample courses and both preset limits. */
+function finishSetup(pickedCourseCodes = FIVE, limits = PRESETS) {
+  updateData({ setupDone: true, plan: { creditTarget: 15, pickedCourseCodes }, limits });
+}
+
+describe("results page", () => {
+  test("unfinished setup is sent back to setup (design/flow.md)", () => {
+    render(<ResultsPage />);
+    expect(router.replace).toHaveBeenCalledWith("/setup");
   });
-  render(<ResultsPage />);
-  expect(router.replace).not.toHaveBeenCalled();
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your schedules for Spring 2027");
-  expect(screen.getByText(/6 of 15 credits/)).toBeDefined();
-  expect(screen.getByText("BFIN 322")).toBeDefined();
-  expect(screen.getByText("Never: No classes before 9:00 AM")).toBeDefined();
-  expect(screen.getByText("Prefer: Prefer to finish by 5:30 PM")).toBeDefined();
+
+  test("shows a summary of courses, credits, and limits", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your schedules for Spring 2027");
+    expect(screen.getByTestId("summary").textContent).toBe(
+      "5 courses · 15 of 15 credits · Never: No classes before 9:00 AM · Prefer: Prefer to finish by 5:30 PM",
+    );
+  });
+
+  test("builds the schedules from the saved courses and limits", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    expect(screen.getByTestId("fit-count").textContent).toBe("4 schedules fit");
+  });
+
+  test("with no limits, more schedules fit", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    expect(screen.getByTestId("fit-count").textContent).toBe("10 schedules fit");
+  });
 });
