@@ -21,4 +21,14 @@
 
 ## Changes made
 
-(to be filled in after the changes are built)
+1. **Credit and "not offered" warnings show as an alert on top, right away** (commit `480981c`).
+   - Save in the Course picker and Credit total pop-ups, and Next on setup step 4, now open a small alert dialog on top of the page, like the section swap alerts, instead of a message at the bottom of the panel.
+   - "You've picked <total> credits; your target is <target>." has **Keep these courses** (saves and continues) and **Undo**.
+   - "<course> isn't offered next term." has **Remove it** (removes the course and continues) and **Undo**.
+   - Undo puts the courses back to how they were before this edit: when the pop-up opened, or when the student arrived on step 4. Escape closes the alert and leaves the courses as they are.
+2. **Courses not offered next semester are marked** (commit `9c80afd`).
+   - In the "Still needed" list (setup step 4 and the Course picker pop-up), every course with no sections next term, like BFIN 426, has a small red dot.
+   - A key above the list reads "● Course not offered next semester".
+   - These courses stay visible and can still be picked.
+
+Acceptance criteria for both were added to S3 in [specs/user-stories.md](../specs/user-stories.md).
