@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 2: Workbench</title>
+<style>
+  :root{--bg:#eef0f3;--surface:#fff;--ink:#1b2029;--muted:#5d6573;--line:#dde1e7;--accent:#0f6a5c;--accent-soft:#e1f2ee;--good:#2f7a4b;--good-soft:#e5f3ea;--warn:#a2600b;--warn-soft:#fbf0dc;--bad:#b3261e;--bad-soft:#fbe7e5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .top{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--ink);color:#fff;flex-wrap:wrap}
+  .top .brand{font-weight:700;font-size:16px}
+  .top .prog{font-size:13px;opacity:.8}
+  .top .prog a{color:#9fe0d3;margin-left:6px}
+  .bench{display:grid;grid-template-columns:minmax(260px,1fr) minmax(230px,.8fr) minmax(360px,1.5fr);gap:14px;padding:14px;max-width:1400px;margin:0 auto}
+  .col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+  .col>h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+  h3{font-size:14px;margin:16px 0 6px}
+  .progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+  .progress i{display:block;height:100%;background:var(--accent)}
+  .small{font-size:12px;color:var(--muted)}
+  .target{display:flex;align-items:center;gap:8px;margin:8px 0}
+  .target input{width:56px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:7px}
+  .meter{font-weight:700;color:var(--good)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .t{min-width:0}
+  .row .t b{font-weight:600}
+  .row .t div{font-size:12px;color:var(--muted)}
+  .icon{border:1px solid var(--line);background:var(--surface);border-radius:7px;width:28px;height:28px;font:inherit;font-weight:700;cursor:pointer;flex:none}
+  .icon.add{color:var(--accent)}
+  .tag{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .lim{display:flex;justify-content:space-between;align-items:center;border-radius:9px;padding:8px 10px;margin-bottom:8px}
+  .lim.never{background:var(--bad-soft);color:var(--bad)}
+  .lim.pref{background:var(--warn-soft);color:var(--warn)}
+  .lim button{background:none;border:0;color:inherit;font-size:16px;cursor:pointer}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .form select,.form input{font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;width:100%}
+  .form .btn{grid-column:1/-1}
+  .btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .hidden-note{font-size:12px;background:#f5f6f8;border-radius:8px;padding:8px 10px;margin-top:12px;color:var(--muted)}
+  .sched-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .sched-head p{margin:0;color:var(--muted)}
+  .filters{display:flex;gap:6px;margin-bottom:8px}
+  .filters button{font:inherit;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+  .filters .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .srow{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+  .srow summary{list-style:none;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 10px;cursor:pointer}
+  .srow summary::-webkit-details-marker{display:none}
+  .srow[open]{border-color:var(--accent)}
+  .rank{font-weight:700;color:var(--muted);text-align:center}
+  .strip{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+  .strip div{position:relative;height:22px;background:#f2f3f5;border-radius:4px;overflow:hidden}
+  .strip div::before{content:attr(data-d);position:absolute;left:3px;top:3px;font-size:9px;color:var(--muted);z-index:1}
+  .strip span{position:absolute;top:0;bottom:0;opacity:.85}
+  .strip .sl{position:absolute;top:0;bottom:0;border-left:1px dashed var(--warn)}
+  .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .b-good{background:var(--good-soft);color:var(--good)}
+  .b-warn{background:var(--warn-soft);color:var(--warn)}
+  .sbody{padding:4px 12px 12px}
+  .sbody ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+  .miss{color:var(--warn);font-size:12px;margin:4px 0 0}
+  .wk{display:grid;grid-template-columns:40px repeat(5,minmax(0,1fr));gap:0 3px;margin-top:10px}
+  .wk-d{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:4px}
+  .wk-hrs{position:relative;font-size:10px;color:var(--muted)}
+  .wk-hrs span{position:absolute;right:5px;transform:translateY(-50%);white-space:nowrap}
+  .wk-col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px)}
+  .wk-hard{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(45deg,#f3dede 0 6px,#fbeeee 6px 12px)}
+  .wk-soft{position:absolute;left:0;right:0;border-top:2px dashed var(--warn)}
+  .blk{position:absolute;left:2px;right:2px;border-left:3px solid;border-radius:5px;padding:2px 4px;font-size:10px;line-height:1.2;overflow:hidden}
+  .blk b{display:block;font-size:11px}
+  .note{max-width:1400px;margin:10px auto 40px;padding:14px 16px 0;border-top:3px solid var(--ink)}
+  .note h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+  .note p{margin:0;max-width:760px;font-size:15px}
+  @media (max-width:1000px){.bench{grid-template-columns:1fr 1fr}.bench .col:last-child{grid-column:1/-1}}
+  @media (max-width:640px){.bench{grid-template-columns:1fr;padding:14px 16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">My Schedule</span>
+  <span class="prog">Junior · Business Administration, Finance + Business Analytics · Graduating May 2028<a href="#">Change</a></span>
+</header>
+
+<main class="bench">
+  <section class="col">
+    <h2>1 · What I need</h2>
+    <div><b>14 requirements left over 3 terms</b></div>
+    <div class="progress"><i style="width:65%"></i></div>
+    <div class="small">26 of 40 requirements done · Spring 2027, Fall 2027, Spring 2028 left</div>
+
+    <h3>Next term (Spring 2027)</h3>
+    <div class="target">Credit target <input type="number" value="15" aria-label="Credit target"> <span class="meter" id="meter"></span></div>
+    <div id="next"></div>
+
+    <h3>Still needed</h3>
+    <div class="row"><div class="t"><b>Finance elective</b><div>Choose one of 4 courses</div></div><button class="icon add" title="Add to next term">+</button></div>
+    <div class="row"><div class="t"><b>Business Analytics elective</b><div>Choose one of 3 courses</div></div><button class="icon add" title="Add to next term">+</button></div>
+    <div class="row"><div class="t"><b>Analytics Practicum 2</b><div>Needs BMIS 445 first</div></div><span class="tag">After BMIS 445</span></div>
+    <div class="row"><div class="t"><b>Business strategy capstone</b><div>Senior year</div></div><button class="icon add" title="Add to next term">+</button></div>
+    <div class="row"><div class="t"><b>Core History</b><div>University core category</div></div><span class="tag">Can't schedule in v1</span></div>
+    <div class="row"><div class="t"><b>Core Fine Arts</b><div>University core category</div></div><span class="tag">Can't schedule in v1</span></div>
+    <div class="row"><div class="t"><b>Core Religion (upper division)</b><div>University core category</div></div><span class="tag">Can't schedule in v1</span></div>
+    <div class="small" style="margin-top:6px">+ 2 more</div>
+  </section>
+
+  <section class="col">
+    <h2>2 · When I can be in class</h2>
+    <h3 style="margin-top:0">Never</h3>
+    <div class="lim never"><span>No classes before 9:00 AM</span><button title="Remove">×</button></div>
+    <h3>Prefer</h3>
+    <div class="lim pref"><span>Finish by 5:30 PM</span><button title="Remove">×</button></div>
+    <h3>Add a limit</h3>
+    <div class="form">
+      <select aria-label="Type"><option>Never</option><option>Prefer</option></select>
+      <select aria-label="Days"><option>Mon–Fri</option><option>Mon, Wed, Fri</option><option>Tue, Thu</option></select>
+      <input value="12:00 PM" aria-label="From">
+      <input value="1:00 PM" aria-label="To">
+      <button class="btn">Add limit</button>
+    </div>
+    <div class="hidden-note" id="blockedNote"></div>
+  </section>
+
+  <section class="col">
+    <h2>3 · Schedules</h2>
+    <div class="sched-head">
+      <p id="count"></p>
+      <button class="btn primary">Build my schedule</button>
+    </div>
+    <div class="filters"><button class="on" data-f="all">All</button><button data-f="good">Meets every preference</button></div>
+    <div id="rows"></div>
+  </section>
+</main>
+
+<section class="note">
+  <h2>What this mockup assumes about the user</h2>
+  <p>It assumes the student comes back often and wants to change courses, credits, and time limits on one screen and see the effect right away, so they are comfortable with a dense, laptop-sized layout. It also assumes they already understand their degree requirements well enough to pick next term's courses without a step-by-step guide.</p>
+</section>
+
+<script>
+const COURSES=[
+ {code:"BFIN 422",title:"Investment Analysis",cr:3,sections:[
+   {sec:"01",days:"MWF",s:"8:00",e:"8:50",room:"Jepson 108"},
+   {sec:"02",days:"MWF",s:"10:00",e:"10:50",room:"Jepson 108"},
+   {sec:"03",days:"TR",s:"16:30",e:"17:45",room:"Jepson 213"}]},
+ {code:"BMIS 342",title:"Data Analytics for Business",cr:3,sections:[
+   {sec:"01",days:"TR",s:"9:25",e:"10:40",room:"Jepson 120"},
+   {sec:"02",days:"MW",s:"13:10",e:"14:25",room:"Jepson 120"}]},
+ {code:"ECON 355",title:"Regression Analysis",cr:3,sections:[
+   {sec:"01",days:"MWF",s:"11:00",e:"11:50",room:"Jepson 017"},
+   {sec:"02",days:"TR",s:"10:30",e:"11:45",room:"College Hall 101"}]},
+ {code:"BFIN 423",title:"Financial Management Cases",cr:3,sections:[
+   {sec:"01",days:"TR",s:"13:15",e:"14:30",room:"Jepson 213"},
+   {sec:"02",days:"M",s:"18:00",e:"20:30",room:"Jepson 108"}]},
+ {code:"BMIS 445",title:"Analytics Practicum 1",cr:3,sections:[
+   {sec:"01",days:"MW",s:"15:10",e:"16:25",room:"Jepson 018"}]}
+];
+const COL=[["#dce8f8","#1f4e8c"],["#d9f0ec","#17675b"],["#ebe3f7","#5b3a94"],["#fbe6d4","#9a4a0c"],["#f8dfe6","#9b2c4d"]];
+const HARD=9*60,SOFT=17*60+30;
+const DN={M:"Mon",T:"Tue",W:"Wed",R:"Thu",F:"Fri"};
+const mins=t=>{const[h,x]=t.split(":").map(Number);return h*60+x};
+const fmt=v=>{if(typeof v==="string")v=mins(v);let h=Math.floor(v/60),x=v%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(x).padStart(2,"0")+" "+ap};
+const daysTxt=d=>[...d].map(c=>DN[c]).join(", ");
+COURSES.forEach((c,i)=>c.sections.forEach(s=>{s.c=c;s.ci=i;s.id=c.code+"-"+s.sec;s.blocked=mins(s.s)<HARD;s.late=mins(s.e)>SOFT}));
+const clash=(a,b)=>[...a.days].some(d=>b.days.includes(d))&&mins(a.s)<mins(b.e)&&mins(b.s)<mins(a.e);
+function buildAll(){let out=[[]];for(const c of COURSES){const n=[];for(const p of out)for(const s of c.sections){if(!s.blocked&&p.every(q=>!clash(q,s)))n.push([...p,s])}out=n}
+  return out.map(secs=>({secs,late:secs.filter(s=>s.late),end:Math.max(...secs.map(s=>mins(s.e)))})).sort((a,b)=>a.late.length-b.late.length||a.end-b.end)}
+const missText=x=>x.late.length?"Misses “Finish by 5:30 PM”: "+x.late.map(s=>`${daysTxt(s.days)} until ${fmt(s.e)}`).join("; "):"";
+function week(el,secs,H){const lo=8*60,hi=Math.max(18*60,Math.ceil(Math.max(...secs.map(s=>mins(s.e)))/60)*60),ph=H*60/(hi-lo),y=v=>(v-lo)/(hi-lo)*H;
+  let hrs="";for(let t=lo;t<=hi;t+=60)hrs+=`<span style="top:${y(t)}px">${fmt(t).replace(":00","")}</span>`;
+  let cols="";for(const d of "MTWRF"){let b="";for(const s of secs.filter(s=>s.days.includes(d))){const[bg,fg]=COL[s.ci];b+=`<div class="blk" style="top:${y(mins(s.s))}px;height:${y(mins(s.e))-y(mins(s.s))}px;background:${bg};border-color:${fg};color:${fg}"><b>${s.c.code}</b><span>${fmt(s.s)}</span></div>`}
+    cols+=`<div class="wk-col" style="height:${H}px;background-size:100% ${ph}px"><div class="wk-hard" style="height:${y(HARD)}px"></div><div class="wk-soft" style="top:${y(SOFT)}px"></div>${b}</div>`}
+  el.innerHTML=`<div class="wk"><div></div>${[..."MTWRF"].map(d=>`<div class="wk-d">${DN[d]}</div>`).join("")}<div class="wk-hrs" style="height:${H}px">${hrs}</div>${cols}</div>`}
+
+const ALL=buildAll(),good=ALL.filter(x=>!x.late.length).length;
+const credits=COURSES.reduce((a,c)=>a+c.cr,0);
+document.getElementById("meter").textContent=`${credits} of 15 credits`;
+document.getElementById("next").innerHTML=COURSES.map((c,i)=>`<div class="row"><div class="t"><b><span style="color:${COL[i][1]}">■</span> ${c.code} ${c.title}</b><div>${c.cr} credits · ${c.sections.length} section${c.sections.length>1?"s":""} offered</div></div><button class="icon" title="Remove from next term">×</button></div>`).join("");
+const blocked=COURSES.flatMap(c=>c.sections.filter(s=>s.blocked));
+document.getElementById("blockedNote").innerHTML="<b>Hidden by your limits:</b> "+blocked.map(s=>`${s.id} (${s.days} ${fmt(s.s)})`).join(", ");
+document.getElementById("count").innerHTML=`<b>${ALL.length} schedules fit</b> · ${good} meet every preference`;
+
+function strip(x){const lo=8*60,hi=21*60,p=v=>(v-lo)/(hi-lo)*100;
+  return `<div class="strip">${[..."MTWRF"].map(d=>`<div data-d="${DN[d][0]}">${x.secs.filter(s=>s.days.includes(d)).map(s=>`<span style="left:${p(mins(s.s))}%;width:${p(mins(s.e))-p(mins(s.s))}%;background:${COL[s.ci][1]}"></span>`).join("")}<i class="sl" style="left:${p(SOFT)}%"></i></div>`).join("")}</div>`}
+let filter="all";
+function render(){
+  const list=ALL.map((x,i)=>({x,i})).filter(o=>filter==="all"||!o.x.late.length);
+  document.getElementById("rows").innerHTML=list.map(({x,i},k)=>`<details class="srow"${k===0?" open":""}>
+    <summary><span class="rank">${i+1}</span>${strip(x)}<span class="badge ${x.late.length?"b-warn":"b-good"}">${x.late.length?"0 of 1 prefs":"1 of 1 prefs"}</span></summary>
+    <div class="sbody">${x.late.length?`<p class="miss">${missText(x)}</p>`:`<p class="small" style="margin:4px 0 0">Meets every preference · latest class ends ${fmt(x.end)}</p>`}
+      <div class="wk-slot" data-i="${i}"></div>
+      <ul>${x.secs.map(s=>`<li>${s.id} · ${s.days} ${fmt(s.s)}–${fmt(s.e)} · ${s.room}</li>`).join("")}</ul>
+      <div style="margin-top:10px"><button class="btn">Save this schedule</button></div></div></details>`).join("");
+  document.querySelectorAll(".srow").forEach(d=>{const go=()=>{const slot=d.querySelector(".wk-slot");if(d.open&&!slot.innerHTML)week(slot,ALL[+slot.dataset.i].secs,300)};d.addEventListener("toggle",go);go()});
+}
+document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll(".filters button").forEach(o=>o.classList.toggle("on",o===b));render()});
+render();
+</script>
+</body>
+</html>

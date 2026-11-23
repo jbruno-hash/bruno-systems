@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 1: Guided Steps</title>
+<style>
+  :root{--bg:#f6f5f2;--surface:#fff;--ink:#1d2330;--muted:#5c6474;--line:#e3e1db;--accent:#1f4e8c;--accent-soft:#e7eef8;--good:#2f7a4b;--good-soft:#e5f3ea;--warn:#a2600b;--warn-soft:#fbf0dc;--bad:#b3261e;--bad-soft:#fbe7e5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .app{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;font-size:18px}
+  .who{color:var(--muted);font-size:13px;text-align:right}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
+  .steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 20px;counter-reset:s}
+  .steps li{flex:1;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .steps li b{display:block;color:var(--ink);font-size:14px}
+  .steps .done b::after{content:" ✓";color:var(--good)}
+  .steps .now{border-color:var(--accent);background:var(--accent-soft)}
+  .steps .now b{color:var(--accent)}
+  .summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+  .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+  .chip a{color:var(--accent);margin-left:8px;text-decoration:none;font-weight:600}
+  .chip .k{color:var(--muted)}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .results{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+  .card:hover{border-color:#b9c6da}
+  .card.sel{border:2px solid var(--accent);padding:11px 13px}
+  .card h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card .meta{font-size:13px;color:var(--muted);margin:2px 0 6px}
+  .card .secs{font-size:12px;color:var(--muted);margin:0}
+  .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .b-good{background:var(--good-soft);color:var(--good)}
+  .b-warn{background:var(--warn-soft);color:var(--warn)}
+  .miss{font-size:12px;color:var(--warn);margin:6px 0 0}
+  .more{background:none;border:1px dashed var(--line);border-radius:12px;padding:10px;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+  .detail{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .detail h2{margin:0 0 2px;font-size:19px}
+  .legend{font-size:12px;color:var(--muted);margin:10px 0 0}
+  table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .wk{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:0 4px;margin-top:14px}
+  .wk-d{font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:6px}
+  .wk-hrs{position:relative;font-size:11px;color:var(--muted)}
+  .wk-hrs span{position:absolute;right:6px;transform:translateY(-50%);white-space:nowrap}
+  .wk-col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px)}
+  .wk-hard{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(45deg,#f3dede 0 6px,#fbeeee 6px 12px)}
+  .wk-soft{position:absolute;left:0;right:0;border-top:2px dashed var(--warn)}
+  .blk{position:absolute;left:3px;right:3px;border-left:3px solid;border-radius:6px;padding:4px 6px;font-size:11px;line-height:1.25;overflow:hidden}
+  .blk b{display:block;font-size:12px}
+  .note{margin-top:40px;border-top:3px solid var(--ink);padding-top:14px}
+  .note h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+  .note p{margin:0;max-width:760px}
+  @media (max-width:820px){.results{grid-template-columns:1fr}.steps{flex-wrap:wrap}.steps li{flex:1 1 45%}.app{flex-direction:column;align-items:flex-start;gap:4px}.who{text-align:left}}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="brand">My Schedule</div>
+  <div class="who">Junior · Business Administration (Finance, Business Analytics) · Graduating May 2028<br>Planning Spring 2027</div>
+</header>
+
+<div class="wrap">
+  <ol class="steps">
+    <li class="done"><b>1. Your program</b>14 requirements left over 3 terms</li>
+    <li class="done"><b>2. Next term's courses</b>5 courses · 15 of 15 credits</li>
+    <li class="done"><b>3. Time limits</b>1 never · 1 prefer</li>
+    <li class="now"><b>4. Your schedules</b>Pick one to save</li>
+  </ol>
+
+  <div class="summary">
+    <span class="chip"><span class="k">Next term:</span> BFIN 422, BMIS 342, ECON 355, BFIN 423, BMIS 445 · 15 of 15 credits<a href="#">Edit</a></span>
+    <span class="chip"><span class="k">Never:</span> No classes before 9:00 AM<a href="#">Edit</a></span>
+    <span class="chip"><span class="k">Prefer:</span> Finish by 5:30 PM<a href="#">Edit</a></span>
+  </div>
+
+  <h1 id="headline"></h1>
+  <p class="sub" id="subline"></p>
+
+  <div class="results">
+    <div>
+      <ol class="list" id="list"></ol>
+    </div>
+    <section class="detail" id="detail"></section>
+  </div>
+
+  <section class="note">
+    <h2>What this mockup assumes about the user</h2>
+    <p>It assumes the student is a first-time or occasional user who wants to be walked through program, courses, and time limits in a fixed order, and mainly cares about the result at the end. It also assumes they will take the top pick or compare a few options one at a time, rather than tweaking inputs and watching the schedules change.</p>
+  </section>
+</div>
+
+<script>
+const COURSES=[
+ {code:"BFIN 422",title:"Investment Analysis",cr:3,sections:[
+   {sec:"01",days:"MWF",s:"8:00",e:"8:50",room:"Jepson 108"},
+   {sec:"02",days:"MWF",s:"10:00",e:"10:50",room:"Jepson 108"},
+   {sec:"03",days:"TR",s:"16:30",e:"17:45",room:"Jepson 213"}]},
+ {code:"BMIS 342",title:"Data Analytics for Business",cr:3,sections:[
+   {sec:"01",days:"TR",s:"9:25",e:"10:40",room:"Jepson 120"},
+   {sec:"02",days:"MW",s:"13:10",e:"14:25",room:"Jepson 120"}]},
+ {code:"ECON 355",title:"Regression Analysis",cr:3,sections:[
+   {sec:"01",days:"MWF",s:"11:00",e:"11:50",room:"Jepson 017"},
+   {sec:"02",days:"TR",s:"10:30",e:"11:45",room:"College Hall 101"}]},
+ {code:"BFIN 423",title:"Financial Management Cases",cr:3,sections:[
+   {sec:"01",days:"TR",s:"13:15",e:"14:30",room:"Jepson 213"},
+   {sec:"02",days:"M",s:"18:00",e:"20:30",room:"Jepson 108"}]},
+ {code:"BMIS 445",title:"Analytics Practicum 1",cr:3,sections:[
+   {sec:"01",days:"MW",s:"15:10",e:"16:25",room:"Jepson 018"}]}
+];
+const COL=[["#dce8f8","#1f4e8c"],["#d9f0ec","#17675b"],["#ebe3f7","#5b3a94"],["#fbe6d4","#9a4a0c"],["#f8dfe6","#9b2c4d"]];
+const HARD=9*60,SOFT=17*60+30;
+const DN={M:"Mon",T:"Tue",W:"Wed",R:"Thu",F:"Fri"};
+const mins=t=>{const[h,x]=t.split(":").map(Number);return h*60+x};
+const fmt=v=>{if(typeof v==="string")v=mins(v);let h=Math.floor(v/60),x=v%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(x).padStart(2,"0")+" "+ap};
+const daysTxt=d=>[...d].map(c=>DN[c]).join(", ");
+COURSES.forEach((c,i)=>c.sections.forEach(s=>{s.c=c;s.ci=i;s.id=c.code+"-"+s.sec;s.blocked=mins(s.s)<HARD;s.late=mins(s.e)>SOFT}));
+const clash=(a,b)=>[...a.days].some(d=>b.days.includes(d))&&mins(a.s)<mins(b.e)&&mins(b.s)<mins(a.e);
+function buildAll(){let out=[[]];for(const c of COURSES){const n=[];for(const p of out)for(const s of c.sections){if(!s.blocked&&p.every(q=>!clash(q,s)))n.push([...p,s])}out=n}
+  return out.map(secs=>({secs,late:secs.filter(s=>s.late),end:Math.max(...secs.map(s=>mins(s.e)))})).sort((a,b)=>a.late.length-b.late.length||a.end-b.end)}
+const missText=x=>x.late.length?"Misses “Finish by 5:30 PM”: "+x.late.map(s=>`${daysTxt(s.days)} until ${fmt(s.e)}`).join("; "):"";
+function week(el,secs,H){const lo=8*60,hi=Math.max(18*60,Math.ceil(Math.max(...secs.map(s=>mins(s.e)))/60)*60),ph=H*60/(hi-lo),y=v=>(v-lo)/(hi-lo)*H;
+  let hrs="";for(let t=lo;t<=hi;t+=60)hrs+=`<span style="top:${y(t)}px">${fmt(t).replace(":00","")}</span>`;
+  let cols="";for(const d of "MTWRF"){let b="";for(const s of secs.filter(s=>s.days.includes(d))){const[bg,fg]=COL[s.ci];b+=`<div class="blk" style="top:${y(mins(s.s))}px;height:${y(mins(s.e))-y(mins(s.s))}px;background:${bg};border-color:${fg};color:${fg}"><b>${s.c.code}</b><span>${fmt(s.s)}–${fmt(s.e)}</span></div>`}
+    cols+=`<div class="wk-col" style="height:${H}px;background-size:100% ${ph}px"><div class="wk-hard" style="height:${y(HARD)}px"></div><div class="wk-soft" style="top:${y(SOFT)}px"></div>${b}</div>`}
+  el.innerHTML=`<div class="wk"><div></div>${[..."MTWRF"].map(d=>`<div class="wk-d">${DN[d]}</div>`).join("")}<div class="wk-hrs" style="height:${H}px">${hrs}</div>${cols}</div>`}
+
+const ALL=buildAll(),good=ALL.filter(x=>!x.late.length).length;
+const blocked=COURSES.flatMap(c=>c.sections.filter(s=>s.blocked));
+document.getElementById("headline").textContent=`${ALL.length} schedules fit. Best first.`;
+document.getElementById("subline").textContent=`${good} meet every preference. Left out because they break a hard limit: `+blocked.map(s=>`${s.id} (${s.days} ${fmt(s.s)})`).join(", ")+".";
+
+let shown=5,sel=0;
+function renderList(){
+  const ol=document.getElementById("list");
+  ol.innerHTML=ALL.slice(0,shown).map((x,i)=>{
+    const days=new Set(x.secs.flatMap(s=>[...s.days]));
+    return `<li class="card${i===sel?" sel":""}" data-i="${i}">
+      <h3>Schedule ${i+1}<span class="badge ${x.late.length?"b-warn":"b-good"}">${x.late.length?"Misses 1 preference":"Meets every preference"}</span></h3>
+      <p class="meta">${days.size} days on campus · latest class ends ${fmt(x.end)}</p>
+      <p class="secs">${x.secs.map(s=>s.id).join(" · ")}</p>
+      ${x.late.length?`<p class="miss">${missText(x)}</p>`:""}</li>`}).join("")
+    +(shown<ALL.length?`<li><button class="more" id="more">Show ${ALL.length-shown} more schedules</button></li>`:"");
+  ol.querySelectorAll(".card").forEach(li=>li.onclick=()=>{sel=+li.dataset.i;renderList();renderDetail()});
+  const m=document.getElementById("more");if(m)m.onclick=()=>{shown=ALL.length;renderList()};
+}
+function renderDetail(){
+  const x=ALL[sel],d=document.getElementById("detail");
+  d.innerHTML=`<h2>Schedule ${sel+1} of ${ALL.length}</h2>
+    <div class="sub" style="margin:0">${x.late.length?missText(x):"Meets every preference. No classes before 9:00 AM, done by 5:30 PM every day."}</div>
+    <div id="wk"></div>
+    <p class="legend">Striped area: Never (before 9:00 AM). Dashed line: Prefer to finish by 5:30 PM.</p>
+    <table><thead><tr><th>Course</th><th>Section</th><th>Days</th><th>Time</th><th>Room</th><th>Credits</th></tr></thead><tbody>
+    ${x.secs.map(s=>`<tr><td><span class="dot" style="background:${COL[s.ci][1]}"></span>${s.c.code} ${s.c.title}</td><td>${s.sec}</td><td>${s.days}</td><td>${fmt(s.s)}–${fmt(s.e)}</td><td>${s.room}</td><td>${s.c.cr}</td></tr>`).join("")}
+    <tr><td colspan="5"><b>Total</b></td><td><b>${x.secs.reduce((a,s)=>a+s.c.cr,0)}</b></td></tr></tbody></table>
+    <div class="actions"><button class="btn">← Back to time limits</button><button class="btn primary">Save this schedule</button></div>`;
+  week(document.getElementById("wk"),x.secs,440);
+}
+renderList();renderDetail();
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 3: Calendar First</title>
+<style>
+  :root{--bg:#fbfaf7;--surface:#fff;--ink:#22201c;--muted:#6b665d;--line:#e6e2d9;--accent:#6b3fa0;--accent-soft:#f0e9f8;--good:#2f7a4b;--good-soft:#e5f3ea;--warn:#a2600b;--warn-soft:#fbf0dc;--bad:#b3261e;--bad-soft:#fbe7e5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{font-weight:700}
+  .crumbs{font-size:13px;color:var(--muted)}
+  .crumbs a{color:var(--accent);text-decoration:none;font-weight:600;margin-left:10px}
+  .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+  .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .nav{display:flex;align-items:center;gap:6px}
+  .nav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px;cursor:pointer}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .which{font-size:22px;font-weight:700;margin:0 6px}
+  .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .b-good{background:var(--good-soft);color:var(--good)}
+  .b-warn{background:var(--warn-soft);color:var(--warn)}
+  .toggle{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .stage{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+  .cal{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .why{font-size:14px;color:var(--muted);margin:12px 0 0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+  .sw{display:inline-block;width:18px;height:10px;vertical-align:-1px;margin-right:6px;border-radius:2px}
+  .rail h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
+  .rail .small{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .course{background:var(--surface);border:1px solid var(--line);border-left:4px solid;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .course b{font-size:14px}
+  .course .ct{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .pills{display:flex;flex-direction:column;gap:5px}
+  .pill{display:flex;justify-content:space-between;gap:6px;align-items:center;text-align:left;font:inherit;font-size:12px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+  .pill.on{border:2px solid var(--accent);background:var(--accent-soft);padding:4px 7px;font-weight:600}
+  .pill.blocked{background:repeating-linear-gradient(45deg,#f6eded 0 5px,#fff 5px 10px);color:var(--bad);cursor:not-allowed}
+  .pill .w{font-size:11px;white-space:nowrap}
+  .pill .w.late{color:var(--warn)}
+  .flash{min-height:20px;font-size:13px;color:var(--bad);margin:0 0 8px}
+  .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+  .btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .wk{display:grid;grid-template-columns:48px repeat(5,minmax(0,1fr));gap:0 6px}
+  .wk-d{font-size:13px;font-weight:700;text-align:center;padding-bottom:8px}
+  .wk-hrs{position:relative;font-size:11px;color:var(--muted)}
+  .wk-hrs span{position:absolute;right:6px;transform:translateY(-50%);white-space:nowrap}
+  .wk-col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px)}
+  .wk-hard{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(45deg,#f3dede 0 6px,#fbeeee 6px 12px)}
+  .wk-soft{position:absolute;left:0;right:0;border-top:2px dashed var(--warn)}
+  .blk{position:absolute;left:4px;right:4px;border-left:4px solid;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.3;overflow:hidden;transition:top .2s}
+  .blk b{display:block;font-size:13px}
+  .blk.late{outline:2px solid var(--warn);outline-offset:-2px}
+  .note{margin-top:40px;border-top:3px solid var(--ink);padding-top:14px}
+  .note h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+  .note p{margin:0;max-width:760px}
+  @media (max-width:860px){.stage{grid-template-columns:1fr}.toggle{margin-left:0}.wk{gap:0 3px;grid-template-columns:36px repeat(5,minmax(0,1fr))}.blk{padding:3px 4px;font-size:10px}.blk b{font-size:11px}.blk span{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">My Schedule · Spring 2027</span>
+  <span class="crumbs">5 courses · 15 of 15 credits · Never before 9:00 AM · Prefer done by 5:30 PM<a href="#">Change courses</a><a href="#">Change times</a></span>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="nav">
+      <button id="prev" aria-label="Previous schedule">‹</button>
+      <span class="which" id="which"></span>
+      <button id="next" aria-label="Next schedule">›</button>
+    </div>
+    <span class="badge" id="badge"></span>
+    <label class="toggle"><input type="checkbox" id="onlyGood"> Only schedules that meet every preference</label>
+  </div>
+
+  <div class="stage">
+    <section class="cal">
+      <div id="wk"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:repeating-linear-gradient(45deg,#f3dede 0 4px,#fbeeee 4px 8px)"></i>Never: before 9:00 AM</span>
+        <span><i class="sw" style="border-top:2px dashed var(--warn);height:0"></i>Prefer: done by 5:30 PM</span>
+      </div>
+      <p class="why" id="why"></p>
+    </section>
+
+    <aside class="rail">
+      <h2>Swap a section</h2>
+      <p class="small">Click a section to move that class. The calendar jumps to the matching schedule.</p>
+      <p class="flash" id="flash" role="status"></p>
+      <div id="courses"></div>
+    </aside>
+  </div>
+
+  <div class="foot"><button class="btn">Compare side by side</button><button class="btn primary">Save this schedule</button></div>
+
+  <section class="note">
+    <h2>What this mockup assumes about the user</h2>
+    <p>It assumes the student judges a schedule by seeing their week, so the calendar is the main screen and picking courses and time limits happens elsewhere or is already done. It also assumes they would rather flip through options and swap one section at a time than read a ranked list.</p>
+  </section>
+</div>
+
+<script>
+const COURSES=[
+ {code:"BFIN 422",title:"Investment Analysis",cr:3,sections:[
+   {sec:"01",days:"MWF",s:"8:00",e:"8:50",room:"Jepson 108"},
+   {sec:"02",days:"MWF",s:"10:00",e:"10:50",room:"Jepson 108"},
+   {sec:"03",days:"TR",s:"16:30",e:"17:45",room:"Jepson 213"}]},
+ {code:"BMIS 342",title:"Data Analytics for Business",cr:3,sections:[
+   {sec:"01",days:"TR",s:"9:25",e:"10:40",room:"Jepson 120"},
+   {sec:"02",days:"MW",s:"13:10",e:"14:25",room:"Jepson 120"}]},
+ {code:"ECON 355",title:"Regression Analysis",cr:3,sections:[
+   {sec:"01",days:"MWF",s:"11:00",e:"11:50",room:"Jepson 017"},
+   {sec:"02",days:"TR",s:"10:30",e:"11:45",room:"College Hall 101"}]},
+ {code:"BFIN 423",title:"Financial Management Cases",cr:3,sections:[
+   {sec:"01",days:"TR",s:"13:15",e:"14:30",room:"Jepson 213"},
+   {sec:"02",days:"M",s:"18:00",e:"20:30",room:"Jepson 108"}]},
+ {code:"BMIS 445",title:"Analytics Practicum 1",cr:3,sections:[
+   {sec:"01",days:"MW",s:"15:10",e:"16:25",room:"Jepson 018"}]}
+];
+const COL=[["#dce8f8","#1f4e8c"],["#d9f0ec","#17675b"],["#ebe3f7","#5b3a94"],["#fbe6d4","#9a4a0c"],["#f8dfe6","#9b2c4d"]];
+const HARD=9*60,SOFT=17*60+30;
+const DN={M:"Mon",T:"Tue",W:"Wed",R:"Thu",F:"Fri"};
+const mins=t=>{const[h,x]=t.split(":").map(Number);return h*60+x};
+const fmt=v=>{if(typeof v==="string")v=mins(v);let h=Math.floor(v/60),x=v%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(x).padStart(2,"0")+" "+ap};
+const daysTxt=d=>[...d].map(c=>DN[c]).join(", ");
+COURSES.forEach((c,i)=>c.sections.forEach(s=>{s.c=c;s.ci=i;s.id=c.code+"-"+s.sec;s.blocked=mins(s.s)<HARD;s.late=mins(s.e)>SOFT}));
+const clash=(a,b)=>[...a.days].some(d=>b.days.includes(d))&&mins(a.s)<mins(b.e)&&mins(b.s)<mins(a.e);
+function buildAll(){let out=[[]];for(const c of COURSES){const n=[];for(const p of out)for(const s of c.sections){if(!s.blocked&&p.every(q=>!clash(q,s)))n.push([...p,s])}out=n}
+  return out.map(secs=>({secs,late:secs.filter(s=>s.late),end:Math.max(...secs.map(s=>mins(s.e)))})).sort((a,b)=>a.late.length-b.late.length||a.end-b.end)}
+function week(el,secs,H){const lo=8*60,hi=21*60,ph=H*60/(hi-lo),y=v=>(v-lo)/(hi-lo)*H;
+  let hrs="";for(let t=lo;t<=hi;t+=60)hrs+=`<span style="top:${y(t)}px">${fmt(t).replace(":00","")}</span>`;
+  let cols="";for(const d of "MTWRF"){let b="";for(const s of secs.filter(s=>s.days.includes(d))){const[bg,fg]=COL[s.ci];b+=`<div class="blk${s.late?" late":""}" style="top:${y(mins(s.s))}px;height:${y(mins(s.e))-y(mins(s.s))}px;background:${bg};border-color:${fg};color:${fg}"><b>${s.c.code}</b><span>${fmt(s.s)}–${fmt(s.e)}<br>${s.room}</span></div>`}
+    cols+=`<div class="wk-col" style="height:${H}px;background-size:100% ${ph}px"><div class="wk-hard" style="height:${y(HARD)}px"></div><div class="wk-soft" style="top:${y(SOFT)}px"></div>${b}</div>`}
+  el.innerHTML=`<div class="wk"><div></div>${[..."MTWRF"].map(d=>`<div class="wk-d">${DN[d]}</div>`).join("")}<div class="wk-hrs" style="height:${H}px">${hrs}</div>${cols}</div>`}
+
+const ALL=buildAll();
+let onlyGood=false,pos=0;
+const pool=()=>onlyGood?ALL.filter(x=>!x.late.length):ALL;
+function render(){
+  const P=pool(),x=P[pos];
+  document.getElementById("which").textContent=`Schedule ${pos+1} of ${P.length}`;
+  document.getElementById("prev").disabled=pos===0;
+  document.getElementById("next").disabled=pos===P.length-1;
+  const b=document.getElementById("badge");
+  b.className="badge "+(x.late.length?"b-warn":"b-good");
+  b.textContent=x.late.length?"Misses “Finish by 5:30 PM”":"Meets every preference";
+  document.getElementById("why").textContent=x.late.length
+    ? `Ranked lower because ${x.late.map(s=>`${s.id} runs until ${fmt(s.e)} on ${daysTxt(s.days)}`).join(" and ")}.`
+    : `Ranked near the top: nothing before 9:00 AM, and your last class ends at ${fmt(x.end)}.`;
+  week(document.getElementById("wk"),x.secs,window.innerWidth<860?460:600);
+  const chosen=new Set(x.secs.map(s=>s.id));
+  document.getElementById("courses").innerHTML=COURSES.map((c,i)=>`<div class="course" style="border-left-color:${COL[i][1]}">
+    <b>${c.code}</b><div class="ct">${c.title} · ${c.cr} cr</div><div class="pills">
+    ${c.sections.map(s=>`<button class="pill${chosen.has(s.id)?" on":""}${s.blocked?" blocked":""}" data-id="${s.id}" ${s.blocked?'title="Breaks: No classes before 9:00 AM"':""}>
+      <span>${s.sec} · ${s.days} ${fmt(s.s)}</span>
+      <span class="w${s.late?" late":""}">${s.blocked?"Never":s.late?"Late":""}</span></button>`).join("")}
+    </div></div>`).join("");
+  document.querySelectorAll(".pill").forEach(p=>p.onclick=()=>swap(p.dataset.id));
+}
+function swap(id){
+  const flash=document.getElementById("flash");flash.textContent="";
+  const all=COURSES.flatMap(c=>c.sections),s=all.find(q=>q.id===id);
+  if(s.blocked){flash.textContent=`${id} starts at ${fmt(s.s)}, which breaks “No classes before 9:00 AM.”`;return}
+  const want=pool()[pos].secs.map(q=>q.ci===s.ci?s:q);
+  const i=ALL.findIndex(x=>x.secs.every((q,k)=>q===want[k]));
+  if(i<0){const hit=want.find(q=>q!==s&&clash(q,s));flash.textContent=`${id} overlaps ${hit.id} on ${daysTxt([...s.days].filter(d=>hit.days.includes(d)).join(""))}. Swap that one first.`;return}
+  if(onlyGood&&ALL[i].late.length){onlyGood=false;document.getElementById("onlyGood").checked=false}
+  pos=pool().indexOf(ALL[i]);render();
+}
+document.getElementById("prev").onclick=()=>{pos--;render()};
+document.getElementById("next").onclick=()=>{pos++;render()};
+document.getElementById("onlyGood").onchange=e=>{onlyGood=e.target.checked;pos=0;render()};
+render();
+</script>
+</body>
+</html>
