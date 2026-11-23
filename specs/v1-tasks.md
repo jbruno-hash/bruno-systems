@@ -25,7 +25,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 18: Finishing step 5 saves and opens /results; answers survive a refresh (wizard, flow)
 
 ## Phase C: Building and ranking schedules
-- [ ] Task 19: Schedule builder: every combination with no overlaps and no hard limit broken, with tests and a speed test (S3-6, NFR-2)
+- [x] Task 19: Schedule builder: every combination with no overlaps and no hard limit broken, with tests and a speed test (S3-6, NFR-2)
 - [ ] Task 20: Ranking by soft preferences met, with missed preferences listed, with tests (S3-7)
 - [ ] Task 21: No-fit explanation naming the course and limit, or the overlapping courses, with tests (S3-8)
 - [ ] Task 22: /results page: build schedules from saved state, send back to setup if unfinished (S3, flow)
