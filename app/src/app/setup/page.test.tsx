@@ -332,6 +332,23 @@ describe("step 4: next term's courses", () => {
     expect((screen.getByLabelText("Core History") as HTMLInputElement).disabled).toBe(true);
   });
 
+  test("courses not offered next term get a red dot and a key, and can still be picked", () => {
+    render(<SetupPage />);
+    expect(screen.getByTestId("not-offered-key").textContent).toBe("●Course not offered next semester");
+    const bfin426 = screen.getByRole("checkbox", { name: /^BFIN 426/ });
+    expect(bfin426.closest("label")!.querySelector('[aria-label="Not offered next semester"]')).not.toBeNull();
+    const bfin322 = screen.getByLabelText("BFIN 322 · Intermediate Finance");
+    expect(bfin322.closest("label")!.querySelector('[aria-label="Not offered next semester"]')).toBeNull();
+    fireEvent.click(bfin426);
+    expect(getData().plan.pickedCourseCodes).toContain("BFIN 426");
+  });
+
+  test("no key when every listed course is offered", () => {
+    updateData({ profile: { ...getData().profile, major: "Economics" }, manualCourses: ["ECON 355"] });
+    render(<SetupPage />);
+    expect(screen.queryByTestId("not-offered-key")).toBeNull();
+  });
+
   test("courses added by hand show up to pick", () => {
     updateData({ profile: { ...getData().profile, major: "Economics" }, manualCourses: ["ECON 355"] });
     render(<SetupPage />);

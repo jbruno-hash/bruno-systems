@@ -1,8 +1,9 @@
 "use client";
-// Step 4: credit target and next term's courses (S3-1, S3-2).
+// Step 4: credit target and next term's courses (S3-1, S3-2). Courses with no sections next term
+// get a red dot, with a key above the list (usability test 1).
 // Takes value/onChange props so the sidebar pop-ups can reuse it later.
 import { findCourse } from "@/data/sections";
-import { type PickRow, creditText, creditsFor, pickRows, setPicked, totalCredits } from "@/lib/nextTerm";
+import { type PickRow, creditText, creditsFor, notOffered, pickRows, setPicked, totalCredits } from "@/lib/nextTerm";
 import { NEXT_TERM } from "@/lib/terms";
 import type { NextTermPlan, StudentProfile, TakenRequirements } from "@/lib/types";
 import { fieldLabel } from "./YearStep";
@@ -48,6 +49,18 @@ export function CreditTarget({ plan, onChange }: { plan: NextTermPlan; onChange:
   );
 }
 
+/**
+ * A small red dot after a course with no sections next term (usability test 1). The course stays
+ * visible and pickable, so the student knows to take it in a future term.
+ */
+function NotOfferedDot() {
+  return (
+    <span role="img" aria-label="Not offered next semester" title="Not offered next semester" className="text-xs text-bad">
+      ●
+    </span>
+  );
+}
+
 export default function NextTermStep({ profile, taken, manualCourses, plan, onChange }: Props) {
   const rows = pickRows(profile, taken, manualCourses);
   const picked = plan.pickedCourseCodes;
@@ -60,8 +73,11 @@ export default function NextTermStep({ profile, taken, manualCourses, plan, onCh
         onChange={(e) => onChange(setPicked(plan, code, e.target.checked, row.kind === "chooseOne" ? row.requirement : undefined))}
       />
       {nameOf(code)}
+      {notOffered([code]).length > 0 && <NotOfferedDot />}
     </label>
   );
+  // Every course code the "Still needed" list shows, to know whether the key is needed.
+  const listed = rows.flatMap((r) => (r.kind === "course" ? [r.code] : r.kind === "chooseOne" ? r.requirement.courseCodes : []));
 
   return (
     <div>
@@ -92,6 +108,14 @@ export default function NextTermStep({ profile, taken, manualCourses, plan, onCh
 
       <h2 className={heading}>Still needed</h2>
       {rows.length === 0 && <p className="text-sm italic text-muted">Nothing left to pick.</p>}
+      {notOffered(listed).length > 0 && (
+        <p className="mb-1 flex items-center gap-1.5 text-xs text-muted" data-testid="not-offered-key">
+          <span aria-hidden="true" className="text-bad">
+            ●
+          </span>
+          Course not offered next semester
+        </p>
+      )}
       {rows.map((row) => {
         if (row.kind === "course") {
           return (

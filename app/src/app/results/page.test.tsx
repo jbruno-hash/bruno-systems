@@ -117,6 +117,16 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
     expect(within(within(dialog()).getByRole("list", { name: "Next term" })).getAllByRole("listitem")).toHaveLength(5);
   });
 
+  test("courses not offered next term are marked with a red dot and a key", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    expect(within(dialog()).getByTestId("not-offered-key").textContent).toContain("Course not offered next semester");
+    const bfin426 = within(dialog()).getByRole("checkbox", { name: /^BFIN 426/ });
+    expect(bfin426.closest("label")!.querySelector('[aria-label="Not offered next semester"]')).not.toBeNull();
+  });
+
   test("Cancel throws the edits away", () => {
     finishSetup();
     withProfile();
