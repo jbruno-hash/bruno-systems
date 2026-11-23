@@ -35,7 +35,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 
 ## Checkpoint: first Vercel-ready version
 - [x] Task 26: Build, lint, and tests pass; fix rendering mismatches; app/README.md (NFR, done)
-- [ ] Task 27: Walk through S1-1…8, S2-1…3, S3-1…9 in the running app; deploy to Vercel with root directory app (checkpoint)
+- [x] Task 27: Walk through S1-1…8, S2-1…3, S3-1…9 in the running app; deploy to Vercel with root directory app (checkpoint)
 
 ## Phase D: After the checkpoint
 - [ ] Task 28: "* Only section offered" exception in the builder, ranking, and calendar, with tests (S3-6)
