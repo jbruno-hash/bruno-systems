@@ -49,4 +49,11 @@ describe("results page", () => {
     render(<ResultsPage />);
     expect(screen.getByTestId("fit-count").textContent).toBe("10 schedules fit");
   });
+
+  test("shows the best schedule on the calendar", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    expect(screen.getByRole("group", { name: "Weekly calendar" })).toBeDefined();
+    expect(screen.getByLabelText("BMIS 445-01, Wed 6:00 PM–8:30 PM")).toBeDefined();
+  });
 });

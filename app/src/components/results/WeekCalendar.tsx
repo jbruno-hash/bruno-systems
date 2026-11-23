@@ -1,0 +1,140 @@
+// A Monday–Friday week showing one schedule (Mockup 3).
+// Classes are colored blocks; hard limits are red stripes; soft preferences are an amber tint.
+import { sectionName } from "@/data/sections";
+import { sectionHitsLimit } from "@/lib/limits";
+import { ALL_DAYS, dayLetters, formatTime, toMinutes } from "@/lib/time";
+import type { DayLetter, Section, TimeLimit } from "@/lib/types";
+
+const DAY_NAMES: Record<DayLetter, string> = { M: "Mon", T: "Tue", W: "Wed", R: "Thu", F: "Fri" };
+const HOUR_HEIGHT = 48; // pixels per hour
+
+/** Background and text colors per course, from Mockup 3. */
+export const COURSE_COLORS: [string, string][] = [
+  ["#dce8f8", "#1f4e8c"],
+  ["#d9f0ec", "#17675b"],
+  ["#ebe3f7", "#5b3a94"],
+  ["#fbe6d4", "#9a4a0c"],
+  ["#f8dfe6", "#9b2c4d"],
+  ["#e8eccf", "#55601a"],
+];
+
+/** The hours shown: at least 8 AM–9 PM, stretched to fit any class outside that. */
+export function visibleRange(sections: Section[]): { start: number; end: number } {
+  const starts = sections.map((s) => toMinutes(s.startTime));
+  const ends = sections.map((s) => toMinutes(s.endTime));
+  return {
+    start: Math.min(8 * 60, ...starts.map((m) => Math.floor(m / 60) * 60)),
+    end: Math.max(21 * 60, ...ends.map((m) => Math.ceil(m / 60) * 60)),
+  };
+}
+
+interface Props {
+  sections: Section[];
+  limits: TimeLimit[];
+  /** The picked courses in order, so each course keeps the same color. */
+  courseOrder: string[];
+}
+
+export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
+  const range = visibleRange(sections);
+  const height = ((range.end - range.start) / 60) * HOUR_HEIGHT;
+  const y = (minutes: number) => ((Math.min(Math.max(minutes, range.start), range.end) - range.start) / 60) * HOUR_HEIGHT;
+  const hours = Array.from({ length: (range.end - range.start) / 60 + 1 }, (_, i) => range.start + i * 60);
+  const colorOf = (code: string) => COURSE_COLORS[Math.max(0, courseOrder.indexOf(code)) % COURSE_COLORS.length];
+  const soft = limits.filter((l) => l.kind === "soft");
+
+  return (
+    <div>
+      <div role="group" aria-label="Weekly calendar" className="grid grid-cols-[2.75rem_repeat(5,minmax(0,1fr))] gap-x-1 sm:gap-x-1.5">
+        <div />
+        {ALL_DAYS.map((d) => (
+          <div key={d} className="pb-2 text-center text-sm font-bold">
+            {DAY_NAMES[d]}
+          </div>
+        ))}
+
+        <div className="relative text-[11px] text-muted" style={{ height }}>
+          {hours.map((h) => (
+            <span key={h} className="absolute right-1.5 -translate-y-1/2 whitespace-nowrap" style={{ top: y(h) }}>
+              {formatTime(h).replace(":00", "")}
+            </span>
+          ))}
+        </div>
+
+        {ALL_DAYS.map((d) => (
+          <div
+            key={d}
+            data-testid={`day-${d}`}
+            className="relative border-l border-line"
+            style={{
+              height,
+              backgroundImage: "linear-gradient(var(--color-line) 1px, transparent 1px)",
+              backgroundSize: `100% ${HOUR_HEIGHT}px`,
+            }}
+          >
+            {limits
+              .filter((l) => dayLetters(l.days).includes(d))
+              .map((l) => {
+                const top = y(toMinutes(l.startTime));
+                const bottom = y(toMinutes(l.endTime));
+                if (bottom <= top) return null;
+                return (
+                  <div
+                    key={l.id}
+                    data-testid={`${l.kind}-shade`}
+                    title={l.label}
+                    className={`absolute inset-x-0 ${l.kind === "soft" ? "border-t-2 border-dashed border-warn bg-warn-soft/60" : ""}`}
+                    style={{
+                      top,
+                      height: bottom - top,
+                      ...(l.kind === "hard" && {
+                        backgroundImage: "repeating-linear-gradient(45deg, #f3dede 0 6px, #fbeeee 6px 12px)",
+                      }),
+                    }}
+                  />
+                );
+              })}
+
+            {sections
+              .filter((s) => dayLetters(s.days).includes(d))
+              .map((s) => {
+                const [bg, fg] = colorOf(s.courseCode);
+                const top = y(toMinutes(s.startTime));
+                const missesPreference = soft.some((l) => sectionHitsLimit(s, l));
+                return (
+                  <div
+                    key={sectionName(s)}
+                    data-testid="class-block"
+                    aria-label={`${sectionName(s)}, ${DAY_NAMES[d]} ${s.startTime}–${s.endTime}`}
+                    className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-[11px] leading-tight sm:inset-x-1 sm:text-xs ${
+                      missesPreference ? "outline-2 -outline-offset-2 outline-warn" : ""
+                    }`}
+                    style={{ top, height: y(toMinutes(s.endTime)) - top, background: bg, borderColor: fg, color: fg }}
+                  >
+                    <b className="block">{s.courseCode}</b>
+                    <span className="hidden sm:inline">
+                      {s.sectionId} · {s.startTime.replace(/ (AM|PM)$/, "")}–{s.endTime}
+                    </span>
+                  </div>
+                );
+              })}
+          </div>
+        ))}
+      </div>
+
+      {limits.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+          {limits.map((l) => (
+            <span key={l.id} className="flex items-center gap-1.5">
+              <i
+                className={`inline-block h-2.5 w-4 rounded-sm ${l.kind === "soft" ? "border-t-2 border-dashed border-warn bg-warn-soft" : ""}`}
+                style={l.kind === "hard" ? { backgroundImage: "repeating-linear-gradient(45deg, #f3dede 0 4px, #fbeeee 4px 8px)" } : undefined}
+              />
+              {l.kind === "hard" ? "Never" : "Prefer"}: {l.label}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
