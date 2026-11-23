@@ -3,19 +3,36 @@
 // It tries combinations one course at a time and drops a combination as soon as
 // two classes overlap, which is fast enough for a term of about 5 courses (NFR-2).
 //
-// Until Task 28, hard limits are strict: a course whose only section breaks one has no schedule.
+// One exception (spec "Decisions already made"): a course with only one section is kept even if
+// that section breaks a hard limit. The schedule records it as an "Only section offered" exception,
+// and each exception counts as a miss when ranking.
 import { sectionsFor } from "@/data/sections";
 import { END_OF_DAY, START_OF_DAY, sectionHitsLimit } from "./limits";
 import { blocksOverlap, dayLetters, daysText, toMinutes } from "./time";
-import type { MissedPreference, Schedule, Section, TimeLimit } from "./types";
+import type { MissedPreference, OnlySectionException, Schedule, Section, TimeLimit } from "./types";
 
 export const hardLimits = (limits: TimeLimit[]) => limits.filter((l) => l.kind === "hard");
 export const softLimits = (limits: TimeLimit[]) => limits.filter((l) => l.kind === "soft");
 
-/** The course's sections that break none of the hard limits. */
+/** True when the section is its course's only section. */
+export const isOnlySection = (section: Section) => sectionsFor(section.courseCode).length === 1;
+
+/**
+ * The course's sections that break none of the hard limits.
+ * A course's only section is always allowed ("Only section offered").
+ */
 export function allowedSections(courseCode: string, limits: TimeLimit[]): Section[] {
+  const sections = sectionsFor(courseCode);
+  if (sections.length === 1) return sections;
   const hard = hardLimits(limits);
-  return sectionsFor(courseCode).filter((s) => !hard.some((l) => sectionHitsLimit(s, l)));
+  return sections.filter((s) => !hard.some((l) => sectionHitsLimit(s, l)));
+}
+
+/** Each hard limit broken by a course's only section, paired with that section. */
+export function onlySectionExceptions(sections: Section[], limits: TimeLimit[]): OnlySectionException[] {
+  return sections
+    .filter(isOnlySection)
+    .flatMap((section) => hardLimits(limits).filter((l) => sectionHitsLimit(section, l)).map((limit) => ({ section, limit })));
 }
 
 /** Every combination of sections that fits. Each one lists sections in the order the courses were picked. */
@@ -54,11 +71,11 @@ export function toSchedule(sections: Section[], limits: TimeLimit[]): Schedule {
     sections,
     preferencesMet: softLimits(limits).length - missed.length,
     missedPreferences: missed,
-    onlySectionExceptions: [],
+    onlySectionExceptions: onlySectionExceptions(sections, limits),
   };
 }
 
-/** How many things a schedule misses when ranking: soft preferences, plus (from Task 28) "Only section offered" exceptions. */
+/** How many things a schedule misses when ranking: soft preferences plus "Only section offered" exceptions. */
 const misses = (s: Schedule) => s.missedPreferences.length + s.onlySectionExceptions.length;
 
 /**
@@ -92,13 +109,12 @@ export function explainNoFit(courseCodes: string[], limits: TimeLimit[]): NoFitR
     if (sectionsFor(code).length === 0) return { text: `${code} isn't offered next term.`, courses: [code], limits: [] };
   }
 
-  // 2. A course whose every section breaks a hard limit.
+  // 2. A course whose every section breaks a hard limit (only possible with two or more sections).
   for (const code of courseCodes) {
     if (allowedSections(code, limits).length === 0) {
       const sections = sectionsFor(code);
       const blocking = hardLimits(limits).filter((l) => sections.some((s) => sectionHitsLimit(s, l)));
-      const every = sections.length === 1 ? `${code}'s only section breaks` : `Every ${code} section breaks`;
-      return { text: `${every} ${quoted(blocking)}.`, courses: [code], limits: blocking };
+      return { text: `Every ${code} section breaks ${quoted(blocking)}.`, courses: [code], limits: blocking };
     }
   }
 
@@ -140,4 +156,9 @@ export function describeMiss(miss: MissedPreference): string {
     return `${name} meets ${s.startTime}–${s.endTime} ${on}`;
   });
   return `Misses “${limit.label}”: ${parts.join("; ")}`;
+}
+
+/** "* Only section offered: BFIN 324-01 breaks “No classes before 9:00 AM”" */
+export function describeException(e: OnlySectionException): string {
+  return `* Only section offered: ${e.section.courseCode}-${e.section.sectionId} breaks “${e.limit.label}”`;
 }

@@ -38,7 +38,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 27: Walk through S1-1…8, S2-1…3, S3-1…9 in the running app; deploy to Vercel with root directory app (checkpoint)
 
 ## Phase D: After the checkpoint
-- [ ] Task 28: "* Only section offered" exception in the builder, ranking, and calendar, with tests (S3-6)
+- [x] Task 28: "* Only section offered" exception in the builder, ranking, and calendar, with tests (S3-6)
 - [ ] Task 29: Right panel: each course's sections, swap a section in the shown schedule (S3-10, FR-11)
 - [ ] Task 30: Swap check logic: overlaps, contradicts a limit/preference, with tests (S3-10, S3-11)
 - [ ] Task 31: Swap alerts with Acknowledge and Undo (S3-10, S3-11)

@@ -1,7 +1,7 @@
 "use client";
 // Steps through the ranked schedules one at a time on the calendar (S3-7, S3-9).
 import { useState } from "react";
-import { describeMiss, softLimits } from "@/lib/scheduler";
+import { describeException, describeMiss, softLimits } from "@/lib/scheduler";
 import type { Schedule, TimeLimit } from "@/lib/types";
 import WeekCalendar from "./WeekCalendar";
 
@@ -57,6 +57,14 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
         <ul className="mb-3 flex flex-col gap-1 text-sm text-warn" aria-label="Missed preferences">
           {current.missedPreferences.map((m) => (
             <li key={m.limit.id}>{describeMiss(m)}</li>
+          ))}
+        </ul>
+      )}
+
+      {current.onlySectionExceptions.length > 0 && (
+        <ul className="mb-3 flex flex-col gap-1 text-sm text-bad" aria-label="Only section offered">
+          {current.onlySectionExceptions.map((e) => (
+            <li key={`${e.section.courseCode}:${e.limit.id}`}>{describeException(e)}</li>
           ))}
         </ul>
       )}

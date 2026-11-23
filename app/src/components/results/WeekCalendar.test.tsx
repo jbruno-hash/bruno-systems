@@ -58,4 +58,17 @@ describe("WeekCalendar", () => {
     expect(screen.getByLabelText("BMIS 445-01, Wed 6:00 PM–8:30 PM").className).toContain("outline-warn");
     expect(screen.getByLabelText("BFIN 322-02, Wed 10:00 AM–10:50 AM").className).not.toContain("outline-warn");
   });
+
+  test("marks a course's only section that breaks a hard limit (Only section offered)", () => {
+    render(<WeekCalendar sections={[bfin322_02, section("BFIN 324", "01")]} limits={[before9]} courseOrder={["BFIN 322", "BFIN 324"]} />);
+    const block = screen.getByLabelText("BFIN 324-01, Tue 7:30 AM–8:45 AM");
+    expect(block.textContent).toContain("* Only section offered");
+    expect(block.className).toContain("outline-bad");
+    expect(screen.getByLabelText("BFIN 322-02, Mon 10:00 AM–10:50 AM").textContent).not.toContain("Only section");
+  });
+
+  test("an only section that breaks no hard limit is not marked", () => {
+    render(<WeekCalendar sections={[bmis445]} limits={[before9]} courseOrder={["BMIS 445"]} />);
+    expect(screen.queryByText("* Only section offered")).toBeNull();
+  });
 });

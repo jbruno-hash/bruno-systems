@@ -1,7 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { sectionName, sectionsFor } from "@/data/sections";
 import { PRESETS, makeLimit } from "./limits";
-import { buildRankedSchedules, describeMiss, latestEnd, missedPreferences, rankSchedules, toSchedule } from "./scheduler";
+import {
+  buildRankedSchedules,
+  describeException,
+  describeMiss,
+  latestEnd,
+  missedPreferences,
+  onlySectionExceptions,
+  rankSchedules,
+  toSchedule,
+} from "./scheduler";
 
 const [before9, finishBy530] = PRESETS;
 const noFridays = makeLimit("soft", "F", "12:00 AM", "11:59 PM");
@@ -26,6 +35,38 @@ describe("toSchedule", () => {
     expect(s.preferencesMet).toBe(1); // meets 5:30, misses no-Fridays (both meet MWF)
     expect(s.missedPreferences.map((m) => m.limit.label)).toEqual(["Prefer no classes on Fri"]);
     expect(s.onlySectionExceptions).toEqual([]);
+  });
+});
+
+describe("Only section offered (S3-6)", () => {
+  test("BFIN 324-01 at 7:30 AM is an exception to 'No classes before 9:00 AM'", () => {
+    const exceptions = onlySectionExceptions([section("BFIN 322", "02"), section("BFIN 324", "01")], [before9, finishBy530]);
+    expect(exceptions).toEqual([{ section: section("BFIN 324", "01"), limit: before9 }]);
+    expect(describeException(exceptions[0])).toBe("* Only section offered: BFIN 324-01 breaks “No classes before 9:00 AM”");
+  });
+
+  test("a section of a course with other sections is never an exception", () => {
+    expect(onlySectionExceptions([section("BFIN 322", "01")], [before9])).toEqual([]);
+  });
+
+  test("toSchedule records the exception; it does not change preferences met", () => {
+    const s = toSchedule([section("BFIN 324", "01")], [before9, finishBy530]);
+    expect(s.onlySectionExceptions).toHaveLength(1);
+    expect(s.preferencesMet).toBe(1);
+  });
+
+  test("an exception counts as one miss: below a clean schedule, but not always last", () => {
+    const limits = [before9, finishBy530, noFridays];
+    const clean = toSchedule([section("BFIN 322", "03")], limits); // TR 1:15 PM: no misses
+    const withException = toSchedule([section("BFIN 324", "01")], limits); // 1 exception, 0 misses
+    const missesTwo = toSchedule([section("BFIN 423", "02"), section("BFIN 322", "02")], limits); // late MW + Friday
+    expect(rankSchedules([missesTwo, withException, clean])).toEqual([clean, withException, missesTwo]);
+  });
+
+  test("buildRankedSchedules keeps BFIN 324 and marks every schedule", () => {
+    const ranked = buildRankedSchedules(["BFIN 322", "BFIN 324"], [before9]);
+    expect(ranked).toHaveLength(2);
+    for (const s of ranked) expect(s.onlySectionExceptions.map((e) => e.section.courseCode)).toEqual(["BFIN 324"]);
   });
 });
 

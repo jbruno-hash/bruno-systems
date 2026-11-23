@@ -114,19 +114,35 @@ describe("stepping through schedules (S3-7, S3-9)", () => {
   });
 });
 
-describe("no schedule fits (S3-8)", () => {
-  test("names the course and limit that conflict", () => {
+describe("Only section offered (S3-6)", () => {
+  test("BFIN 324's 7:30 AM section is kept and marked, instead of no fit", () => {
     finishSetup(["BFIN 322", "BFIN 324"]); // BFIN 324's only section is TR 7:30 AM
+    render(<ResultsPage />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByTestId("fit-count").textContent).toBe("2 schedules fit, best first");
+    expect(screen.getByRole("list", { name: "Only section offered" }).textContent).toBe(
+      "* Only section offered: BFIN 324-01 breaks “No classes before 9:00 AM”",
+    );
+    expect(screen.getAllByText("* Only section offered")).toHaveLength(2); // Tue and Thu blocks
+  });
+});
+
+describe("no schedule fits (S3-8)", () => {
+  // Before 9 and all of Tue/Thu blocked: BFIN 322 can only be 02 and BFIN 422 only 01, both MWF 10:00.
+  const clash = () => finishSetup(["BFIN 322", "BFIN 422"], [PRESETS[0], makeLimit("hard", "TR", "12:00 AM", "11:59 PM")]);
+
+  test("names what conflicts", () => {
+    clash();
     render(<ResultsPage />);
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toContain("No schedule fits your hard limits");
-    expect(alert.textContent).toContain("BFIN 324's only section breaks “No classes before 9:00 AM”.");
+    expect(alert.textContent).toContain("Every BFIN 322 section you can take overlaps every BFIN 422 section you can take.");
     expect(screen.queryByRole("group", { name: "Weekly calendar" })).toBeNull();
     expect(screen.queryByTestId("fit-count")).toBeNull();
   });
 
   test("Change courses opens setup at step 4", () => {
-    finishSetup(["BFIN 322", "BFIN 324"]);
+    clash();
     render(<ResultsPage />);
     fireEvent.click(screen.getByRole("button", { name: "Change courses" }));
     expect(getData().wizardStep).toBe(4);
@@ -134,7 +150,7 @@ describe("no schedule fits (S3-8)", () => {
   });
 
   test("Change time limits opens setup at step 5", () => {
-    finishSetup(["BFIN 322", "BFIN 324"]);
+    clash();
     render(<ResultsPage />);
     fireEvent.click(screen.getByRole("button", { name: "Change time limits" }));
     expect(getData().wizardStep).toBe(5);

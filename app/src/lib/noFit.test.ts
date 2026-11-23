@@ -10,11 +10,15 @@ describe("explainNoFit (S3-8)", () => {
     expect(explainNoFit([], [])).toBeNull();
   });
 
-  test("names the course and limit when the only section breaks it", () => {
-    const reason = explainNoFit(["BFIN 322", "BFIN 324"], [before9, finishBy530]);
-    expect(reason?.text).toBe("BFIN 324's only section breaks “No classes before 9:00 AM”.");
-    expect(reason?.courses).toEqual(["BFIN 324"]);
-    expect(reason?.limits).toEqual([before9]);
+  test("an only section that breaks a hard limit is not a no-fit (Only section offered)", () => {
+    expect(explainNoFit(["BFIN 322", "BFIN 324"], [before9, finishBy530])).toBeNull();
+  });
+
+  test("names the course and limit when every section breaks it", () => {
+    const after10 = makeLimit("hard", "MTWRF", "10:00 AM", "11:59 PM");
+    const reason = explainNoFit(["ECON 355"], [before9, after10]);
+    expect(reason?.text).toBe("Every ECON 355 section breaks “No classes before 9:00 AM” or “No classes after 10:00 AM”.");
+    expect(reason?.courses).toEqual(["ECON 355"]);
   });
 
   test("names every limit that blocks a course's sections", () => {

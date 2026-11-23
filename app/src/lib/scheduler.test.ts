@@ -15,7 +15,7 @@ function bruteForce(codes: string[], limits: TimeLimit[]): Section[][] {
   for (const code of codes) all = all.flatMap((combo) => sectionsFor(code).map((s) => [...combo, s]));
   return all.filter(
     (combo) =>
-      combo.every((s) => !hard.some((l) => sectionHitsLimit(s, l))) &&
+      combo.every((s) => sectionsFor(s.courseCode).length === 1 || !hard.some((l) => sectionHitsLimit(s, l))) &&
       combo.every((a, i) => combo.slice(i + 1).every((b) => !blocksOverlap(a, b))),
   );
 }
@@ -24,7 +24,10 @@ const names = (schedules: Section[][]) => schedules.map((s) => s.map(sectionName
 describe("allowedSections", () => {
   test("drops sections that break a hard limit", () => {
     expect(allowedSections("BFIN 322", [before9]).map(sectionName)).toEqual(["BFIN 322-02", "BFIN 322-03"]);
-    expect(allowedSections("BFIN 324", [before9])).toEqual([]);
+  });
+
+  test("a course's only section is kept even when it breaks a hard limit (Only section offered)", () => {
+    expect(allowedSections("BFIN 324", [before9]).map(sectionName)).toEqual(["BFIN 324-01"]);
   });
 
   test("soft preferences never drop a section", () => {
@@ -75,9 +78,13 @@ describe("buildSchedules (S3-6)", () => {
     expect(buildSchedules(five, [before9])).toHaveLength(4);
   });
 
-  test("a course with no sections, or a strict hard limit on an only section, gives no schedules", () => {
+  test("a course with no sections gives no schedules", () => {
     expect(buildSchedules(["BFIN 322", "BFIN 426"], [])).toEqual([]);
-    expect(buildSchedules(["BFIN 322", "BFIN 324"], [before9])).toEqual([]);
+  });
+
+  test("BFIN 324 (only section TR 7:30 AM) still schedules with 'No classes before 9:00 AM'", () => {
+    // BFIN 322-01 is dropped (8:00 AM, and BFIN 322 has other sections); 02 and 03 fit around BFIN 324.
+    expect(names(buildSchedules(["BFIN 322", "BFIN 324"], [before9]))).toEqual(["BFIN 322-02 BFIN 324-01", "BFIN 322-03 BFIN 324-01"]);
   });
 
   test("nothing picked gives nothing", () => {

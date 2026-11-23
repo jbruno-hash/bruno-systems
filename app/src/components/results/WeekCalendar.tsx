@@ -1,7 +1,9 @@
 // A Monday–Friday week showing one schedule (Mockup 3).
 // Classes are colored blocks; hard limits are red stripes; soft preferences are an amber tint.
+// A course's only section that breaks a hard limit is marked "* Only section offered".
 import { sectionName } from "@/data/sections";
 import { sectionHitsLimit } from "@/lib/limits";
+import { isOnlySection } from "@/lib/scheduler";
 import { ALL_DAYS, dayLetters, formatTime, toMinutes } from "@/lib/time";
 import type { DayLetter, Section, TimeLimit } from "@/lib/types";
 
@@ -42,6 +44,7 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
   const hours = Array.from({ length: (range.end - range.start) / 60 + 1 }, (_, i) => range.start + i * 60);
   const colorOf = (code: string) => COURSE_COLORS[Math.max(0, courseOrder.indexOf(code)) % COURSE_COLORS.length];
   const soft = limits.filter((l) => l.kind === "soft");
+  const hard = limits.filter((l) => l.kind === "hard");
 
   return (
     <div>
@@ -101,20 +104,30 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
                 const [bg, fg] = colorOf(s.courseCode);
                 const top = y(toMinutes(s.startTime));
                 const missesPreference = soft.some((l) => sectionHitsLimit(s, l));
+                const onlySection = isOnlySection(s) && hard.some((l) => sectionHitsLimit(s, l));
                 return (
                   <div
                     key={sectionName(s)}
                     data-testid="class-block"
                     aria-label={`${sectionName(s)}, ${DAY_NAMES[d]} ${s.startTime}–${s.endTime}`}
                     className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-[11px] leading-tight sm:inset-x-1 sm:text-xs ${
-                      missesPreference ? "outline-2 -outline-offset-2 outline-warn" : ""
+                      onlySection
+                        ? "outline-2 -outline-offset-2 outline-bad"
+                        : missesPreference
+                          ? "outline-2 -outline-offset-2 outline-warn"
+                          : ""
                     }`}
+                    title={onlySection ? "* Only section offered" : undefined}
                     style={{ top, height: y(toMinutes(s.endTime)) - top, background: bg, borderColor: fg, color: fg }}
                   >
-                    <b className="block">{s.courseCode}</b>
+                    <b className="block">
+                      {s.courseCode}
+                      {onlySection && " *"}
+                    </b>
                     <span className="hidden sm:inline">
                       {s.sectionId} · {s.startTime.replace(/ (AM|PM)$/, "")}–{s.endTime}
                     </span>
+                    {onlySection && <span className="block font-semibold">* Only section offered</span>}
                   </div>
                 );
               })}
