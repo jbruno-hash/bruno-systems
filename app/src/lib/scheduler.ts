@@ -5,8 +5,8 @@
 //
 // Until Task 28, hard limits are strict: a course whose only section breaks one has no schedule.
 import { sectionsFor } from "@/data/sections";
-import { sectionHitsLimit } from "./limits";
-import { blocksOverlap, toMinutes } from "./time";
+import { END_OF_DAY, START_OF_DAY, sectionHitsLimit } from "./limits";
+import { blocksOverlap, dayLetters, daysText, toMinutes } from "./time";
 import type { MissedPreference, Schedule, Section, TimeLimit } from "./types";
 
 export const hardLimits = (limits: TimeLimit[]) => limits.filter((l) => l.kind === "hard");
@@ -122,4 +122,22 @@ export function explainNoFit(courseCodes: string[], limits: TimeLimit[]): NoFitR
     courses: [],
     limits: [],
   };
+}
+
+/**
+ * "Misses “Prefer to finish by 5:30 PM”: BMIS 445-01 runs until 8:30 PM on Wed" (S3-7).
+ * The wording follows the shape of the preference.
+ */
+export function describeMiss(miss: MissedPreference): string {
+  const { limit } = miss;
+  const parts = miss.sections.map((s) => {
+    const shared = dayLetters(s.days).filter((d) => dayLetters(limit.days).includes(d)).join("");
+    const on = `on ${daysText(shared)}`;
+    const name = `${s.courseCode}-${s.sectionId}`;
+    if (limit.startTime === START_OF_DAY && limit.endTime === END_OF_DAY) return `${name} meets ${on}`;
+    if (limit.endTime === END_OF_DAY) return `${name} runs until ${s.endTime} ${on}`;
+    if (limit.startTime === START_OF_DAY) return `${name} starts at ${s.startTime} ${on}`;
+    return `${name} meets ${s.startTime}–${s.endTime} ${on}`;
+  });
+  return `Misses “${limit.label}”: ${parts.join("; ")}`;
 }

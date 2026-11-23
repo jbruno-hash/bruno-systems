@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { PRESETS } from "@/lib/limits";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { PRESETS, makeLimit } from "@/lib/limits";
 import { __resetStoreForTests, updateData } from "@/state/store";
 import ResultsPage from "./page";
 
@@ -55,5 +55,61 @@ describe("results page", () => {
     render(<ResultsPage />);
     expect(screen.getByRole("group", { name: "Weekly calendar" })).toBeDefined();
     expect(screen.getByLabelText("BMIS 445-01, Wed 6:00 PM–8:30 PM")).toBeDefined();
+  });
+});
+
+describe("stepping through schedules (S3-7, S3-9)", () => {
+  const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
+  const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;
+  const next = () => screen.getByRole("button", { name: "Next schedule" }) as HTMLButtonElement;
+
+  test("arrows step through the schedules and show Schedule n of total", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    expect(heading()).toBe("Schedule 1 of 10");
+    expect(prev().disabled).toBe(true);
+    fireEvent.click(next());
+    expect(heading()).toBe("Schedule 2 of 10");
+    fireEvent.click(prev());
+    expect(heading()).toBe("Schedule 1 of 10");
+    for (let i = 0; i < 9; i++) fireEvent.click(next());
+    expect(heading()).toBe("Schedule 10 of 10");
+    expect(next().disabled).toBe(true);
+  });
+
+  test("the calendar changes with the arrows", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    const blocks = () => screen.getAllByTestId("class-block").map((b) => b.getAttribute("aria-label")).join("|");
+    const first = blocks();
+    fireEvent.click(next());
+    expect(blocks()).not.toBe(first);
+  });
+
+  test("each schedule shows which preferences it misses (S3-7)", () => {
+    finishSetup(); // every schedule has BMIS 445 until 8:30 PM
+    render(<ResultsPage />);
+    expect(screen.getByTestId("badge").textContent).toBe("Meets 0 of 1 preference");
+    expect(screen.getByRole("list", { name: "Missed preferences" }).textContent).toBe(
+      "Misses “Prefer to finish by 5:30 PM”: BMIS 445-01 runs until 8:30 PM on Wed",
+    );
+  });
+
+  test("schedules are best first: the first meets more preferences than the last", () => {
+    const noFridays = makeLimit("soft", "F", "12:00 AM", "11:59 PM");
+    finishSetup(["BFIN 322", "BFIN 422"], [noFridays]); // BFIN 322-03 + BFIN 422-02 are both Tue/Thu
+    render(<ResultsPage />);
+    expect(screen.getByTestId("badge").textContent).toBe("Meets 1 of 1 preference");
+    const total = Number(heading()!.split(" of ")[1]);
+    for (let i = 1; i < total; i++) fireEvent.click(next());
+    expect(screen.getByTestId("badge").textContent).toBe("Meets 0 of 1 preference");
+  });
+
+  test("one schedule is shown without ranking", () => {
+    finishSetup(["BMIS 445", "OPER 340"], []);
+    render(<ResultsPage />);
+    expect(heading()).toBe("Schedule 1 of 1");
+    expect(screen.getByText("Only one schedule fits, so there's nothing to rank.")).toBeDefined();
+    expect(prev().disabled && next().disabled).toBe(true);
   });
 });

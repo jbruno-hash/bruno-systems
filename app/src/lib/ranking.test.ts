@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { sectionName, sectionsFor } from "@/data/sections";
 import { PRESETS, makeLimit } from "./limits";
-import { buildRankedSchedules, latestEnd, missedPreferences, rankSchedules, toSchedule } from "./scheduler";
+import { buildRankedSchedules, describeMiss, latestEnd, missedPreferences, rankSchedules, toSchedule } from "./scheduler";
 
 const [before9, finishBy530] = PRESETS;
 const noFridays = makeLimit("soft", "F", "12:00 AM", "11:59 PM");
@@ -70,5 +70,35 @@ describe("buildRankedSchedules with the sample courses", () => {
     for (let i = 1; i < ranked.length; i++) {
       expect(ranked[i - 1].preferencesMet).toBeGreaterThanOrEqual(ranked[i].preferencesMet);
     }
+  });
+});
+
+describe("describeMiss (S3-7)", () => {
+  test("finish-by preferences say when the class runs until", () => {
+    const [miss] = missedPreferences([section("BMIS 445", "01")], [finishBy530]);
+    expect(describeMiss(miss)).toBe("Misses “Prefer to finish by 5:30 PM”: BMIS 445-01 runs until 8:30 PM on Wed");
+  });
+
+  test("lists every section that causes the miss, on the days they share", () => {
+    const [miss] = missedPreferences([section("BFIN 422", "02"), section("BFIN 423", "02")], [finishBy530]);
+    expect(describeMiss(miss)).toBe(
+      "Misses “Prefer to finish by 5:30 PM”: BFIN 422-02 runs until 5:45 PM on Tue, Thu; BFIN 423-02 runs until 7:00 PM on Mon, Wed",
+    );
+  });
+
+  test("other shapes of preference", () => {
+    const lateStart = makeLimit("soft", "MTWRF", "12:00 AM", "10:00 AM");
+    const lunch = makeLimit("soft", "MWF", "12:00 PM", "1:00 PM");
+    expect(describeMiss(missedPreferences([section("BFIN 322", "01")], [lateStart])[0])).toBe(
+      "Misses “Prefer to start after 10:00 AM”: BFIN 322-01 starts at 8:00 AM on Mon, Wed, Fri",
+    );
+    // Starting exactly at 10:00 AM doesn't miss it
+    expect(missedPreferences([section("BFIN 322", "02")], [lateStart])).toEqual([]);
+    expect(describeMiss(missedPreferences([section("BMIS 342", "01")], [lunch])[0])).toBe(
+      "Misses “Prefer free 12:00 PM–1:00 PM on Mon, Wed, Fri”: BMIS 342-01 meets 12:00 PM–12:50 PM on Mon, Wed, Fri",
+    );
+    expect(describeMiss(missedPreferences([section("BFIN 322", "02")], [noFridays])[0])).toBe(
+      "Misses “Prefer no classes on Fri”: BFIN 322-02 meets on Fri",
+    );
   });
 });

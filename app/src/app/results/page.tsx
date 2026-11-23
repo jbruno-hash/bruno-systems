@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import SummaryBar from "@/components/results/SummaryBar";
-import WeekCalendar from "@/components/results/WeekCalendar";
+import ScheduleBrowser from "@/components/results/ScheduleBrowser";
 import { buildRankedSchedules } from "@/lib/scheduler";
 import { NEXT_TERM } from "@/lib/terms";
 import { useAppData, useHydrated } from "@/state/store";
@@ -33,9 +33,13 @@ export default function ResultsPage() {
           {schedules.length} schedule{schedules.length === 1 ? "" : "s"} fit{schedules.length === 1 ? "s" : ""}
         </p>
         {schedules.length > 0 && (
-          <section className="mt-4 rounded-2xl border border-line bg-surface p-4">
-            <WeekCalendar sections={schedules[0].sections} limits={limits} courseOrder={plan.pickedCourseCodes} />
-          </section>
+          <ScheduleBrowser
+            // A new set of courses or limits starts again at schedule 1.
+            key={JSON.stringify([plan.pickedCourseCodes, limits.map((l) => l.id)])}
+            schedules={schedules}
+            limits={limits}
+            courseOrder={plan.pickedCourseCodes}
+          />
         )}
       </main>
     </>
