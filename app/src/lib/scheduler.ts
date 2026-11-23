@@ -6,8 +6,8 @@
 // Until Task 28, hard limits are strict: a course whose only section breaks one has no schedule.
 import { sectionsFor } from "@/data/sections";
 import { sectionHitsLimit } from "./limits";
-import { blocksOverlap } from "./time";
-import type { Section, TimeLimit } from "./types";
+import { blocksOverlap, toMinutes } from "./time";
+import type { MissedPreference, Schedule, Section, TimeLimit } from "./types";
 
 export const hardLimits = (limits: TimeLimit[]) => limits.filter((l) => l.kind === "hard");
 export const softLimits = (limits: TimeLimit[]) => limits.filter((l) => l.kind === "soft");
@@ -33,4 +33,43 @@ export function buildSchedules(courseCodes: string[], limits: TimeLimit[]): Sect
     if (partial.length === 0) break;
   }
   return partial;
+}
+
+/** The soft preferences a set of sections misses, and which sections cause each miss. */
+export function missedPreferences(sections: Section[], limits: TimeLimit[]): MissedPreference[] {
+  return softLimits(limits)
+    .map((limit) => ({ limit, sections: sections.filter((s) => sectionHitsLimit(s, limit)) }))
+    .filter((m) => m.sections.length > 0);
+}
+
+/** Minutes since midnight when the schedule's last class of the week ends. */
+export function latestEnd(sections: Section[]): number {
+  return Math.max(...sections.map((s) => toMinutes(s.endTime)));
+}
+
+/** Turns sections into a Schedule with its preference results. */
+export function toSchedule(sections: Section[], limits: TimeLimit[]): Schedule {
+  const missed = missedPreferences(sections, limits);
+  return {
+    sections,
+    preferencesMet: softLimits(limits).length - missed.length,
+    missedPreferences: missed,
+    onlySectionExceptions: [],
+  };
+}
+
+/** How many things a schedule misses when ranking: soft preferences, plus (from Task 28) "Only section offered" exceptions. */
+const misses = (s: Schedule) => s.missedPreferences.length + s.onlySectionExceptions.length;
+
+/**
+ * Best first (S3-7, FR-5): fewest misses first, which is the same as most soft preferences met.
+ * Ties go to the schedule whose last class of the week ends earlier.
+ */
+export function rankSchedules(schedules: Schedule[]): Schedule[] {
+  return [...schedules].sort((a, b) => misses(a) - misses(b) || latestEnd(a.sections) - latestEnd(b.sections));
+}
+
+/** Builds and ranks in one step: what the results screen shows. */
+export function buildRankedSchedules(courseCodes: string[], limits: TimeLimit[]): Schedule[] {
+  return rankSchedules(buildSchedules(courseCodes, limits).map((sections) => toSchedule(sections, limits)));
 }

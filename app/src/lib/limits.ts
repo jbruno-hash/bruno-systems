@@ -27,7 +27,9 @@ export function makeLabel(kind: LimitKind, days: Days, startTime: TimeText, endT
   const fromStart = startTime === START_OF_DAY;
   const toEnd = endTime === END_OF_DAY;
   let text: string;
-  if (kind === "hard") {
+  if (fromStart && toEnd) {
+    text = kind === "hard" ? "No classes" : "Prefer no classes"; // the whole day
+  } else if (kind === "hard") {
     text = fromStart ? `No classes before ${endTime}` : toEnd ? `No classes after ${startTime}` : `No classes ${startTime}–${endTime}`;
   } else {
     text = toEnd

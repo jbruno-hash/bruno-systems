@@ -26,7 +26,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 
 ## Phase C: Building and ranking schedules
 - [x] Task 19: Schedule builder: every combination with no overlaps and no hard limit broken, with tests and a speed test (S3-6, NFR-2)
-- [ ] Task 20: Ranking by soft preferences met, with missed preferences listed, with tests (S3-7)
+- [x] Task 20: Ranking by soft preferences met, with missed preferences listed, with tests (S3-7)
 - [ ] Task 21: No-fit explanation naming the course and limit, or the overlapping courses, with tests (S3-8)
 - [ ] Task 22: /results page: build schedules from saved state, send back to setup if unfinished (S3, flow)
 - [ ] Task 23: Weekly calendar: Mon–Fri grid, colored course blocks, hard-limit shading (S3 display)

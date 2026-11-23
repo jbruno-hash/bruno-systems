@@ -33,6 +33,11 @@ describe("makeLabel", () => {
     expect(makeLabel("soft", "TR", "12:00 AM", "10:00 AM")).toBe("Prefer to start after 10:00 AM on Tue, Thu");
     expect(makeLabel("soft", "MWF", "12:00 PM", "1:00 PM")).toBe("Prefer free 12:00 PM–1:00 PM on Mon, Wed, Fri");
   });
+
+  test("a whole day", () => {
+    expect(makeLabel("soft", "F", "12:00 AM", "11:59 PM")).toBe("Prefer no classes on Fri");
+    expect(makeLabel("hard", "TR", "12:00 AM", "11:59 PM")).toBe("No classes on Tue, Thu");
+  });
 });
 
 describe("addLimit", () => {
