@@ -3,6 +3,7 @@
 // step's form. Save checks the draft, writes it, and closes; Cancel throws the draft away.
 import { type ReactNode, useState } from "react";
 import ChecklistStep from "@/components/wizard/ChecklistStep";
+import LimitsStep from "@/components/wizard/LimitsStep";
 import ManualCourses from "@/components/wizard/ManualCourses";
 import NextTermStep, { CreditTarget } from "@/components/wizard/NextTermStep";
 import { checkNextTermStep } from "@/components/wizard/nextTermChecks";
@@ -74,7 +75,10 @@ const EDITORS: Record<PopupKind, Editor> = {
       );
     },
   },
-  preferences: { body: () => <p className="text-muted">Coming soon.</p> },
+  // Step 5's Never and Prefer lists and form (S2-1 to S2-3).
+  preferences: {
+    body: (d, change) => <LimitsStep limits={d.limits} onChange={(limits) => change({ limits })} addedWord="Added" />,
+  },
 };
 
 interface Props {

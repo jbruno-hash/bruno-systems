@@ -48,7 +48,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 35: Course picker pop-up (S3-1…S3-5, S3-13)
 - [x] Task 36: Credit total pop-up (S3-2, S3-3, S3-13)
 - [x] Task 37: Requirements-left pop-up (S1-2, S3-13)
-- [ ] Task 38: Preferences pop-up (S2-1…S2-3, S3-13)
+- [x] Task 38: Preferences pop-up (S2-1…S2-3, S3-13)
 - [ ] Task 39: Favorites logic: toggle and save in localStorage including swaps, with tests (S3-12)
 - [ ] Task 40: Star in the calendar's top corner (S3-12)
 - [ ] Task 41: Favorites button and list; clicking one shows it on the calendar (S3-12)

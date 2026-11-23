@@ -262,6 +262,44 @@ describe("Requirements left pop-up (S1-2, S3-13)", () => {
   });
 });
 
+describe("Preferences pop-up (S2-1 to S2-3, S3-13)", () => {
+  const openPrefs = () => fireEvent.click(screen.getByRole("button", { name: /Preferences/ }));
+  const dialog = () => screen.getByRole("dialog", { name: "Preferences" });
+
+  test("removing a limit and saving rebuilds the schedules", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    expect(screen.getByTestId("fit-count").textContent).toBe("4 schedules fit, best first");
+    openPrefs();
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Remove No classes before 9:00 AM" }));
+    expect(screen.getByTestId("fit-count").textContent).toBe("4 schedules fit, best first"); // not saved yet
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Save" }));
+    expect(screen.getByTestId("fit-count").textContent).toBe("10 schedules fit, best first");
+    expect(screen.getByTestId("sidebar-preferences").textContent).toBe("0 never · 1 prefer");
+  });
+
+  test("adding a preference says Added, and Cancel throws it away", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    openPrefs();
+    fireEvent.click(within(dialog()).getByRole("button", { name: /Prefer to finish by 5:30 PM/ }));
+    expect(within(dialog()).getByText('Added under "Prefer".')).toBeDefined();
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Cancel" }));
+    expect(getData().limits).toEqual([]);
+    expect(screen.getByTestId("sidebar-preferences").textContent).toBe("0 never · 0 prefer");
+  });
+
+  test("an end time before the start time is refused (S2-3)", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    openPrefs();
+    fireEvent.change(within(dialog()).getByLabelText("From"), { target: { value: "13:00" } });
+    fireEvent.change(within(dialog()).getByLabelText("To"), { target: { value: "12:00" } });
+    fireEvent.click(within(dialog()).getByRole("button", { name: /^Add/ }));
+    expect(within(dialog()).getByText("End time must be after start time.")).toBeDefined();
+  });
+});
+
 describe("stepping through schedules (S3-7, S3-9)", () => {
   const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
   const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;

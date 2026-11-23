@@ -9,6 +9,8 @@ import { fieldLabel, selectBox } from "./YearStep";
 interface Props {
   limits: TimeLimit[];
   onChange: (limits: TimeLimit[]) => void;
+  /** The word in the confirmation: "Saved" in setup; "Added" in the pop-up, which saves only on Save. */
+  addedWord?: string;
 }
 
 const DAY_CHOICES: { value: Days; label: string }[] = [
@@ -46,7 +48,7 @@ function LimitList({ kind, limits, onRemove }: { kind: LimitKind; limits: TimeLi
   );
 }
 
-export default function LimitsStep({ limits, onChange }: Props) {
+export default function LimitsStep({ limits, onChange, addedWord = "Saved" }: Props) {
   const [kind, setKind] = useState<LimitKind>("hard");
   const [days, setDays] = useState<Days>("MTWRF");
   const [from, setFrom] = useState("12:00");
@@ -60,7 +62,7 @@ export default function LimitsStep({ limits, onChange }: Props) {
       return;
     }
     onChange(result.limits);
-    setMessage({ ok: true, text: `Saved under "${BOX_NAME[limit.kind]}".` });
+    setMessage({ ok: true, text: `${addedWord} under "${BOX_NAME[limit.kind]}".` });
   }
 
   function addFromForm(e: React.FormEvent) {
