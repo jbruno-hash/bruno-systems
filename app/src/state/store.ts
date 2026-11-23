@@ -65,6 +65,16 @@ export function useAppData(): AppData {
   return useSyncExternalStore(subscribe, getData, () => DEFAULT_DATA);
 }
 
+const noSubscribe = () => () => {};
+
+/**
+ * False while the page is first drawn (server and hydration), true once the browser's saved data
+ * is available. Wait for it before redirecting based on saved data.
+ */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
+}
+
 /** For tests only: forget the in-memory copy so the next read comes from localStorage again. */
 export function __resetStoreForTests(): void {
   current = null;

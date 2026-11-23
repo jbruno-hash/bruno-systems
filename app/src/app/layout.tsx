@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Link from "next/link";
 import AppHeader from "@/components/AppHeader";
 
 const geistSans = Geist({
@@ -26,7 +27,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col font-sans">
         <AppHeader />
-        {children}
+        <div className="flex-1">{children}</div>
+        <footer className="px-6 py-4 text-center text-xs text-muted">
+          <Link href="/state" className="underline">
+            Saved data (for testing)
+          </Link>
+        </footer>
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 // The setup wizard (Mockup 1): five steps with Back and Next on each.
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type StepProblem, STEPS, problemsFrom } from "@/components/wizard/steps";
 import { updateData, useAppData } from "@/state/store";
@@ -8,12 +9,12 @@ const btn = "rounded-lg border px-4 py-2 font-semibold";
 
 export default function SetupPage() {
   const data = useAppData();
+  const router = useRouter();
   // After the student clicks Next once, the step's check runs on every change,
   // so its message updates or disappears as soon as they fix the field.
   const [triedNext, setTriedNext] = useState(false);
   // Warnings the student chose to accept on this step, e.g. "credits" after "Keep these courses".
   const [accepted, setAccepted] = useState<string[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const stepNumber = Math.min(Math.max(data.wizardStep, 1), STEPS.length); // 1 to 5
   const step = STEPS[stepNumber - 1];
@@ -31,7 +32,6 @@ export default function SetupPage() {
   function goTo(n: number) {
     setTriedNext(false);
     setAccepted([]);
-    setNotice(null);
     updateData({ wizardStep: n });
     window.scrollTo(0, 0);
   }
@@ -42,7 +42,9 @@ export default function SetupPage() {
       return;
     }
     if (isLast) {
-      setNotice("Building schedules arrives in Task 18.");
+      // Finishing step 5: everything is already saved as the student typed, so mark setup done and open results.
+      updateData({ setupDone: true });
+      router.push("/results");
       return;
     }
     goTo(stepNumber + 1);
@@ -119,7 +121,6 @@ export default function SetupPage() {
             )}
           </div>
         ))}
-        {notice && <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2.5 text-sm text-accent">{notice}</p>}
 
         <div className="mt-6 flex flex-wrap justify-between gap-3">
           <button

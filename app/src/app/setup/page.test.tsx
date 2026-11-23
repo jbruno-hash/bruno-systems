@@ -1,11 +1,16 @@
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { __resetStoreForTests, getData, updateData } from "@/state/store";
 import SetupPage from "./page";
 
+// A stand-in for the Next.js router, so tests can see where the page navigates.
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 beforeEach(() => {
   localStorage.clear();
   __resetStoreForTests();
+  router.push.mockClear();
 });
 afterEach(cleanup);
 
@@ -450,5 +455,26 @@ describe("step 5: time limits", () => {
     addLimitWith("hard", "MTWRF", "12:00", "13:00");
     expect(alerts()).toContain("That limit is already saved.");
     expect(getData().limits).toHaveLength(1);
+  });
+});
+
+describe("finishing setup", () => {
+  test("Build my schedule saves setup as done and opens the results screen", () => {
+    fillValidProfile();
+    updateData({ wizardStep: 5 });
+    render(<SetupPage />);
+    expect(getData().setupDone).toBe(false);
+    click(/Build my schedule/);
+    expect(getData().setupDone).toBe(true);
+    expect(router.push).toHaveBeenCalledWith("/results");
+  });
+
+  test("it doesn't leave step 5 while a check fails", () => {
+    fillValidProfile();
+    updateData({ wizardStep: 5, plan: { creditTarget: 15, pickedCourseCodes: [] } });
+    render(<SetupPage />);
+    click(/Build my schedule/);
+    expect(router.push).not.toHaveBeenCalled();
+    expect(getData().setupDone).toBe(false);
   });
 });
