@@ -71,6 +71,17 @@ describe("left sidebar (spec Results screen)", () => {
     expect(screen.getByTestId("sidebar-preferences").textContent).toBe("1 never · 1 prefer");
   });
 
+  test("each button opens its pop-up; Cancel closes it without changes", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    for (const name of ["Course picker", "Credit total", "Requirements left", "Preferences"]) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
+      expect(screen.getByRole("dialog", { name })).toBeDefined();
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    }
+  });
+
   test("the sidebar also shows when no schedule fits", () => {
     finishSetup(["BFIN 322", "BFIN 422"], [PRESETS[0], makeLimit("hard", "TR", "12:00 AM", "11:59 PM")]);
     render(<ResultsPage />);

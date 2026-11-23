@@ -10,7 +10,15 @@ export function removePick(code: string): void {
   updateData((d) => ({ plan: setPicked(d.plan, code, false) }));
 }
 
-export function checkNextTermStep(data: AppData, accepted: string[]): StepProblem[] {
+/**
+ * `remove` is what "Remove it" does. By default it changes the saved data; a sidebar pop-up
+ * passes its own so it changes only the pop-up's draft.
+ */
+export function checkNextTermStep(
+  data: Pick<AppData, "plan">,
+  accepted: string[],
+  remove: (code: string) => void = removePick,
+): StepProblem[] {
   const { creditTarget, pickedCourseCodes } = data.plan;
 
   if (creditTarget < 1) return [{ text: "Enter a credit target for next term." }];
@@ -35,6 +43,6 @@ export function checkNextTermStep(data: AppData, accepted: string[]): StepProble
   return notOffered(pickedCourseCodes).map((code) => ({
     tone: "warn" as const,
     text: `${code} isn't offered next term.`,
-    actions: [{ label: "Remove it", kind: "run" as const, run: () => removePick(code) }],
+    actions: [{ label: "Remove it", kind: "run" as const, run: () => remove(code) }],
   }));
 }

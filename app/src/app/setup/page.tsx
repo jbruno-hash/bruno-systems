@@ -2,7 +2,8 @@
 // The setup wizard (Mockup 1): five steps with Back and Next on each.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { type StepProblem, STEPS, problemsFrom } from "@/components/wizard/steps";
+import ProblemList from "@/components/wizard/ProblemList";
+import { type ProblemAction, type StepProblem, STEPS, problemsFrom } from "@/components/wizard/steps";
 import { updateData, useAppData } from "@/state/store";
 
 const btn = "rounded-lg border px-4 py-2 font-semibold";
@@ -50,7 +51,7 @@ export default function SetupPage() {
     goTo(stepNumber + 1);
   }
 
-  function runAction(action: NonNullable<StepProblem["actions"]>[number]) {
+  function runAction(action: ProblemAction) {
     if (action.kind === "accept") {
       const ids = [...accepted, action.id];
       setAccepted(ids);
@@ -99,28 +100,7 @@ export default function SetupPage() {
 
         <StepBody key={stepNumber} />
 
-        {shown.map((p) => (
-          <div
-            key={p.text}
-            role="alert"
-            className={`mt-4 rounded-lg px-3 py-2.5 text-sm ${p.tone === "warn" ? "bg-warn-soft text-warn" : "bg-bad-soft text-bad"}`}
-          >
-            <p>{p.text}</p>
-            {p.actions && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {p.actions.map((a) => (
-                  <button
-                    key={a.label}
-                    onClick={() => runAction(a)}
-                    className="rounded-md border border-muted bg-surface px-2.5 py-1 text-sm font-semibold text-ink hover:bg-page"
-                  >
-                    {a.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+        <ProblemList problems={shown} onAction={runAction} />
 
         <div className="mt-6 flex flex-wrap justify-between gap-3">
           <button
