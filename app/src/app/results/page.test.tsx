@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PRESETS, makeLimit } from "@/lib/limits";
-import { __resetStoreForTests, updateData } from "@/state/store";
+import { __resetStoreForTests, getData, updateData } from "@/state/store";
 import ResultsPage from "./page";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
@@ -41,13 +41,13 @@ describe("results page", () => {
   test("builds the schedules from the saved courses and limits", () => {
     finishSetup();
     render(<ResultsPage />);
-    expect(screen.getByTestId("fit-count").textContent).toBe("4 schedules fit");
+    expect(screen.getByTestId("fit-count").textContent).toBe("4 schedules fit, best first");
   });
 
   test("with no limits, more schedules fit", () => {
     finishSetup(FIVE, []);
     render(<ResultsPage />);
-    expect(screen.getByTestId("fit-count").textContent).toBe("10 schedules fit");
+    expect(screen.getByTestId("fit-count").textContent).toBe("10 schedules fit, best first");
   });
 
   test("shows the best schedule on the calendar", () => {
@@ -111,5 +111,33 @@ describe("stepping through schedules (S3-7, S3-9)", () => {
     expect(heading()).toBe("Schedule 1 of 1");
     expect(screen.getByText("Only one schedule fits, so there's nothing to rank.")).toBeDefined();
     expect(prev().disabled && next().disabled).toBe(true);
+  });
+});
+
+describe("no schedule fits (S3-8)", () => {
+  test("names the course and limit that conflict", () => {
+    finishSetup(["BFIN 322", "BFIN 324"]); // BFIN 324's only section is TR 7:30 AM
+    render(<ResultsPage />);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain("No schedule fits your hard limits");
+    expect(alert.textContent).toContain("BFIN 324's only section breaks “No classes before 9:00 AM”.");
+    expect(screen.queryByRole("group", { name: "Weekly calendar" })).toBeNull();
+    expect(screen.queryByTestId("fit-count")).toBeNull();
+  });
+
+  test("Change courses opens setup at step 4", () => {
+    finishSetup(["BFIN 322", "BFIN 324"]);
+    render(<ResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Change courses" }));
+    expect(getData().wizardStep).toBe(4);
+    expect(router.push).toHaveBeenCalledWith("/setup");
+  });
+
+  test("Change time limits opens setup at step 5", () => {
+    finishSetup(["BFIN 322", "BFIN 324"]);
+    render(<ResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Change time limits" }));
+    expect(getData().wizardStep).toBe(5);
+    expect(router.push).toHaveBeenCalledWith("/setup");
   });
 });

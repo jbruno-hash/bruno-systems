@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import SummaryBar from "@/components/results/SummaryBar";
+import NoFit from "@/components/results/NoFit";
 import ScheduleBrowser from "@/components/results/ScheduleBrowser";
-import { buildRankedSchedules } from "@/lib/scheduler";
+import { buildRankedSchedules, explainNoFit } from "@/lib/scheduler";
 import { NEXT_TERM } from "@/lib/terms";
 import { useAppData, useHydrated } from "@/state/store";
 
@@ -29,9 +30,12 @@ export default function ResultsPage() {
       <SummaryBar plan={plan} limits={limits} />
       <main className="mx-auto w-full max-w-6xl px-4 py-6">
         <h1 className="text-2xl font-bold">Your schedules for {NEXT_TERM}</h1>
-        <p className="mt-1 text-muted" data-testid="fit-count">
-          {schedules.length} schedule{schedules.length === 1 ? "" : "s"} fit{schedules.length === 1 ? "s" : ""}
-        </p>
+        {schedules.length > 0 && (
+          <p className="mt-1 text-muted" data-testid="fit-count">
+            {schedules.length} schedule{schedules.length === 1 ? "" : "s"} fit{schedules.length === 1 ? "s" : ""}, best first
+          </p>
+        )}
+        {schedules.length === 0 && <NoFit reason={explainNoFit(plan.pickedCourseCodes, limits)} />}
         {schedules.length > 0 && (
           <ScheduleBrowser
             // A new set of courses or limits starts again at schedule 1.

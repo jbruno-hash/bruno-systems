@@ -31,7 +31,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 22: /results page: build schedules from saved state, send back to setup if unfinished (S3, flow)
 - [x] Task 23: Weekly calendar: Mon–Fri grid, colored course blocks, hard-limit shading (S3 display)
 - [x] Task 24: Arrows, "Schedule n of total", and the preferences each schedule misses (S3-9, S3-7)
-- [ ] Task 25: "No schedule fits your hard limits" state with Change courses / Change time limits (S3-8)
+- [x] Task 25: "No schedule fits your hard limits" state with Change courses / Change time limits (S3-8)
 
 ## Checkpoint: first Vercel-ready version
 - [ ] Task 26: Build, lint, and tests pass; fix rendering mismatches; app/README.md (NFR, done)
