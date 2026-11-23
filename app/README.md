@@ -1,6 +1,6 @@
 # My Schedule (v1)
 
-A class schedule builder for college students. A five-step setup collects year, graduation term, program, courses already taken, next term's courses and credit target, and time limits. The app then builds every schedule that fits, ranks them by preference, and shows them one at a time on a weekly calendar.
+A class schedule builder for college students. A five-step setup collects year, graduation term, program, courses already taken, next term's courses and credit target, and time limits. The app then builds every schedule that fits, ranks them by preference, and shows them one at a time on a weekly calendar. On the results screen the student can swap sections (with alerts for overlaps and broken limits), make quick edits from the left sidebar, and star schedules to keep them in Favorites.
 
 - What it should do: [`../specs/v1-spec.md`](../specs/v1-spec.md) and [`../specs/user-stories.md`](../specs/user-stories.md)
 - Task plan and progress: [`../specs/v1-tasks.md`](../specs/v1-tasks.md)
@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. A new visitor goes to `/setup`, and a student who has finished setup goes to `/results`.
+Then open http://localhost:3000 (or the live app at https://bruno-systems.vercel.app). A new visitor goes to `/setup`, and a student who has finished setup goes to `/results`.
 
 ## Commands
 
@@ -38,8 +38,8 @@ Then open http://localhost:3000. A new visitor goes to `/setup`, and a student w
 | `src/app/results/` | The results screen with the calendar (`/results`) |
 | `src/app/state/` | A testing page that shows the saved data (`/state`, linked in the footer) |
 | `src/components/wizard/` | One form per setup step, plus the step list and checks |
-| `src/components/results/` | Calendar, schedule arrows, summary bar, and the "No schedule fits" box |
-| `src/lib/` | Plain logic with tests next to each file: times, terms, requirements, limits, schedule building and ranking |
+| `src/components/results/` | Calendar, schedule arrows, section panel and swap alerts, sidebar and its pop-ups, favorites, summary bar, and the "No schedule fits" box |
+| `src/lib/` | Plain logic with tests next to each file: times, terms, requirements, limits, schedule building and ranking, swaps, favorites |
 | `src/data/` | The sample program requirements and Spring 2027 sections |
 | `src/state/` | Saving and loading the student's data in localStorage |
 
