@@ -90,6 +90,105 @@ describe("left sidebar (spec Results screen)", () => {
   });
 });
 
+/** A Business Administration student with Finance and Business Analytics, graduating May 2028. */
+function withProfile() {
+  updateData({
+    profile: {
+      year: "Junior",
+      graduationTerm: "Spring 2028",
+      major: "Business Administration",
+      concentrations: ["Finance", "Business Analytics"],
+      minors: [],
+    },
+  });
+}
+
+describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
+  const openPicker = () => fireEvent.click(screen.getByRole("button", { name: /Course picker/ }));
+  const dialog = () => screen.getByRole("dialog", { name: "Course picker" });
+  const save = () => fireEvent.click(within(dialog()).getByRole("button", { name: "Save" }));
+
+  test("shows step 4's form with the saved picks", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("15 of 15 credits");
+    expect(within(within(dialog()).getByRole("list", { name: "Next term" })).getAllByRole("listitem")).toHaveLength(5);
+  });
+
+  test("Cancel throws the edits away", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
+    expect(within(dialog()).getByTestId("credit-total").textContent).toBe("12 of 15 credits");
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByTestId("sidebar-courses").textContent).toBe("5 courses");
+    expect(getData().plan.pickedCourseCodes).toHaveLength(5);
+  });
+
+  test("Save warns about credits (S3-3); Keep these courses saves and rebuilds", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Next schedule" }));
+    openPicker();
+    fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
+    save();
+    expect(within(dialog()).getByRole("alert").textContent).toContain("You've picked 12 credits; your target is 15.");
+    expect(getData().plan.pickedCourseCodes).toHaveLength(5); // not saved yet
+    fireEvent.click(screen.getByRole("button", { name: "Keep these courses" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByTestId("sidebar-courses").textContent).toBe("4 courses");
+    expect(screen.getByTestId("sidebar-credits").textContent).toBe("12 of 15 credits");
+    expect(screen.queryByLabelText(/^BMIS 445-01/)).toBeNull();
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toMatch(/^Schedule 1 of /);
+  });
+
+  test("Change courses keeps the pop-up open", () => {
+    finishSetup();
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
+    save();
+    fireEvent.click(screen.getByRole("button", { name: "Change courses" }));
+    expect(dialog()).toBeDefined();
+    expect(within(dialog()).queryByRole("alert")).toBeNull();
+  });
+
+  test("with nothing picked, Save says Pick at least one course (S3-4)", () => {
+    finishSetup(["BFIN 322"]);
+    updateData({ plan: { creditTarget: 3, pickedCourseCodes: ["BFIN 322"] } });
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    fireEvent.click(screen.getByRole("button", { name: "Remove BFIN 322 from next term" }));
+    save();
+    expect(within(dialog()).getByRole("alert").textContent).toBe("Pick at least one course for next term.");
+  });
+
+  test("a course with no sections must be removed (S3-5); Remove it changes only the draft", () => {
+    finishSetup(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
+    updateData({ plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"] } });
+    withProfile();
+    render(<ResultsPage />);
+    openPicker();
+    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^BFIN 426/ }));
+    save();
+    expect(within(dialog()).getByRole("alert").textContent).toContain("BFIN 426 isn't offered next term.");
+    fireEvent.click(screen.getByRole("button", { name: "Remove it" }));
+    expect(getData().plan.pickedCourseCodes).not.toContain("BFIN 426");
+    expect(within(dialog()).queryByText("BFIN 426 isn't offered next term.")).toBeNull();
+    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^BMIS 301/ }));
+    save();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByTestId("sidebar-courses").textContent).toBe("5 courses");
+  });
+});
+
 describe("stepping through schedules (S3-7, S3-9)", () => {
   const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
   const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;

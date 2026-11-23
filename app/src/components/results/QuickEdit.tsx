@@ -2,7 +2,10 @@
 // The sidebar pop-ups (S3-13). Each one edits a draft copy of the saved data, reusing a setup
 // step's form. Save checks the draft, writes it, and closes; Cancel throws the draft away.
 import { type ReactNode, useState } from "react";
+import NextTermStep from "@/components/wizard/NextTermStep";
+import { checkNextTermStep } from "@/components/wizard/nextTermChecks";
 import { type CheckResult, type ProblemAction, problemsFrom } from "@/components/wizard/steps";
+import { setPicked } from "@/lib/nextTerm";
 import type { AppData } from "@/state/appData";
 import { getData, updateData } from "@/state/store";
 import Popup from "./Popup";
@@ -19,7 +22,14 @@ interface Editor {
 }
 
 const EDITORS: Record<PopupKind, Editor> = {
-  courses: { body: () => <p className="text-muted">Coming soon.</p> },
+  // Step 4's form and checks (S3-1 to S3-5). "Remove it" takes the course out of the draft only.
+  courses: {
+    body: (d, change) => (
+      <NextTermStep profile={d.profile} taken={d.taken} manualCourses={d.manualCourses} plan={d.plan} onChange={(plan) => change({ plan })} />
+    ),
+    check: (d, accepted, change) =>
+      checkNextTermStep(d, accepted, (code) => change((old) => ({ plan: setPicked(old.plan, code, false) }))),
+  },
   credits: { body: () => <p className="text-muted">Coming soon.</p> },
   requirements: { body: () => <p className="text-muted">Coming soon.</p> },
   preferences: { body: () => <p className="text-muted">Coming soon.</p> },
