@@ -36,7 +36,6 @@ Then open http://localhost:3000 (or the live app at https://bruno-systems.vercel
 |---|---|
 | `src/app/setup/` | The five-step setup wizard (`/setup`) |
 | `src/app/results/` | The results screen with the calendar (`/results`) |
-| `src/app/state/` | A testing page that shows the saved data (`/state`, linked in the footer) |
 | `src/components/wizard/` | One form per setup step, plus the step list and checks |
 | `src/components/results/` | Calendar, schedule arrows, section panel and swap alerts, sidebar and its pop-ups, favorites, summary bar, and the "No schedule fits" box |
 | `src/lib/` | Plain logic with tests next to each file: times, terms, requirements, limits, schedule building and ranking, swaps, favorites |

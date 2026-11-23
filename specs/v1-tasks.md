@@ -52,4 +52,4 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 39: Favorites logic: toggle and save in localStorage including swaps, with tests (S3-12)
 - [x] Task 40: Star in the calendar's top corner (S3-12)
 - [x] Task 41: Favorites button and list; clicking one shows it on the calendar (S3-12)
-- [ ] Task 42: Final walkthrough of all ACs; build, lint, tests pass; redeploy (all)
+- [x] Task 42: Final walkthrough of all ACs; build, lint, tests pass; redeploy (all)
