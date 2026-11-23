@@ -339,6 +339,63 @@ describe("star (S3-12)", () => {
   });
 });
 
+describe("Favorites list (S3-12)", () => {
+  const favoritesButton = () => screen.getByRole("button", { name: /Favorites \(/ });
+  const star = () => screen.getByRole("button", { name: /favorites$/ });
+  const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
+  const blocks = () => screen.getAllByTestId("class-block").map((b) => b.getAttribute("aria-label")).join("|");
+
+  test("with no favorites, the list says how to add one", () => {
+    finishSetup();
+    render(<ResultsPage />);
+    expect(favoritesButton().textContent).toContain("Favorites (0)");
+    fireEvent.click(favoritesButton());
+    expect(screen.getByText("No favorites yet. Click ☆ on a schedule to add it.")).toBeDefined();
+  });
+
+  test("lists every starred schedule; clicking one shows it on the calendar", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    fireEvent.click(star()); // schedule 1
+    const first = blocks();
+    fireEvent.click(screen.getByRole("button", { name: "Next schedule" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next schedule" }));
+    fireEvent.click(star()); // schedule 3
+    fireEvent.click(screen.getByRole("button", { name: "Next schedule" })); // now on schedule 4
+    expect(favoritesButton().textContent).toContain("Favorites (2)");
+
+    fireEvent.click(favoritesButton());
+    const list = screen.getByRole("list", { name: "Favorites" });
+    expect(within(list).getAllByRole("button")).toHaveLength(2);
+    fireEvent.click(within(list).getByRole("button", { name: /^Favorite 1/ }));
+    expect(screen.queryByRole("list", { name: "Favorites" })).toBeNull();
+    expect(heading()).toBe("Favorite schedule");
+    expect(blocks()).toBe(first);
+    expect(screen.queryByRole("button", { name: "Next schedule" })).toBeNull();
+    expect(star().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  test("Back to ranked schedules returns to the arrows", () => {
+    finishSetup(FIVE, []);
+    render(<ResultsPage />);
+    fireEvent.click(star());
+    fireEvent.click(favoritesButton());
+    fireEvent.click(within(screen.getByRole("list", { name: "Favorites" })).getAllByRole("button")[0]);
+    fireEvent.click(screen.getByRole("button", { name: "← Back to ranked schedules" }));
+    expect(heading()).toBe("Schedule 1 of 10");
+  });
+
+  test("favorites are still there after a reload", () => {
+    finishSetup();
+    const { unmount } = render(<ResultsPage />);
+    fireEvent.click(star());
+    unmount();
+    __resetStoreForTests(); // forget what's in memory; read localStorage again
+    render(<ResultsPage />);
+    expect(favoritesButton().textContent).toContain("Favorites (1)");
+  });
+});
+
 describe("stepping through schedules (S3-7, S3-9)", () => {
   const heading = () => screen.getByRole("heading", { level: 2 }).textContent;
   const prev = () => screen.getByRole("button", { name: "Previous schedule" }) as HTMLButtonElement;

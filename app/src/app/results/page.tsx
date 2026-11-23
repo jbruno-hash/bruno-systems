@@ -4,12 +4,15 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import SummaryBar from "@/components/results/SummaryBar";
+import FavoritesList from "@/components/results/FavoritesList";
 import NoFit from "@/components/results/NoFit";
 import ScheduleBrowser from "@/components/results/ScheduleBrowser";
 import QuickEdit from "@/components/results/QuickEdit";
 import Sidebar, { type PopupKind } from "@/components/results/Sidebar";
-import { buildRankedSchedules, explainNoFit } from "@/lib/scheduler";
+import { scheduleKey } from "@/lib/favorites";
+import { buildRankedSchedules, explainNoFit, toSchedule } from "@/lib/scheduler";
 import { NEXT_TERM } from "@/lib/terms";
+import type { Schedule } from "@/lib/types";
 import { useAppData, useHydrated } from "@/state/store";
 
 export default function ResultsPage() {
@@ -21,6 +24,8 @@ export default function ResultsPage() {
   const [open, setOpen] = useState<PopupKind | null>(null);
   const [saves, setSaves] = useState(0);
   const close = useCallback(() => setOpen(null), []);
+  // The favorite shown on the calendar instead of the ranked schedules, if any (S3-12).
+  const [viewing, setViewing] = useState<Schedule | null>(null);
 
   // design/flow.md: "Setup finished? No → send to setup"
   useEffect(() => {
@@ -37,24 +42,44 @@ export default function ResultsPage() {
       <SummaryBar plan={plan} limits={limits} />
       <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-6 lg:grid-cols-[11rem_minmax(0,1fr)]">
         <div className="lg:pt-1">
+          <FavoritesList favorites={data.favorites} showing={viewing} onShow={setViewing} />
           <Sidebar data={data} onOpen={setOpen} />
         </div>
         <div>
           <h1 className="text-2xl font-bold">Your schedules for {NEXT_TERM}</h1>
-          {schedules.length > 0 && (
-            <p className="mt-1 text-muted" data-testid="fit-count">
-              {schedules.length} schedule{schedules.length === 1 ? "" : "s"} fit{schedules.length === 1 ? "s" : ""}, best first
-            </p>
-          )}
-          {schedules.length === 0 && <NoFit reason={explainNoFit(plan.pickedCourseCodes, limits)} />}
-          {schedules.length > 0 && (
-            <ScheduleBrowser
-              // New courses or limits, or a pop-up save, start again at schedule 1.
-              key={JSON.stringify([plan.pickedCourseCodes, limits.map((l) => l.id), saves])}
-              schedules={schedules}
-              limits={limits}
-              courseOrder={plan.pickedCourseCodes}
-            />
+          {viewing ? (
+            <>
+              <button onClick={() => setViewing(null)} className="mt-1 font-semibold text-accent hover:underline">
+                ← Back to ranked schedules
+              </button>
+              <ScheduleBrowser
+                key={scheduleKey(viewing.sections)}
+                favorite
+                // Re-checked against the current limits, so its misses are up to date.
+                schedules={[toSchedule(viewing.sections, limits)]}
+                limits={limits}
+                courseOrder={[...plan.pickedCourseCodes, ...viewing.sections.map((x) => x.courseCode)]}
+              />
+            </>
+          ) : (
+            <>
+              {schedules.length > 0 && (
+                <p className="mt-1 text-muted" data-testid="fit-count">
+                  {schedules.length} schedule{schedules.length === 1 ? "" : "s"} fit{schedules.length === 1 ? "s" : ""}, best
+                  first
+                </p>
+              )}
+              {schedules.length === 0 && <NoFit reason={explainNoFit(plan.pickedCourseCodes, limits)} />}
+              {schedules.length > 0 && (
+                <ScheduleBrowser
+                  // New courses or limits, or a pop-up save, start again at schedule 1.
+                  key={JSON.stringify([plan.pickedCourseCodes, limits.map((l) => l.id), saves])}
+                  schedules={schedules}
+                  limits={limits}
+                  courseOrder={plan.pickedCourseCodes}
+                />
+              )}
+            </>
           )}
         </div>
       </main>

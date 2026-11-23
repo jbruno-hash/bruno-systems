@@ -17,12 +17,14 @@ interface Props {
   schedules: Schedule[]; // best first
   limits: TimeLimit[];
   courseOrder: string[];
+  /** Showing one favorite (S3-12): no arrows, and the heading says "Favorite schedule". */
+  favorite?: boolean;
 }
 
 const arrow =
   "h-10 w-10 rounded-full border border-muted bg-surface text-xl leading-none hover:bg-page disabled:cursor-default disabled:opacity-30 disabled:hover:bg-surface";
 
-export default function ScheduleBrowser({ schedules, limits, courseOrder }: Props) {
+export default function ScheduleBrowser({ schedules, limits, courseOrder, favorite = false }: Props) {
   const [index, setIndex] = useState(0);
   // Swapped sections, by schedule position. Each ranked schedule keeps its own swaps while you browse.
   const [edits, setEdits] = useState<Record<number, Section[]>>({});
@@ -66,23 +68,35 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
   return (
     <section className="mt-4 rounded-2xl border border-line bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
-          <button className={arrow} aria-label="Previous schedule" disabled={position === 0} onClick={() => setIndex(position - 1)}>
-            ‹
-          </button>
-          <h2 className="mx-1 text-xl font-bold" aria-live="polite">
-            Schedule {position + 1} of {schedules.length}
+        {favorite ? (
+          <h2 className="text-xl font-bold" aria-live="polite">
+            Favorite schedule
             {edited && " (edited)"}
           </h2>
-          <button
-            className={arrow}
-            aria-label="Next schedule"
-            disabled={position === schedules.length - 1}
-            onClick={() => setIndex(position + 1)}
-          >
-            ›
-          </button>
-        </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <button
+              className={arrow}
+              aria-label="Previous schedule"
+              disabled={position === 0}
+              onClick={() => setIndex(position - 1)}
+            >
+              ‹
+            </button>
+            <h2 className="mx-1 text-xl font-bold" aria-live="polite">
+              Schedule {position + 1} of {schedules.length}
+              {edited && " (edited)"}
+            </h2>
+            <button
+              className={arrow}
+              aria-label="Next schedule"
+              disabled={position === schedules.length - 1}
+              onClick={() => setIndex(position + 1)}
+            >
+              ›
+            </button>
+          </div>
+        )}
         {softCount > 0 && (
           <span
             data-testid="badge"
@@ -104,7 +118,7 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder }: Prop
         </button>
       </div>
 
-      {schedules.length === 1 && (
+      {!favorite && schedules.length === 1 && (
         <p className="mb-3 text-sm text-muted">Only one schedule fits, so there&apos;s nothing to rank.</p>
       )}
       {current.missedPreferences.length > 0 && (
