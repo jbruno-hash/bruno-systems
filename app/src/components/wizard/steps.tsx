@@ -6,11 +6,18 @@ import { checkProgramStep, checkYearStep, graduationTermProblem, unsupportedProg
 import type { AppData } from "@/state/appData";
 import { updateData, useAppData } from "@/state/store";
 import ChecklistStep from "./ChecklistStep";
+import LimitsStep from "./LimitsStep";
 import ManualCourses from "./ManualCourses";
 import NextTermStep from "./NextTermStep";
 import { checkNextTermStep } from "./nextTermChecks";
 import ProgramStep from "./ProgramStep";
 import YearStep from "./YearStep";
+
+/** Step 5 wired to the saved data. */
+function LimitsStepBody() {
+  const { limits } = useAppData();
+  return <LimitsStep limits={limits} onChange={(l) => updateData({ limits: l })} />;
+}
 
 /** Step 4 wired to the saved data. */
 function NextTermStepBody() {
@@ -100,15 +107,6 @@ export function problemsFrom(result: CheckResult): StepProblem[] {
   return typeof result === "string" ? [{ text: result }] : result;
 }
 
-const comingSoon = (task: string) =>
-  function ComingSoon() {
-    return (
-      <p className="rounded-lg border border-dashed border-line p-4 text-sm italic text-muted">
-        This step&apos;s form arrives in {task}.
-      </p>
-    );
-  };
-
 export const STEPS: WizardStep[] = [
   {
     name: "Year",
@@ -142,7 +140,7 @@ export const STEPS: WizardStep[] = [
     name: "Limits",
     title: "When can you be in class?",
     lead: '"Never" times are hard limits: no schedule will break them. "Prefer" times help rank the schedules.',
-    body: comingSoon("Task 17"),
+    body: LimitsStepBody,
     // S3-4: in case every course was unpicked after leaving step 4
     check: (data) => (data.plan.pickedCourseCodes.length === 0 ? "Pick at least one course for next term." : null),
   },

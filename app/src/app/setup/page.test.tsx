@@ -396,3 +396,59 @@ describe("step 4 checks on Next", () => {
     expect(alerts()).toEqual(["Pick at least one course for next term."]);
   });
 });
+
+describe("step 5: time limits", () => {
+  beforeEach(() => {
+    fillValidProfile();
+    updateData({ wizardStep: 5 });
+  });
+  const box = (name: string) => screen.getByRole("region", { name }).textContent;
+  const addLimitWith = (type: string, days: string, from: string, to: string) => {
+    choose("Type", type);
+    choose("Days", days);
+    choose("From", from);
+    choose("To", to);
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  };
+
+  test("a hard limit is saved and shown under Never (S2-1)", () => {
+    render(<SetupPage />);
+    addLimitWith("hard", "MTWRF", "00:00", "09:00");
+    expect(box("Never")).toContain("No classes before 9:00 AM");
+    expect(screen.getByRole("status").textContent).toBe('Saved under "Never".');
+    expect(getData().limits.map((l) => l.label)).toEqual(["No classes before 9:00 AM"]);
+  });
+
+  test("a soft preference is saved and shown under Prefer (S2-2)", () => {
+    render(<SetupPage />);
+    addLimitWith("soft", "MTWRF", "17:30", "23:59");
+    expect(box("Prefer")).toContain("Prefer to finish by 5:30 PM");
+    expect(box("Never")).toContain("None yet");
+  });
+
+  test("end at or before start isn't saved (S2-3)", () => {
+    render(<SetupPage />);
+    addLimitWith("hard", "F", "13:00", "12:00");
+    expect(alerts()).toContain("End time must be after start time.");
+    expect(getData().limits).toEqual([]);
+  });
+
+  test("quick-add presets, which hide once saved; × removes", () => {
+    render(<SetupPage />);
+    fireEvent.click(screen.getByRole("button", { name: "+ No classes before 9:00 AM" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Prefer to finish by 5:30 PM" }));
+    expect(screen.queryByText("Quick add:")).toBeNull();
+    expect(getData().limits).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Remove No classes before 9:00 AM" }));
+    expect(box("Never")).toContain("None yet");
+    expect(screen.getByRole("button", { name: "+ No classes before 9:00 AM" })).toBeDefined();
+  });
+
+  test("the same limit can't be saved twice", () => {
+    render(<SetupPage />);
+    addLimitWith("hard", "MTWRF", "12:00", "13:00");
+    addLimitWith("hard", "MTWRF", "12:00", "13:00");
+    expect(alerts()).toContain("That limit is already saved.");
+    expect(getData().limits).toHaveLength(1);
+  });
+});

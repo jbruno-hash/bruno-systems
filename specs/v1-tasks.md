@@ -21,7 +21,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 14: Step 4: credit target, Still needed list, Next term list, running "12 of 15 credits" (S3-1, S3-2)
 - [x] Task 15: Step 4 checks: no courses picked, credit mismatch warning, "isn't offered next term" with Remove (S3-3, S3-4, S3-5)
 - [x] Task 16: Limits logic: end-after-start check, labels, section hits limit, with tests (S2-3)
-- [ ] Task 17: Step 5: Never and Prefer lists, add form, presets, end-time error (S2-1, S2-2, S2-3)
+- [x] Task 17: Step 5: Never and Prefer lists, add form, presets, end-time error (S2-1, S2-2, S2-3)
 - [ ] Task 18: Finishing step 5 saves and opens /results; answers survive a refresh (wizard, flow)
 
 ## Phase C: Building and ranking schedules
