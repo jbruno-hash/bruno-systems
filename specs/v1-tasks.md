@@ -15,7 +15,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 8: /setup wizard shell: 5 steps, Back/Next, header with current and planning term (wizard)
 - [x] Task 9: Step 1: year and graduation term, missing-field and past-term messages (S1-5, S1-6)
 - [x] Task 10: Step 2: major, concentrations, minors; missing major and "isn't available yet" messages (S1-1, S1-5, S1-8)
-- [ ] Task 11: Requirements logic: program requirements, done rules for course/choose-one/category, count left, 6-a-term check, with tests (S1-2, S1-3, S1-4, S1-7)
+- [x] Task 11: Requirements logic: program requirements, done rules for course/choose-one/category, count left, 6-a-term check, with tests (S1-2, S1-3, S1-4, S1-7)
 - [ ] Task 12: Step 3: requirements checklist with live "N requirements left over T terms" and 6-a-term warning (S1-1, S1-2, S1-3, S1-4, S1-7)
 - [ ] Task 13: Add courses by hand for an unsupported program (S1-8)
 - [ ] Task 14: Step 4: credit target, Still needed list, Next term list, running "12 of 15 credits" (S3-1, S3-2)
