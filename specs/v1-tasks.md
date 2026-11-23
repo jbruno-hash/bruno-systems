@@ -3,7 +3,7 @@
 Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC labels count the acceptance-criteria bullets in user-stories.md in order (S1-1…S1-8, S2-1…S2-3, S3-1…S3-13). Each task takes 10 to 30 minutes. A task gets checked off once it has been confirmed working.
 
 ## Phase A: Project setup and sample data
-- [ ] Task 1: Scaffold Next.js (TypeScript, Tailwind, App Router) in app/, add Vitest and `npm test`, home page "My Schedule · Planning Spring 2027" (setup)
+- [x] Task 1: Scaffold Next.js (TypeScript, Tailwind, App Router) in app/, add Vitest and `npm test`, home page "My Schedule · Planning Spring 2027" (setup)
 - [ ] Task 2: Data types from the spec's Data section in src/lib/types.ts (all stories)
 - [ ] Task 3: Time helpers: parse/format AM-PM times, shared days, overlapping ranges, with tests (S3-6 groundwork)
 - [ ] Task 4: Sample program requirements: university core, business core, Finance, Business Analytics (S1-1)
