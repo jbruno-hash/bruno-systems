@@ -58,14 +58,14 @@ Scores reflect what interviewees called hardest: combining times (I1) and choosi
 
 | ID | The system shall... | Priority (Must / Should / Could / Won't) | Source |
 |---|---|---|---|
-| FR-1 | Let the student enter the courses they need, marked required or optional | Must | I1, I2 |
+| FR-1 | Let the student set a credit target for next term and pick which still-needed courses to take, with a running credit total | Must | I1, I2; credit target: *Assumption* |
 | FR-2 | Show all offered sections for those courses with days and times | Must | I1 |
 | FR-3 | Let the student set hard time limits (e.g. no class before 9am) and soft time preferences (e.g. prefer to finish by 5:30pm) | Must | I1 |
-| FR-4 | Generate every schedule that includes one section of each needed course, with no overlaps and no section breaking a hard limit | Must | I1, I2 |
+| FR-4 | Generate every schedule that includes one section of each course picked for next term, with no overlaps and no section breaking a hard limit | Must | I1, I2 |
 | FR-5 | Rank the generated schedules by how well they match the soft preferences, best first, and show which preferences each one misses | Must | I1, I2 |
 | FR-6 | Show professor ratings next to each section | Should | I2 |
 | FR-7 | Offer backup schedules in case a section is full at registration | Should | I1 |
-| FR-8 | Ask for year, expected graduation term, major, concentrations, and minors; show the program's required courses as a checklist to mark ones already taken; and show courses remaining and terms left | Must | I2 (advisor plans this term and future terms; degree sheet goes out of date). Year and graduation term: *Assumption* |
+| FR-8 | Ask for year, expected graduation term, major, concentrations, and minors; show every requirement for the program (including the university core) as a checklist to mark ones already taken; and show requirements remaining and terms left | Must | I2 (advisor plans this term and future terms; degree sheet goes out of date). Year and graduation term: *Assumption* |
 | FR-9 | Export or share a schedule to bring to an advisor meeting | Could | I2 |
 | FR-10 | Register the student in classes automatically | Won't | Out of scope (registrar system; not requested) |
 
@@ -85,11 +85,13 @@ Scores reflect what interviewees called hardest: combining times (I1) and choosi
 
 **How to test:** Before the next registration period, ask 5 students to log their time by step (deciding courses vs. finding sections vs. combining). Then run a concierge test: take each student's course list, hand-build 3 conflict-free options for them, and see whether they register using one and how much time they say it saved. A second risk to check early is whether current section data can be obtained from the catalog at all.
 
-**Second risk:** Degree requirement data for each major, concentration, and minor must be gathered and kept accurate. v1 uses one sample program to test whether students trust the app's list of needed courses.
+**Second risk:** Degree requirement data for each program must be gathered and kept accurate. v1 uses one sample program to test whether students trust the app's list of needed courses.
 
 ## MVP scope
 
-**In:** FR-1 (enter required/optional courses), FR-2 (show sections and times), FR-3 (hard limits and soft preferences), FR-4 (generate all valid schedules), FR-5 (rank by soft preferences), FR-8 (degree checklist and courses remaining).
+**In:** FR-1 (credit target and course picks), FR-2 (show sections and times), FR-3 (hard limits and soft preferences), FR-4 (generate all valid schedules), FR-5 (rank by soft preferences), FR-8 (degree checklist and requirements remaining).
+
+v1 supports one sample program: Business Administration with Finance and Business Analytics concentrations.
 
 **Out:**
 
@@ -97,9 +99,13 @@ Scores reflect what interviewees called hardest: combining times (I1) and choosi
 - FR-6 professor ratings: students already use Rate My Professor (I2); integrating it adds data-source risk.
 - FR-9 sharing: a separate job to validate after the riskiest assumption.
 - FR-10 auto-registration: depends on the registrar's system and was not requested.
-- Majors other than the one sample program, because each program needs its own requirement data.
+- Majors, concentrations, and minors other than the sample program, because each needs its own requirement data.
 - Term-by-term planning across future semesters.
+- Scheduling university core category courses such as Core History; v1 schedules specific courses only.
+- Choosing courses automatically to hit the credit target.
 
 ## Open questions
 
 - Do students know how many classes they still need to graduate on time, and how do they figure it out?
+- How do students decide how many credits to take in a term?
+- Can one class count for both Core Math and the business math requirement?

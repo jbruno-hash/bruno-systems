@@ -3,14 +3,16 @@
 Source requirements: discovery/requirements.md
 
 ### S1 (FR-8): Set up my program and mark what I've taken
-As a **student planning next term**, I want **to enter my year, graduation date, and program, then check off courses I've already taken** so that **the app knows exactly what I still need without me updating an old spreadsheet**.
+As a **student planning next term**, I want **to enter my year, graduation date, and program, then check off what I've already taken** so that **the app knows exactly what I still need without me updating an old spreadsheet**.
 
 Acceptance criteria:
-- WHEN the student enters their year, expected graduation term, major, and any concentrations or minors THE SYSTEM SHALL show every required course for that program as a checklist.
-- WHEN the student checks a course as taken THE SYSTEM SHALL remove it from "Still needed" and update the count, for example "14 courses left over 3 terms."
+- WHEN the student enters their year, expected graduation term, major, and any concentrations or minors THE SYSTEM SHALL show every requirement for that program, including the university core, as a checklist.
+- WHEN the student checks a requirement as taken THE SYSTEM SHALL remove it from "Still needed" and update the count, for example "14 requirements left over 3 terms."
+- WHEN a requirement is "choose one of" a list of courses THE SYSTEM SHALL show those courses together as one group and count the requirement as done when any one of them is checked.
+- WHEN a requirement is a core category, such as Core History, THE SYSTEM SHALL show it as one checkbox and count it as done when checked.
 - WHEN the student clicks Continue without choosing a year, graduation term, or major THE SYSTEM SHALL stay on the page and show "Choose your <missing field> to continue."
 - IF the graduation term is in the past or is the current term THE SYSTEM SHALL show "Pick a graduation term after <current term>."
-- IF the courses left need more than 6 per term THE SYSTEM SHALL show "That's more than 6 courses a term. Check your graduation date with your advisor."
+- IF the requirements left need more than 6 courses per term THE SYSTEM SHALL show "That's more than 6 courses a term. Check your graduation date with your advisor."
 - IF the student selects a program the app doesn't support yet THE SYSTEM SHALL show "<program> isn't available yet" and let them add courses by hand.
 
 ### S2 (FR-3): Set my time limits and preferences
@@ -21,10 +23,15 @@ Acceptance criteria:
 - WHEN the student sets a soft preference, for example "Prefer to finish by 5:30 PM", THE SYSTEM SHALL save it and show it under "Prefer".
 - WHEN a time range's end time is at or before its start time THE SYSTEM SHALL not save it and show "End time must be after start time."
 
-### S3 (FR-4, FR-5): Get my best schedules
-As a **student**, I want **schedules built for me and ranked by my preferences** so that **I don't spend 3 to 5 hours trying combinations by hand**.
+### S3 (FR-1, FR-4, FR-5): Get my best schedules
+As a **student**, I want **to pick next term's courses and get schedules built for me and ranked by my preferences** so that **I don't spend 3 to 5 hours trying combinations by hand**.
 
 Acceptance criteria:
-- WHEN the student clicks "Build my schedule" THE SYSTEM SHALL show only schedules that include one section of every needed course, have no overlapping sections, and break no hard limit.
+- WHEN the student picks courses for next term from "Still needed" THE SYSTEM SHALL list them under "Next term".
+- WHEN the student enters a credit target for next term, for example 15, THE SYSTEM SHALL show a running total as courses are picked, for example "12 of 15 credits".
+- IF the picked courses' credits are above or below the target THE SYSTEM SHALL show "You've picked <total> credits; your target is <target>" and still let the student build schedules.
+- WHEN the student clicks "Build my schedule" with no courses picked THE SYSTEM SHALL show "Pick at least one course for next term."
+- IF a picked course has no sections next term THE SYSTEM SHALL show "<course> isn't offered next term" and let the student remove it.
+- WHEN the student clicks "Build my schedule" THE SYSTEM SHALL show only schedules that include one section of every course picked for next term, have no overlapping sections, and break no hard limit.
 - WHEN more than one schedule fits THE SYSTEM SHALL list them best first by how many soft preferences each meets, and show which preferences each one misses.
 - IF no schedule fits THE SYSTEM SHALL show "No schedule fits your hard limits" and name the course and limit that conflict.
