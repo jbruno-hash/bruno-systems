@@ -1,0 +1,93 @@
+"use client";
+// The setup wizard (Mockup 1): five steps with Back and Next on each.
+import { useState } from "react";
+import { STEPS } from "@/components/wizard/steps";
+import { updateData, useAppData } from "@/state/store";
+
+const btn = "rounded-lg border px-4 py-2 font-semibold";
+
+export default function SetupPage() {
+  const data = useAppData();
+  const [message, setMessage] = useState<string | null>(null);
+
+  const stepNumber = Math.min(Math.max(data.wizardStep, 1), STEPS.length); // 1 to 5
+  const step = STEPS[stepNumber - 1];
+  const isLast = stepNumber === STEPS.length;
+
+  function goTo(n: number) {
+    setMessage(null);
+    updateData({ wizardStep: n });
+    window.scrollTo(0, 0);
+  }
+
+  function next() {
+    const problem = step.check?.(data) ?? null;
+    if (problem) {
+      setMessage(problem);
+      return;
+    }
+    if (isLast) {
+      setMessage("Building schedules arrives in Task 18.");
+      return;
+    }
+    goTo(stepNumber + 1);
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-12">
+      <ol className="mb-6 flex gap-1.5" aria-label="Setup steps">
+        {STEPS.map((s, i) => {
+          const n = i + 1;
+          const state = n === stepNumber ? "now" : n < stepNumber ? "done" : "later";
+          return (
+            <li key={s.name} className="flex-1">
+              <button
+                onClick={() => goTo(n)}
+                disabled={state !== "done"}
+                aria-current={state === "now" ? "step" : undefined}
+                className={`w-full border-b-4 px-1 py-2 text-center text-sm ${
+                  state === "now"
+                    ? "border-accent font-bold text-accent"
+                    : state === "done"
+                      ? "cursor-pointer border-good text-ink hover:bg-good-soft"
+                      : "border-line text-muted"
+                }`}
+              >
+                {state === "done" && <span className="text-good">✓ </span>}
+                {n}. {s.name}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <main className="rounded-2xl border border-line bg-surface p-6">
+        <p className="text-sm font-semibold text-muted">
+          Step {stepNumber} of {STEPS.length}
+        </p>
+        <h1 className="mt-1 text-2xl font-bold">{step.title}</h1>
+        <p className="mt-1 mb-5 text-muted">{step.lead}</p>
+
+        {step.body()}
+
+        {message && (
+          <p role="alert" className="mt-4 rounded-lg bg-bad-soft px-3 py-2.5 text-sm text-bad">
+            {message}
+          </p>
+        )}
+
+        <div className="mt-6 flex flex-wrap justify-between gap-3">
+          <button
+            onClick={() => goTo(stepNumber - 1)}
+            className={`${btn} border-muted bg-surface text-ink hover:bg-page ${stepNumber === 1 ? "invisible" : ""}`}
+          >
+            ← Back
+          </button>
+          <button onClick={next} className={`${btn} border-accent bg-accent text-white hover:opacity-90`}>
+            {isLast ? "Build my schedule →" : "Next →"}
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+}

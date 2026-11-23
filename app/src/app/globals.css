@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Colors from design/mockups/mockup-1.html, usable as Tailwind classes:
+   bg-page, text-ink, text-muted, border-line, bg-accent, bg-good-soft, text-bad, ... */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-page: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #1d2330;
+  --color-muted: #5c6474;
+  --color-line: #e3e1db;
+  --color-accent: #1f4e8c;
+  --color-accent-soft: #e7eef8;
+  --color-good: #2f7a4b;
+  --color-good-soft: #e5f3ea;
+  --color-warn: #a2600b;
+  --color-warn-soft: #fbf0dc;
+  --color-bad: #b3261e;
+  --color-bad-soft: #fbe7e5;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
 }
