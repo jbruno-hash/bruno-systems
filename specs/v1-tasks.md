@@ -34,7 +34,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 25: "No schedule fits your hard limits" state with Change courses / Change time limits (S3-8)
 
 ## Checkpoint: first Vercel-ready version
-- [ ] Task 26: Build, lint, and tests pass; fix rendering mismatches; app/README.md (NFR, done)
+- [x] Task 26: Build, lint, and tests pass; fix rendering mismatches; app/README.md (NFR, done)
 - [ ] Task 27: Walk through S1-1…8, S2-1…3, S3-1…9 in the running app; deploy to Vercel with root directory app (checkpoint)
 
 ## Phase D: After the checkpoint
