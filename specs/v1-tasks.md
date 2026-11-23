@@ -18,7 +18,7 @@ Built from [v1-spec.md](v1-spec.md) and [user-stories.md](user-stories.md). AC l
 - [x] Task 11: Requirements logic: program requirements, done rules for course/choose-one/category, count left, 6-a-term check, with tests (S1-2, S1-3, S1-4, S1-7)
 - [x] Task 12: Step 3: requirements checklist with live "N requirements left over T terms" and 6-a-term warning (S1-1, S1-2, S1-3, S1-4, S1-7)
 - [x] Task 13: Add courses by hand for an unsupported program (S1-8)
-- [ ] Task 14: Step 4: credit target, Still needed list, Next term list, running "12 of 15 credits" (S3-1, S3-2)
+- [x] Task 14: Step 4: credit target, Still needed list, Next term list, running "12 of 15 credits" (S3-1, S3-2)
 - [ ] Task 15: Step 4 checks: no courses picked, credit mismatch warning, "isn't offered next term" with Remove (S3-3, S3-4, S3-5)
 - [ ] Task 16: Limits logic: end-after-start check, labels, section hits limit, with tests (S2-3)
 - [ ] Task 17: Step 5: Never and Prefer lists, add form, presets, end-time error (S2-1, S2-2, S2-3)

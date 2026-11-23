@@ -7,8 +7,23 @@ import type { AppData } from "@/state/appData";
 import { updateData, useAppData } from "@/state/store";
 import ChecklistStep from "./ChecklistStep";
 import ManualCourses from "./ManualCourses";
+import NextTermStep from "./NextTermStep";
 import ProgramStep from "./ProgramStep";
 import YearStep from "./YearStep";
+
+/** Step 4 wired to the saved data. */
+function NextTermStepBody() {
+  const { profile, taken, manualCourses, plan } = useAppData();
+  return (
+    <NextTermStep
+      profile={profile}
+      taken={taken}
+      manualCourses={manualCourses}
+      plan={plan}
+      onChange={(p) => updateData({ plan: p })}
+    />
+  );
+}
 
 /** Step 3 wired to the saved data. */
 function ChecklistStepBody() {
@@ -96,7 +111,7 @@ export const STEPS: WizardStep[] = [
     name: "Next term",
     title: "Pick next term's courses",
     lead: "Set a credit target, then choose from what you still need.",
-    body: comingSoon("Task 14"),
+    body: NextTermStepBody,
   },
   {
     name: "Limits",

@@ -281,3 +281,53 @@ describe("step 3: adding courses by hand (S1-8)", () => {
     expect(screen.queryByRole("region", { name: "Add your courses by hand" })).toBeNull();
   });
 });
+
+describe("step 4: next term's courses", () => {
+  beforeEach(() => {
+    fillValidProfile();
+    updateData({ wizardStep: 4 });
+  });
+  const total = () => screen.getByTestId("credit-total").textContent;
+  const nextTermList = () => screen.queryByRole("list", { name: "Next term" })?.textContent ?? "";
+
+  test("picked courses are listed under Next term, with a running total (S3-1, S3-2)", () => {
+    render(<SetupPage />);
+    expect(total()).toBe("0 of 15 credits");
+    for (const name of ["BFIN 322 · Intermediate Finance", "ECON 355 · Regression Analysis", "BMIS 445 · Analytics Practicum 1", "OPER 340 · Operations Management"]) {
+      fireEvent.click(screen.getByLabelText(name));
+    }
+    expect(total()).toBe("12 of 15 credits");
+    expect(nextTermList()).toContain("BFIN 322");
+    expect(nextTermList()).toContain("OPER 340");
+    expect(getData().plan.pickedCourseCodes).toEqual(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
+  });
+
+  test("changing the credit target updates the total", () => {
+    render(<SetupPage />);
+    fireEvent.click(screen.getByLabelText("BFIN 322 · Intermediate Finance"));
+    fireEvent.change(screen.getByLabelText("Credit target for Spring 2027"), { target: { value: "12" } });
+    expect(total()).toBe("3 of 12 credits");
+    expect(getData().plan.creditTarget).toBe(12);
+  });
+
+  test("× removes a course from Next term", () => {
+    render(<SetupPage />);
+    fireEvent.click(screen.getByLabelText("BFIN 322 · Intermediate Finance"));
+    fireEvent.click(screen.getByRole("button", { name: "Remove BFIN 322 from next term" }));
+    expect(total()).toBe("0 of 15 credits");
+    expect(nextTermList()).toBe("");
+  });
+
+  test("taken requirements aren't offered, and core categories can't be picked", () => {
+    updateData({ taken: ["bfin-322"] });
+    render(<SetupPage />);
+    expect(screen.queryByLabelText("BFIN 322 · Intermediate Finance")).toBeNull();
+    expect((screen.getByLabelText("Core History") as HTMLInputElement).disabled).toBe(true);
+  });
+
+  test("courses added by hand show up to pick", () => {
+    updateData({ profile: { ...getData().profile, major: "Economics" }, manualCourses: ["ECON 355"] });
+    render(<SetupPage />);
+    expect(screen.getByLabelText("ECON 355 · Regression Analysis")).toBeDefined();
+  });
+});
