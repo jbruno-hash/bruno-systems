@@ -1,6 +1,7 @@
 // A Monday–Friday week showing one schedule (Mockup 3).
 // Classes are colored blocks; hard limits are red stripes; soft preferences are an amber tint.
 // A course's only section that breaks a hard limit is marked "* Only section offered".
+// Classes that overlap (only after an acknowledged swap) sit side by side with a red outline.
 import { sectionName } from "@/data/sections";
 import { sectionHitsLimit } from "@/lib/limits";
 import { isOnlySection } from "@/lib/scheduler";
@@ -28,6 +29,44 @@ export function visibleRange(sections: Section[]): { start: number; end: number 
     start: Math.min(8 * 60, ...starts.map((m) => Math.floor(m / 60) * 60)),
     end: Math.max(21 * 60, ...ends.map((m) => Math.ceil(m / 60) * 60)),
   };
+}
+
+/** Where a class sits across its day's column: column `col` of `cols` equal columns. */
+export interface Slot {
+  col: number;
+  cols: number;
+}
+
+const clash = (a: Section, b: Section) =>
+  toMinutes(a.startTime) < toMinutes(b.endTime) && toMinutes(b.startTime) < toMinutes(a.endTime);
+
+/**
+ * Lays out one day's classes. Classes that don't overlap anything get the full width.
+ * A group of overlapping classes shares the width, each in the first column that is free at its start time.
+ */
+export function layoutDay(sections: Section[]): Map<Section, Slot> {
+  const sorted = [...sections].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
+  const slots = new Map<Section, Slot>();
+  let group: Section[] = [];
+  let groupEnd = -1;
+  const columns = new Map<Section, number>();
+
+  const closeGroup = () => {
+    const cols = Math.max(1, ...group.map((s) => columns.get(s)! + 1));
+    for (const s of group) slots.set(s, { col: columns.get(s)!, cols });
+    group = [];
+  };
+
+  for (const s of sorted) {
+    if (group.length > 0 && toMinutes(s.startTime) >= groupEnd) closeGroup();
+    let col = 0;
+    while (group.some((g) => columns.get(g) === col && clash(g, s))) col++;
+    columns.set(s, col);
+    group.push(s);
+    groupEnd = group.length === 1 ? toMinutes(s.endTime) : Math.max(groupEnd, toMinutes(s.endTime));
+  }
+  if (group.length > 0) closeGroup();
+  return slots;
 }
 
 interface Props {
@@ -98,10 +137,13 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
                 );
               })}
 
-            {sections
-              .filter((s) => dayLetters(s.days).includes(d))
-              .map((s) => {
+            {(() => {
+              const today = sections.filter((s) => dayLetters(s.days).includes(d));
+              const slots = layoutDay(today);
+              return today.map((s) => {
                 const [bg, fg] = colorOf(s.courseCode);
+                const { col, cols } = slots.get(s)!;
+                const overlaps = cols > 1 && today.some((o) => o !== s && clash(o, s));
                 const top = y(toMinutes(s.startTime));
                 const missesPreference = soft.some((l) => sectionHitsLimit(s, l));
                 const onlySection = isOnlySection(s) && hard.some((l) => sectionHitsLimit(s, l));
@@ -111,14 +153,21 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
                     data-testid="class-block"
                     aria-label={`${sectionName(s)}, ${DAY_NAMES[d]} ${s.startTime}–${s.endTime}`}
                     className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-[11px] leading-tight sm:inset-x-1 sm:text-xs ${
-                      onlySection
+                      overlaps || onlySection
                         ? "outline-2 -outline-offset-2 outline-bad"
                         : missesPreference
                           ? "outline-2 -outline-offset-2 outline-warn"
                           : ""
                     }`}
-                    title={onlySection ? "* Only section offered" : undefined}
-                    style={{ top, height: y(toMinutes(s.endTime)) - top, background: bg, borderColor: fg, color: fg }}
+                    title={overlaps ? "Overlaps another class" : onlySection ? "* Only section offered" : undefined}
+                    style={{
+                      top,
+                      height: y(toMinutes(s.endTime)) - top,
+                      background: bg,
+                      borderColor: fg,
+                      color: fg,
+                      ...(cols > 1 && { left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)`, right: "auto" }),
+                    }}
                   >
                     <b className="block">
                       {s.courseCode}
@@ -128,9 +177,11 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
                       {s.sectionId} · {s.startTime.replace(/ (AM|PM)$/, "")}–{s.endTime}
                     </span>
                     {onlySection && <span className="block font-semibold">* Only section offered</span>}
+                    {overlaps && <span className="block font-semibold text-bad">Overlap</span>}
                   </div>
                 );
-              })}
+              });
+            })()}
           </div>
         ))}
       </div>

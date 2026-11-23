@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { sectionsFor } from "@/data/sections";
 import { PRESETS } from "@/lib/limits";
-import WeekCalendar, { visibleRange } from "./WeekCalendar";
+import WeekCalendar, { layoutDay, visibleRange } from "./WeekCalendar";
 
 afterEach(cleanup);
 
@@ -19,6 +19,26 @@ describe("visibleRange", () => {
 
   test("stretches for a 7:30 AM class", () => {
     expect(visibleRange([section("BFIN 324", "01")]).start).toBe(420);
+  });
+});
+
+describe("layoutDay", () => {
+  const bfin322_03 = section("BFIN 322", "03"); // TR 1:15–2:30 PM
+  const bfin423_01 = section("BFIN 423", "01"); // TR 1:15–2:30 PM
+  const bmis301_02 = section("BMIS 301", "02"); // TR 2:40–3:55 PM
+
+  test("classes that don't overlap get the full width", () => {
+    const slots = layoutDay([bfin322_03, bmis301_02]);
+    expect(slots.get(bfin322_03)).toEqual({ col: 0, cols: 1 });
+    expect(slots.get(bmis301_02)).toEqual({ col: 0, cols: 1 });
+  });
+
+  test("two overlapping classes split the width; a later class is full width again", () => {
+    const slots = layoutDay([bmis301_02, bfin423_01, bfin322_03]);
+    expect(slots.get(bfin322_03)!.cols).toBe(2);
+    expect(slots.get(bfin423_01)!.cols).toBe(2);
+    expect(new Set([slots.get(bfin322_03)!.col, slots.get(bfin423_01)!.col])).toEqual(new Set([0, 1]));
+    expect(slots.get(bmis301_02)).toEqual({ col: 0, cols: 1 });
   });
 });
 
@@ -70,5 +90,21 @@ describe("WeekCalendar", () => {
   test("an only section that breaks no hard limit is not marked", () => {
     render(<WeekCalendar sections={[bmis445]} limits={[before9]} courseOrder={["BMIS 445"]} />);
     expect(screen.queryByText("* Only section offered")).toBeNull();
+  });
+
+  test("overlapping classes sit side by side with a red outline (S3-10)", () => {
+    const a = section("BFIN 322", "03");
+    const b = section("BFIN 423", "01");
+    render(<WeekCalendar sections={[a, b, bfin322_02]} limits={[]} courseOrder={["BFIN 322", "BFIN 423"]} />);
+    const left = screen.getByLabelText("BFIN 322-03, Tue 1:15 PM–2:30 PM");
+    const right = screen.getByLabelText("BFIN 423-01, Tue 1:15 PM–2:30 PM");
+    expect(left.className).toContain("outline-bad");
+    expect(right.className).toContain("outline-bad");
+    expect(left.style.width).toBe("calc(50% - 4px)");
+    expect(left.style.left).not.toBe(right.style.left);
+    expect(left.textContent).toContain("Overlap");
+    const alone = screen.getByLabelText("BFIN 322-02, Mon 10:00 AM–10:50 AM");
+    expect(alone.className).not.toContain("outline-bad");
+    expect(alone.style.width).toBe("");
   });
 });

@@ -191,6 +191,11 @@ describe("swap alerts (S3-10, S3-11)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
     expect(dialog()).toBeNull();
     expect(chosenId("BFIN 322")).toBe("BFIN 322-03");
+    // Task 32: both classes stay on the calendar, side by side, outlined red.
+    for (const label of ["BFIN 322-03, Tue 1:15 PM–2:30 PM", "BFIN 423-01, Tue 1:15 PM–2:30 PM"]) {
+      expect(screen.getByLabelText(label).className).toContain("outline-bad");
+      expect(screen.getByLabelText(label).style.width).toBe("calc(50% - 4px)");
+    }
   });
 
   test("Undo restores the previous section", () => {
