@@ -1,0 +1,6 @@
+# Installed packages (recreated by "npm install")
+node_modules/
+
+# The SQLite database file (your local data, not code)
+messages.db
+messages.db-journal

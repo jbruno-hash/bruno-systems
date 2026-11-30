@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Message Wall</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Digital Message Wall</h1>
+
+    <!-- The form: typing here and pressing Post triggers a POST /messages request -->
+    <form id="messageForm">
+      <input
+        type="text"
+        id="messageInput"
+        placeholder="Write a short message…"
+        maxlength="280"
+        autocomplete="off"
+        required
+      >
+      <button type="submit">Post</button>
+    </form>
+
+    <!-- Errors (e.g. server not running) show up here -->
+    <p id="status" role="status"></p>
+
+    <!-- Messages loaded from GET /messages are put inside this list -->
+    <ul id="messageList"></ul>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
