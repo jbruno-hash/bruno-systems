@@ -22,6 +22,8 @@ erDiagram
         text year "e.g. second-year"
         text graduation_term "e.g. Spring 2028"
         text major
+        int setup_step "setup wizard step, 1 to 5"
+        boolean setup_done
     }
 
     STUDENT_PROGRAM {
@@ -52,7 +54,8 @@ erDiagram
 
     REQUIREMENT {
         uuid id PK
-        uuid user_id FK
+        uuid user_id FK, UK "unique with key"
+        text key UK "matches the app's requirement id, e.g. bfin-322"
         text label
         text group_name "university core, business core, finance, business analytics"
         text type "course, chooseOne, category"
@@ -68,8 +71,9 @@ erDiagram
 
     TAKEN_REQUIREMENT {
         uuid id PK
-        uuid user_id FK, UK "unique with requirement_id"
+        uuid user_id FK, UK "unique with requirement_id and course_id"
         uuid requirement_id FK, UK
+        uuid course_id FK, UK "nullable; only for choose-one"
     }
 
     NEXT_TERM_PLAN {
@@ -129,6 +133,7 @@ erDiagram
     REQUIREMENT ||--o{ REQUIREMENT_COURSE : "met by"
     COURSE ||--o{ REQUIREMENT_COURSE : "meets"
     REQUIREMENT ||--o{ TAKEN_REQUIREMENT : "taken as"
+    COURSE |o--o{ TAKEN_REQUIREMENT : "chosen for"
 
     %% Next term plan
     NEXT_TERM_PLAN ||--o{ PLANNED_COURSE : "includes"
@@ -143,7 +148,9 @@ erDiagram
 
 - `student_profile (user_id)`: one profile per user
 - `next_term_plan (user_id)`: one plan per user
-- `taken_requirement (user_id, requirement_id)`: a requirement is checked off at most once
+- `taken_requirement (user_id, requirement_id, course_id)`, nulls not distinct: a requirement (or one
+  choose-one option) is checked off at most once
+- `requirement (user_id, key)`: each app requirement id appears at most once in each user's copy
 - `planned_course (plan_id, course_id)`: a course is picked at most once per plan
 - `favorite_schedule_section (favorite_schedule_id, section_id)`: a section appears at most once
   in a favorite
@@ -154,13 +161,13 @@ erDiagram
 ## Normalization changes
 
 ### 1. uuid for every id column
-Claude Code first made IDs plain numbers (1, 2, 3). The lab instructions ask for uuids, which are long random IDs
+The lab instructions wanted uuids, while Claude Code first made IDs plain numbers (1, 2, 3), which are not uuids.
 
 ### 2. user_id on every table, including the catalog tables
-A section already belongs to a course, and the course already has a user_id. Storing user_id again on the section would create a duplicate
+Every table stores which student owns it so the security rule can work, even though it means each student gets their own copy of the catalog.
 
 ### 3. user_id kept on the child tables
-its repetetive but keeping it makes the security rule easier
+A section already knows its owner through its course, so storing user_id again is a little repetitive, but keeping it makes the security rule simpler.
 
 ### 4. days and term fields kept as text
 "MWF" and "Spring 2028" stay as simple words because the app doesn't need to split them up.
@@ -179,3 +186,12 @@ The same course can't be linked to the same requirement twice.
 
 ### 9. Unique constraint on course (user_id, code)
 A student's catalog can't have two copies of the same course.
+
+### 10. requirement.key added
+Each requirement has a stable key so the app can always match it correctly, even if two labels look the same or a label changes.
+
+### 11. setup_step and setup_done added to student_profile
+The student's setup progress is saved in the database, so it follows them to another device.
+
+### 12. course_id added to taken_requirement
+For "choose one" requirements, the app remembers which course the student actually picked.

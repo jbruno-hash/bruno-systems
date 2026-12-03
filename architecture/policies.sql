@@ -244,3 +244,11 @@ create policy "favorite_schedule_section_update_own" on favorite_schedule_sectio
 create policy "favorite_schedule_section_delete_own" on favorite_schedule_section
   for delete to authenticated
   using (user_id = (select auth.uid()));
+
+-- Table permissions for signed-in users.
+-- Row level security only filters which rows a user can reach; Postgres first checks that the
+-- role may use the table at all. Without these grants the app got "permission denied for table course".
+-- Only the authenticated role is granted access; signed-out visitors (anon) still get nothing.
+-- schema.sql drops and recreates the tables, which removes these grants, so always run this file after it.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;

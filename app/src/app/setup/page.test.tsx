@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { __resetStoreForTests, getData, updateData } from "@/state/store";
+import { memoryBackend } from "@/state/memoryBackend";
+import { __resetStoreForTests, __setBackendForTests, getData, loadForUser, updateData, whenSaved } from "@/state/store";
 import SetupPage from "./page";
 
 // A stand-in for the Next.js router, so tests can see where the page navigates.
@@ -64,13 +65,20 @@ describe("setup wizard shell", () => {
     expect(heading()).toBe("Pick next term's courses");
   });
 
-  test("the current step is saved, so a refresh keeps your place", () => {
+  test("the current step is saved, so a refresh keeps your place", async () => {
+    const db = memoryBackend(); // a pretend database instead of Supabase
+    __setBackendForTests(db);
+    await loadForUser("student-1"); // loads the student's (empty) saved data
+    fillValidProfile();
     render(<SetupPage />);
     click(/^Next →$/);
     click(/^Next →$/);
     expect(getData().wizardStep).toBe(3);
     cleanup();
+    await whenSaved();
     __resetStoreForTests(); // like reloading the page
+    __setBackendForTests(db);
+    await loadForUser("student-1");
     render(<SetupPage />);
     expect(screen.getByText("Step 3 of 5")).toBeDefined();
   });

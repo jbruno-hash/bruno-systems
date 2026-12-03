@@ -2,6 +2,9 @@
 // Spring 2027" in specs/v1-spec.md. Not Gonzaga's real schedule.
 import type { Course, Section } from "@/lib/types";
 
+/** The date this sample section data was last updated (NFR-3). Saved as section.data_as_of. */
+export const SECTIONS_DATA_AS_OF = "2026-11-15";
+
 export const COURSES: Course[] = [
   { code: "BFIN 322", title: "Intermediate Finance", credits: 3 },
   { code: "BFIN 367", title: "Financial Reporting and Analysis", credits: 3 },

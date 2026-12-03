@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { sectionsFor } from "@/data/sections";
-import { STORAGE_KEY, loadData } from "@/state/appData";
-import { __resetStoreForTests, getData, updateData } from "@/state/store";
+import { memoryBackend } from "@/state/memoryBackend";
+import { __resetStoreForTests, __setBackendForTests, getData, loadForUser, updateData, whenSaved } from "@/state/store";
 import { favoriteLabel, isFavorite, scheduleKey, toggleFavorite } from "./favorites";
 import { PRESETS } from "./limits";
 import { toSchedule } from "./scheduler";
@@ -42,23 +42,26 @@ describe("favorites (S3-12)", () => {
   });
 });
 
-describe("favorites are saved in localStorage", () => {
+// Saving to Supabase is checked with a pretend database here; the row conversions
+// (and dropping a damaged favorite) are tested in src/state/dbMapping.test.ts.
+describe("favorites are saved to the student's account", () => {
   beforeEach(() => {
     localStorage.clear();
     __resetStoreForTests();
   });
 
-  test("a favorite survives a reload, with its swapped section", () => {
+  test("a favorite survives a reload, with its swapped section", async () => {
+    const db = memoryBackend();
+    __setBackendForTests(db);
+    await loadForUser("student-1");
     updateData((d) => ({ favorites: toggleFavorite(d.favorites, b) }));
     expect(getData().favorites).toEqual([b]);
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).favorites).toHaveLength(1);
-    const reloaded = loadData(localStorage);
-    expect(reloaded.favorites).toEqual([b]);
-    expect(isFavorite(reloaded.favorites, b.sections)).toBe(true);
-  });
 
-  test("a damaged favorite is dropped when loading", () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, favorites: [b, "junk", { sections: "no" }] }));
-    expect(loadData(localStorage).favorites).toEqual([b]);
+    await whenSaved();
+    __resetStoreForTests(); // like reloading the page
+    __setBackendForTests(db);
+    await loadForUser("student-1");
+    expect(getData().favorites).toEqual([b]);
+    expect(isFavorite(getData().favorites, b.sections)).toBe(true);
   });
 });

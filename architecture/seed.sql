@@ -17,10 +17,11 @@ declare
   user_b uuid := 'PASTE-B-ID';
 begin
 
-  -- Student profiles (one per user, so only 2 rows are possible)
-  insert into student_profile (user_id, year, graduation_term, major) values
-    (user_a, 'second-year', 'Spring 2028', 'Business Administration'),
-    (user_b, 'third-year',  'Spring 2028', 'Business Administration');
+  -- Student profiles (one per user, so only 2 rows are possible).
+  -- Year values match the app's choices; both users have finished setup.
+  insert into student_profile (user_id, year, graduation_term, major, setup_step, setup_done) values
+    (user_a, 'Sophomore', 'Spring 2028', 'Business Administration', 5, true),
+    (user_b, 'Junior',    'Spring 2028', 'Business Administration', 5, true);
 
   -- Concentrations and minors
   insert into student_program (user_id, kind, name) values
@@ -28,7 +29,7 @@ begin
     (user_a, 'concentration', 'Business Analytics'),
     (user_a, 'minor',         'Economics'),
     (user_b, 'concentration', 'Finance'),
-    (user_b, 'minor',         'Philosophy');
+    (user_b, 'minor',         'Spanish');
 
   -- Courses (each user has their own copy of the catalog)
   insert into course (id, user_id, code, title, credits) values
@@ -51,16 +52,18 @@ begin
     ('00000000-0000-0000-0002-000000000011', user_b, '00000000-0000-0000-0001-000000000011', '01', 'MWF', '08:00', '08:50', '2026-11-15'),
     ('00000000-0000-0000-0002-000000000012', user_b, '00000000-0000-0000-0001-000000000012', '02', 'TR',  '10:50', '12:05', '2026-11-15');
 
-  -- Requirements (credits only for chooseOne and category)
-  insert into requirement (id, user_id, label, group_name, type, credits) values
-    ('00000000-0000-0000-0003-000000000001', user_a, 'BFIN 322 Intermediate Finance', 'finance', 'course', null),
-    ('00000000-0000-0000-0003-000000000002', user_a, 'BMIS 301 Sys Analysis & Design w/Prog', 'business analytics', 'course', null),
-    ('00000000-0000-0000-0003-000000000003', user_a, 'Finance elective', 'finance', 'chooseOne', 3),
-    ('00000000-0000-0000-0003-000000000004', user_a, 'Core History', 'university core', 'category', 3),
-    ('00000000-0000-0000-0003-000000000005', user_a, 'BFIN 367 Financial Reporting and Analysis', 'finance', 'course', null),
-    ('00000000-0000-0000-0003-000000000006', user_a, 'BMIS 342 Data Analytics for Business', 'business analytics', 'course', null),
-    ('00000000-0000-0000-0003-000000000011', user_b, 'BFIN 322 Intermediate Finance', 'finance', 'course', null),
-    ('00000000-0000-0000-0003-000000000012', user_b, 'Core Math', 'university core', 'category', 3);
+  -- Requirements (credits only for chooseOne and category).
+  -- key and label match the app's built-in requirement list (app/src/data/program.ts).
+  -- The app adds the rest of the program's requirements the first time each user signs in.
+  insert into requirement (id, user_id, key, label, group_name, type, credits) values
+    ('00000000-0000-0000-0003-000000000001', user_a, 'bfin-322', 'BFIN 322', 'finance', 'course', null),
+    ('00000000-0000-0000-0003-000000000002', user_a, 'bmis-301', 'BMIS 301', 'business analytics', 'course', null),
+    ('00000000-0000-0000-0003-000000000003', user_a, 'finance-elective', 'Finance elective', 'finance', 'chooseOne', 3),
+    ('00000000-0000-0000-0003-000000000004', user_a, 'core-history', 'Core History', 'university core', 'category', 3),
+    ('00000000-0000-0000-0003-000000000005', user_a, 'bfin-367', 'BFIN 367', 'finance', 'course', null),
+    ('00000000-0000-0000-0003-000000000006', user_a, 'bmis-342', 'BMIS 342', 'business analytics', 'course', null),
+    ('00000000-0000-0000-0003-000000000011', user_b, 'bfin-322', 'BFIN 322', 'finance', 'course', null),
+    ('00000000-0000-0000-0003-000000000012', user_b, 'core-math', 'Core Math', 'university core', 'category', 3);
 
   -- Which courses meet which requirements
   insert into requirement_course (user_id, requirement_id, course_id) values

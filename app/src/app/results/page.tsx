@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import SummaryBar from "@/components/results/SummaryBar";
 import FavoritesList from "@/components/results/FavoritesList";
+import HolidaysInTerm from "@/components/results/HolidaysInTerm";
 import NoFit from "@/components/results/NoFit";
 import ScheduleBrowser from "@/components/results/ScheduleBrowser";
 import QuickEdit from "@/components/results/QuickEdit";
@@ -81,6 +82,7 @@ export default function ResultsPage() {
               )}
             </>
           )}
+          <HolidaysInTerm term={NEXT_TERM} />
         </div>
       </main>
       {open && <QuickEdit kind={open} onClose={close} onSaved={() => setSaves((n) => n + 1)} />}

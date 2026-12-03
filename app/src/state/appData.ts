@@ -1,5 +1,6 @@
-// Everything the app remembers about the student, and safe ways to load and save it.
-// v1 keeps it all in the browser's localStorage (specs/v1-spec.md, "Data").
+// Everything the app remembers about the student.
+// Since Lab 6 it's saved in Supabase (see remote.ts), except the courses added by hand,
+// which stay in this browser's localStorage, one list per signed-in user.
 import type {
   FavoriteSchedules,
   NextTermPlan,
@@ -8,7 +9,6 @@ import type {
   TimeLimit,
 } from "@/lib/types";
 
-export const STORAGE_KEY = "my-schedule:v1";
 const VERSION = 1;
 
 export interface AppData {
@@ -18,7 +18,7 @@ export interface AppData {
   plan: NextTermPlan;
   limits: TimeLimit[];
   favorites: FavoriteSchedules;
-  /** Courses added by hand because the student's program isn't available yet (S1-8). */
+  /** Courses added by hand because the student's program isn't available yet (S1-8). Kept in the browser. */
   manualCourses: string[];
   /** Which setup step the student is on, 1 to 5. */
   wizardStep: number;
@@ -41,65 +41,35 @@ export const DEFAULT_DATA: AppData = {
 /** The parts of localStorage the app uses. Lets tests pass in a fake. */
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+/** One list per user, so two students sharing a computer don't see each other's list. */
+export const manualCoursesKey = (userId: string) => `my-schedule:manual-courses:${userId}`;
 
-const arrayOr = <T>(value: unknown, fallback: T[]): T[] => (Array.isArray(value) ? (value as T[]) : fallback);
-
-/**
- * Reads the saved data. Returns a fresh start when nothing is saved, the saved
- * text is damaged, it's from a different version, or the browser blocks storage.
- * Missing fields are filled in from the defaults, so adding a field later is safe.
- */
-export function loadData(storage: StorageLike | undefined): AppData {
+/** The user's hand-added courses. An empty list when nothing is saved, the text is damaged, or storage is blocked. */
+export function loadManualCourses(storage: StorageLike | undefined, userId: string): string[] {
   try {
-    const text = storage?.getItem(STORAGE_KEY);
-    if (!text) return DEFAULT_DATA;
+    const text = storage?.getItem(manualCoursesKey(userId));
+    if (!text) return [];
     const saved: unknown = JSON.parse(text);
-    if (!isObject(saved) || saved.version !== VERSION) return DEFAULT_DATA;
-
-    const profile = isObject(saved.profile) ? saved.profile : {};
-    const plan = isObject(saved.plan) ? saved.plan : {};
-    return {
-      ...DEFAULT_DATA,
-      profile: {
-        ...DEFAULT_DATA.profile,
-        ...profile,
-        concentrations: arrayOr(profile.concentrations, []),
-        minors: arrayOr(profile.minors, []),
-      },
-      taken: arrayOr(saved.taken, []),
-      plan: {
-        creditTarget: typeof plan.creditTarget === "number" ? plan.creditTarget : DEFAULT_DATA.plan.creditTarget,
-        pickedCourseCodes: arrayOr(plan.pickedCourseCodes, []),
-      },
-      limits: arrayOr(saved.limits, []),
-      // A damaged favorite (no sections list) is dropped instead of breaking the results screen.
-      favorites: arrayOr<FavoriteSchedules[number]>(saved.favorites, []).filter((f) => isObject(f) && Array.isArray(f.sections)),
-      manualCourses: arrayOr(saved.manualCourses, []),
-      wizardStep: typeof saved.wizardStep === "number" ? saved.wizardStep : DEFAULT_DATA.wizardStep,
-      setupDone: saved.setupDone === true,
-    };
+    return Array.isArray(saved) ? saved.filter((code): code is string => typeof code === "string") : [];
   } catch {
-    return DEFAULT_DATA;
+    return [];
   }
 }
 
-/** Saves the data. Returns false (instead of crashing) when the browser blocks storage or it's full. */
-export function saveData(storage: StorageLike | undefined, data: AppData): boolean {
+/** Returns false (instead of crashing) when the browser blocks storage or it's full. */
+export function saveManualCourses(storage: StorageLike | undefined, userId: string, codes: string[]): boolean {
   try {
     if (!storage) return false;
-    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    storage.setItem(manualCoursesKey(userId), JSON.stringify(codes));
     return true;
   } catch {
     return false;
   }
 }
 
-/** Removes the saved data ("Start over"). */
-export function clearData(storage: StorageLike | undefined): void {
+export function clearManualCourses(storage: StorageLike | undefined, userId: string): void {
   try {
-    storage?.removeItem(STORAGE_KEY);
+    storage?.removeItem(manualCoursesKey(userId));
   } catch {
     // Storage is blocked; there's nothing saved to clear.
   }

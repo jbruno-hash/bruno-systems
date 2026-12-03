@@ -6,6 +6,14 @@ import type { Term } from "./types";
 export const CURRENT_TERM: Term = "Fall 2026";
 export const NEXT_TERM: Term = "Spring 2027";
 
+/**
+ * First and last day of each term, as "YYYY-MM-DD". Used to show the holidays that fall in a term.
+ * Assumption: approximate dates. The spec doesn't give them; replace with Gonzaga's academic calendar.
+ */
+export const TERM_DATES: Partial<Record<Term, { start: string; end: string }>> = {
+  "Spring 2027": { start: "2027-01-12", end: "2027-05-07" },
+};
+
 /** Turns a term into a number that goes up by 1 each term, so terms can be compared and subtracted. */
 export function termIndex(term: Term): number {
   const [season, year] = term.split(" ");

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { PRESETS, makeLimit } from "@/lib/limits";
-import { __resetStoreForTests, getData, updateData } from "@/state/store";
+import { memoryBackend } from "@/state/memoryBackend";
+import { __resetStoreForTests, __setBackendForTests, getData, loadForUser, updateData, whenSaved } from "@/state/store";
 import ResultsPage from "./page";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
@@ -12,8 +13,13 @@ beforeEach(() => {
   __resetStoreForTests();
   router.push.mockClear();
   router.replace.mockClear();
+  // The holidays box asks /api/holidays; answer with no holidays (it's tested in HolidaysInTerm.test.tsx).
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ holidays: [] })));
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const FIVE = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"];
 
@@ -440,12 +446,18 @@ describe("Favorites list (S3-12)", () => {
     expect(heading()).toBe("Schedule 1 of 10");
   });
 
-  test("favorites are still there after a reload", () => {
+  test("favorites are still there after a reload", async () => {
+    const db = memoryBackend(); // a pretend database instead of Supabase
+    __setBackendForTests(db);
+    await loadForUser("student-1");
     finishSetup();
     const { unmount } = render(<ResultsPage />);
     fireEvent.click(star());
     unmount();
-    __resetStoreForTests(); // forget what's in memory; read localStorage again
+    await whenSaved();
+    __resetStoreForTests(); // forget what's in memory; load from the database again
+    __setBackendForTests(db);
+    await loadForUser("student-1");
     render(<ResultsPage />);
     expect(favoritesButton().textContent).toContain("Favorites (1)");
   });

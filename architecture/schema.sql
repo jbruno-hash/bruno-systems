@@ -27,6 +27,9 @@ create table student_profile (
   year            text not null,                 -- e.g. second-year
   graduation_term text not null,                 -- e.g. Spring 2028
   major           text not null,
+  setup_step      int  not null default 1        -- which setup wizard step the student is on
+                    constraint student_profile_setup_step_check check (setup_step between 1 and 5),
+  setup_done      boolean not null default false, -- true once the student finishes step 5
   created_at      timestamptz not null default now(),
   constraint student_profile_user_unique unique (user_id)
 );
@@ -72,6 +75,7 @@ create table section (
 create table requirement (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null references auth.users (id) on delete cascade,
+  key        text not null,                      -- matches the app's requirement id, e.g. bfin-322
   label      text not null,
   group_name text not null
                constraint requirement_group_name_check check (group_name in
@@ -81,7 +85,8 @@ create table requirement (
   credits    int                                 -- null for course type; credits come from the course
                constraint requirement_credits_positive_check check (credits > 0),
   created_at timestamptz not null default now(),
-  constraint requirement_course_type_no_credits_check check (type <> 'course' or credits is null)
+  constraint requirement_course_type_no_credits_check check (type <> 'course' or credits is null),
+  constraint requirement_user_key_unique unique (user_id, key)
 );
 
 -- 6. Which courses can meet which requirements (many-to-many)
@@ -99,8 +104,10 @@ create table taken_requirement (
   id             uuid primary key default gen_random_uuid(),
   user_id        uuid not null references auth.users (id) on delete cascade,
   requirement_id uuid not null references requirement (id) on delete cascade,
+  course_id      uuid references course (id) on delete cascade, -- only for choose-one: which course was taken
   created_at     timestamptz not null default now(),
-  constraint taken_requirement_unique unique (user_id, requirement_id)
+  -- nulls not distinct: a requirement with no course_id still can't be checked off twice
+  constraint taken_requirement_unique unique nulls not distinct (user_id, requirement_id, course_id)
 );
 
 -- 8. Next term plan: one per user
