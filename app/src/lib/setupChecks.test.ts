@@ -59,3 +59,17 @@ describe("step 2 check and unsupported programs (S1-5, S1-8)", () => {
     ).toEqual(["Marketing concentration", "Spanish minor"]);
   });
 });
+
+describe("acceptance criteria: S1", () => {
+  test("S1: rejects a graduation term that is the current term", () => {
+    expect(graduationTermProblem(profile({ graduationTerm: "Fall 2026" }))).toBe("Pick a graduation term after Fall 2026.");
+  });
+
+  test("S1: rejects a graduation term in the past", () => {
+    expect(graduationTermProblem(profile({ graduationTerm: "Spring 2026" }))).toBe("Pick a graduation term after Fall 2026.");
+  });
+
+  test("S1: accepts the very next term as a graduation term", () => {
+    expect(graduationTermProblem(profile({ graduationTerm: "Spring 2027" }))).toBeNull();
+  });
+});

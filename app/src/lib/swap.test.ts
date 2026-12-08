@@ -89,3 +89,16 @@ describe("swapAlerts", () => {
     ]);
   });
 });
+
+describe("acceptance criteria: S3", () => {
+  test("S3: swapping to a section that breaks a hard limit shows 'This contradicts a preference/limit'", () => {
+    const early = section("BFIN 322", "01"); // MWF 8:00 AM, before the 9:00 AM limit
+    const alerts = swapAlerts(early, checkSwap(schedule, early, limits));
+    expect(alerts.map((a) => a.title)).toEqual(["This contradicts a preference/limit"]);
+  });
+
+  test("S3: swapping to a section that breaks nothing shows no alert", () => {
+    const clean = section("BFIN 322", "02");
+    expect(swapAlerts(clean, checkSwap(schedule, clean, limits))).toEqual([]);
+  });
+});

@@ -77,3 +77,18 @@ describe("sectionHitsLimit with the presets", () => {
     expect(sectionHitsLimit(sectionsFor("OPER 340")[0], finishBy530)).toBe(false);
   });
 });
+
+describe("acceptance criteria: S2", () => {
+  const saved = [makeLimit("hard", "MTWRF", "12:00 AM", "9:00 AM")];
+
+  test("S2: does not save a time range whose end time is the same as its start time", () => {
+    const result = addLimit(saved, makeLimit("hard", "MTWRF", "2:00 PM", "2:00 PM"));
+    expect(result).toEqual({ error: "End time must be after start time." });
+    expect(saved).toHaveLength(1); // the saved list is unchanged
+  });
+
+  test("S2: does not save a time range whose end time is before its start time", () => {
+    const result = addLimit(saved, makeLimit("soft", "MTWRF", "4:00 PM", "3:00 PM"));
+    expect(result).toEqual({ error: "End time must be after start time." });
+  });
+});
