@@ -66,7 +66,7 @@ describe("acceptance criteria: S1", () => {
   });
 
   test("S1: rejects a graduation term in the past", () => {
-    expect(graduationTermProblem(profile({ graduationTerm: "Spring 2026" }))).toBe("Pick a graduation term after Fall 2025.");
+    expect(graduationTermProblem(profile({ graduationTerm: "Spring 2026" }))).toBe("Pick a graduation term after Fall 2026.");
   });
 
   test("S1: accepts the very next term as a graduation term", () => {
