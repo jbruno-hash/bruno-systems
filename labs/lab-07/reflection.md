@@ -4,7 +4,7 @@ Lab 07: Reflection
 
 
 
-My partner caught heading problems that made the font hard to read in dark mode. I caught a feature that they weren't unable to undo something once it was deleted.
+My partner caught heading problems that made the font hard to read in dark mode. I caught a feature that they were unable to undo something once it was deleted.
 
 
 
