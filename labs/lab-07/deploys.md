@@ -9,7 +9,8 @@
 
 ## Rollback
 - Live site: https://bruno-systems.vercel.app
-- Rolled back to (commit 0bdfa7d): [TODO: deployment URL. Copy it from the Vercel dashboard page for this deployment: https://vercel.com/joey-fd5b/bruno-systems/2sytZJEsdKkCzrH96c925nDANnkp]
+- Rolled back to (commit 0bdfa7d): https://bruno-systems-5ks66bhs6-joey-fd5b.vercel.app
+  (Vercel dashboard: https://vercel.com/joey-fd5b/bruno-systems/2sytZJEsdKkCzrH96c925nDANnkp)
 - Used Vercel Instant Rollback on the 0bdfa7d deployment. The live site went back to
   the version without the tagline. Then promoted the latest deployment (7ef01c4) to
   production, and the tagline came back.
