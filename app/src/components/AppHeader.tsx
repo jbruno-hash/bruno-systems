@@ -21,9 +21,12 @@ export default function AppHeader() {
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line bg-surface px-6 py-3">
-      <Link href="/" className="text-lg font-bold">
-        My Schedule
-      </Link>
+      <div>
+        <Link href="/" className="text-lg font-bold">
+          My Schedule
+        </Link>
+        <p className="text-sm text-muted">Plan your next term in minutes</p>
+      </div>
       <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
         <span>
           Current term: {CURRENT_TERM} · Planning {NEXT_TERM}
