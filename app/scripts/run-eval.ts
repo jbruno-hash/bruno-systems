@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { PARSE_LIMITS_PROMPT_VERSION } from "../prompts/parse-limits";
-import { parseLimitsWithClaude } from "../src/lib/parseLimitsWithClaude";
+import { parseLimitsWithClaude, type TokenUsage } from "../src/lib/parseLimitsWithClaude";
 import { describeLimit, limitsMatch, parseExpectedList, readEvalRows } from "./evalHelpers";
 
 const APP_DIR = path.resolve(__dirname, "..");
@@ -24,6 +24,7 @@ interface RowResult {
   expected: string;
   got: string;
   pass: boolean;
+  tokens?: TokenUsage;
 }
 
 /** The last commit that changed the prompt file, plus a note if it has changes not yet committed. */
@@ -66,6 +67,7 @@ async function main() {
     const expected = parseExpectedList(row.expected);
     let got: string;
     let pass = false;
+    let tokens: TokenUsage | undefined;
 
     if ("error" in expected) {
       got = `(can't grade: expected value ${expected.error})`;
@@ -73,6 +75,7 @@ async function main() {
       got = `(can't grade: unknown check "${row.check}")`;
     } else {
       const result = await parseLimitsWithClaude(row.input, apiKey, model);
+      tokens = result.usage;
       if (!result.ok) {
         got = `(error: ${result.kind})`;
       } else {
@@ -82,14 +85,22 @@ async function main() {
     }
 
     const expectedText = "error" in expected ? row.expected : expected.length ? expected.map(describeLimit).join("; ") : "(no limits)";
-    results.push({ id: row.id, input: row.input, expected: expectedText, got, pass });
-    console.log(`${pass ? "PASS" : "FAIL"}  #${row.id}  "${row.input}"`);
+    results.push({ id: row.id, input: row.input, expected: expectedText, got, pass, tokens });
+    const tokenNote = tokens ? `  (${tokens.input_tokens} in / ${tokens.output_tokens} out)` : "";
+    console.log(`${pass ? "PASS" : "FAIL"}  #${row.id}  "${row.input}"${tokenNote}`);
     if (!pass) console.log(`        expected: ${expectedText}\n        got:      ${got}`);
   }
 
   const passed = results.filter((r) => r.pass).length;
   const percent = rows.length ? Math.round((passed / rows.length) * 100) : 0;
   console.log(`\nScore: ${passed}/${rows.length} (${percent}%)`);
+
+  const measured = results.filter((r) => r.tokens);
+  const sum = (k: keyof TokenUsage) => measured.reduce((t, r) => t + (r.tokens?.[k] ?? 0), 0);
+  const tokenSummary = measured.length
+    ? `${sum("input_tokens")} input + ${sum("output_tokens")} output over ${measured.length} calls; average ${Math.round(sum("input_tokens") / measured.length)} input + ${Math.round(sum("output_tokens") / measured.length)} output per call`
+    : "none recorded";
+  console.log(`Tokens: ${tokenSummary}`);
 
   if (!existsSync(RESULTS_PATH)) {
     writeFileSync(
@@ -105,10 +116,14 @@ async function main() {
       "",
       `- Prompt: \`${PROMPT_PATH}\` ${PARSE_LIMITS_PROMPT_VERSION}, commit \`${commit}\``,
       `- Model: \`${model}\``,
+      `- Tokens: ${tokenSummary}`,
       "",
-      "| # | Input | Expected | Got | Result |",
-      "|---|---|---|---|---|",
-      ...results.map((r) => `| ${r.id} | ${cell(r.input)} | ${cell(r.expected)} | ${cell(r.got)} | ${r.pass ? "PASS" : "FAIL"} |`),
+      "| # | Input | Expected | Got | Result | Tokens in / out |",
+      "|---|---|---|---|---|---|",
+      ...results.map(
+        (r) =>
+          `| ${r.id} | ${cell(r.input)} | ${cell(r.expected)} | ${cell(r.got)} | ${r.pass ? "PASS" : "FAIL"} | ${r.tokens ? `${r.tokens.input_tokens} / ${r.tokens.output_tokens}` : "–"} |`,
+      ),
       "",
     ].join("\n"),
   );

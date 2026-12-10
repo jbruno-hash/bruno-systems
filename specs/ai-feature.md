@@ -62,6 +62,29 @@ Structured data that matches this schema (checked with Zod on the server before 
 
 ## Cost estimate
 
-To fill in later.
+Measured on 2026-12-09 with `npm run eval` (12 calls, model `claude-haiku-5-5`, prompt v2). The
+token counts are the ones the API reported for billing. They include the prompt, the schema, and
+any thinking. Full per-row numbers are in `specs/ai-eval-results.md`.
+
+| | Input tokens | Output tokens |
+|---|---|---|
+| Average per call | 1,297 | 54 |
+| Largest in the eval | 1,315 (row 11) | 86 (row 7) |
+
+Price: Claude Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens
+(published price for prompts up to 100,000 tokens, checked 2026-12-09 at
+https://platform.claude.com/docs/en/about-claude/pricing).
+
+| | Cost |
+|---|---|
+| Per call (average) | 1,297 × $0.10/M + 54 × $0.50/M ≈ **$0.00016** |
+| Per day (20 calls) | ≈ $0.0031 |
+| Per month (20 calls a day × 30 days = 600 calls) | ≈ **$0.09** |
+| Per month, if every call were as large as the largest in the eval | ≈ $0.10 |
+
+Almost all of the cost is the input. The system prompt is about 1,300 tokens and is sent on every
+call, while the answers are short. A longer prompt (a future v3) raises the cost about in
+proportion to its length. The estimate is for one user and does not include failed calls that are
+retried (the client retries at most once).
 
 Eval row 10 ("No night classes") is a real input from a student I interviewed.

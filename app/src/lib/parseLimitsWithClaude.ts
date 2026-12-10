@@ -10,7 +10,15 @@ import { type AiFailure, type ParsedLimits, ParsedLimitsSchema } from "./aiLimit
 /** Give up on the AI service after this long. */
 export const AI_TIMEOUT_MS = 30_000;
 
-export type ParseResult = { ok: true; data: ParsedLimits } | { ok: false; kind: Exclude<AiFailure, "bad-request"> };
+/** Tokens billed for one call, as reported by the API (output includes any thinking). */
+export interface TokenUsage {
+  input_tokens: number;
+  output_tokens: number;
+}
+
+export type ParseResult =
+  | { ok: true; data: ParsedLimits; usage?: TokenUsage }
+  | { ok: false; kind: Exclude<AiFailure, "bad-request">; usage?: TokenUsage };
 
 /** Sends the student's text to Claude and checks the answer. Never throws. */
 export async function parseLimitsWithClaude(text: string, apiKey: string, model: string): Promise<ParseResult> {
@@ -34,10 +42,13 @@ export async function parseLimitsWithClaude(text: string, apiKey: string, model:
     return { ok: false, kind: "api" };
   }
 
+  // Billed tokens, so the eval can measure cost. The route ignores this.
+  const usage = message.usage ? { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens } : undefined;
+
   // A refusal or a cut-off answer can't be trusted, even if part of it parses.
-  if (message.stop_reason === "refusal" || message.stop_reason === "max_tokens") return { ok: false, kind: "bad-output" };
+  if (message.stop_reason === "refusal" || message.stop_reason === "max_tokens") return { ok: false, kind: "bad-output", usage };
 
   // Check with Zod again before using it, so nothing unchecked reaches the form.
   const checked = ParsedLimitsSchema.safeParse(message.parsed_output);
-  return checked.success ? { ok: true, data: checked.data } : { ok: false, kind: "bad-output" };
+  return checked.success ? { ok: true, data: checked.data, usage } : { ok: false, kind: "bad-output", usage };
 }
