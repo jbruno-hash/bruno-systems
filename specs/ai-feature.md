@@ -63,3 +63,5 @@ Structured data that matches this schema (checked with Zod on the server before 
 ## Cost estimate
 
 To fill in later.
+
+Eval row 10 ("No night classes") is a real input from a student I interviewed.
