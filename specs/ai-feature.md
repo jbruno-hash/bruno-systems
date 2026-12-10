@@ -82,6 +82,8 @@ https://platform.claude.com/docs/en/about-claude/pricing).
 | Per month (20 calls a day × 30 days = 600 calls) | ≈ **$0.09** |
 | Per month, if every call were as large as the largest in the eval | ≈ $0.10 |
 
+The AI feature is extremely cheap but it does not add a ton of value to the app itself so overall as a student I would not pay for this
+
 Almost all of the cost is the input. The system prompt is about 1,300 tokens and is sent on every
 call, while the answers are short. A longer prompt (a future v3) raises the cost about in
 proportion to its length. The estimate is for one user and does not include failed calls that are
