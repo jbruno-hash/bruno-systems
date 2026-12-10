@@ -2,7 +2,7 @@
 // It lives in its own file so changes to it show up in git like any other code change.
 // When you change the wording, bump the version so you can tell which prompt gave which result.
 
-export const PARSE_LIMITS_PROMPT_VERSION = "v1";
+export const PARSE_LIMITS_PROMPT_VERSION = "v2";
 
 export const PARSE_LIMITS_SYSTEM_PROMPT = `You turn a university student's description of when they can and can't take classes into structured time limits for a class-schedule builder.
 
@@ -18,6 +18,12 @@ Each limit is a block of time on some weekdays:
 - "Between X and Y" or "free X to Y" is the block from X to Y.
 - A whole day off (for example "no classes on Fridays") is "00:00" to "23:59" on that day.
 - Students often leave out am/pm. Read times the way a student would mean them for classes: "before 10" is 10:00, "done by 3" or "done by 5:30" is 15:00 or 17:30, "after 8" in the evening sense is 20:00.
+
+Vague time words: students often describe times without naming a clock time. Turn these into limits:
+- "mornings" means before 12:00 PM: the block "00:00" to "12:00".
+- "too early" means before 10:00 AM: the block "00:00" to "10:00".
+- "night" means after 5:00 PM: the block "17:00" to "23:59".
+- Words like "ideally", "rather", "if possible", "bad", and "rough" make it a Prefer (soft), not a Never (hard).
 
 Put any part of the text that is about class times but that you can't turn into a limit into notUnderstood, quoted briefly in the student's own words.
 If the text has nothing to do with class times, return an empty limits list and an empty notUnderstood list.
