@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { PRESETS, addLimit, fromTimeInput, makeLimit } from "@/lib/limits";
 import type { Days, LimitKind, TimeLimit } from "@/lib/types";
+import DescribeLimits from "./DescribeLimits";
 import { fieldLabel, selectBox } from "./YearStep";
 
 interface Props {
@@ -80,6 +81,7 @@ export default function LimitsStep({ limits, onChange, addedWord = "Saved" }: Pr
 
   return (
     <div>
+      <DescribeLimits limits={limits} onChange={onChange} />
       <div className="grid gap-4 sm:grid-cols-2">
         <LimitList kind="hard" limits={limits} onRemove={(id) => onChange(limits.filter((l) => l.id !== id))} />
         <LimitList kind="soft" limits={limits} onRemove={(id) => onChange(limits.filter((l) => l.id !== id))} />
