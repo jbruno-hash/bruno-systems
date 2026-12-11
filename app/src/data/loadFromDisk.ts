@@ -7,12 +7,15 @@ import { CATALOG_FILES, parseCourses, parseEquivalents, parsePrograms, parseRequ
 import { SECTIONS_FILE, SECTIONS_TERM, parseSections } from "./sectionsLoader";
 import { assertValidCatalog } from "./validateCatalog";
 
+// The turbopackIgnore comments stop the bundler from shipping the whole project with this file;
+// next.config.ts (outputFileTracingIncludes) names the CSV files to ship instead.
+
 /** The data folder, relative to the app folder (where `npm run dev` and `npm test` run). */
-export const DATA_DIR = path.join(process.cwd(), "data", "gonzaga_business_data");
+export const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "gonzaga_business_data");
 
 /** Reads, parses and checks every file. Throws (loudly) if a file is missing or the files disagree. */
 export function loadCatalogFromDisk(dir = DATA_DIR): CatalogData {
-  const read = (file: string) => readFileSync(path.join(dir, file), "utf8");
+  const read = (file: string) => readFileSync(path.join(/*turbopackIgnore: true*/ dir, file), "utf8");
   const data: CatalogData = {
     courses: parseCourses(read(CATALOG_FILES.courses)),
     programs: parsePrograms(read(CATALOG_FILES.programs)),
