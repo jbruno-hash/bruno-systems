@@ -1,0 +1,13 @@
+rule_id,applies_to,rule,type
+R1,BBA_CORE,At least 50% of all business courses must be taken at Gonzaga.,info
+R2,BBA_CORE,"Lower-division core (ACCT 260, ACCT 261, ECON 201, ECON 202, statistics, BMIS 235) needs a 2.00 GPA with no grade below C-.",info
+R3,BBA_CORE,"Business requirements cannot be taken pass/fail, except internships.",info
+R4,MAJ_BUAD,Single concentration: take a Broadening course AND one International or Experiential course.,check
+R5,MAJ_BUAD,Two or more concentrations (or concentration + Accounting major): take one International or Experiential course only.,check
+R6,MAJ_BUAD,"A course used for a concentration cannot also count as the Broadening, International, or Experiential course.",check
+R7,MAJ_BUAD,Only one course may double count between two concentrations (none for International Business).,check
+R8,CON_INTB,International Business is only available as a second concentration.,check
+R9,ALL_MINORS,No more than 6 credits of minor courses may double count with business majors/concentrations.,check
+R10,CON_MIS,With Business Analytics: BMIS 301 counts for both; replace BMIS 302 in MIS with BMIS 443.,check
+R11,CON_LPP,No more than 6 credits from one department.,check
+R12,MIN_SUST,"Business, Accounting and Economics majors cannot double count upper-division courses with this minor.",check
