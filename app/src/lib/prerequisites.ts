@@ -35,8 +35,15 @@ export function parsePrereqs(text: string): Node | null {
     }
     if (token && /^[A-Z]/.test(token)) {
       i++;
-      const concurrent = tokens[i] === "may be taken concurrently";
-      if (concurrent) i++;
+      // The catalog writes "ACCT 360 (may be taken concurrently)", sometimes without the parentheses.
+      let concurrent = false;
+      if (tokens[i] === "may be taken concurrently") {
+        concurrent = true;
+        i++;
+      } else if (tokens[i] === "(" && tokens[i + 1] === "may be taken concurrently" && tokens[i + 2] === ")") {
+        concurrent = true;
+        i += 3;
+      }
       return { code: token, concurrent };
     }
     i++; // a stray word such as a lone "and"; skip it
