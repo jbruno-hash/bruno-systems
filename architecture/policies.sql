@@ -252,3 +252,63 @@ create policy "favorite_schedule_section_delete_own" on favorite_schedule_sectio
 -- schema.sql drops and recreates the tables, which removes these grants, so always run this file after it.
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
+
+-- 13. taken_course (migration 001)
+alter table taken_course enable row level security;
+
+create policy "taken_course_select_own" on taken_course
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+create policy "taken_course_insert_own" on taken_course
+  for insert to authenticated
+  with check (user_id = (select auth.uid()));
+
+create policy "taken_course_update_own" on taken_course
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create policy "taken_course_delete_own" on taken_course
+  for delete to authenticated
+  using (user_id = (select auth.uid()));
+
+-- 14. planned_course_code (migration 001)
+alter table planned_course_code enable row level security;
+
+create policy "planned_course_code_select_own" on planned_course_code
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+create policy "planned_course_code_insert_own" on planned_course_code
+  for insert to authenticated
+  with check (user_id = (select auth.uid()));
+
+create policy "planned_course_code_update_own" on planned_course_code
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create policy "planned_course_code_delete_own" on planned_course_code
+  for delete to authenticated
+  using (user_id = (select auth.uid()));
+
+-- 15. favorite_schedule_crn (migration 001)
+alter table favorite_schedule_crn enable row level security;
+
+create policy "favorite_schedule_crn_select_own" on favorite_schedule_crn
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+create policy "favorite_schedule_crn_insert_own" on favorite_schedule_crn
+  for insert to authenticated
+  with check (user_id = (select auth.uid()));
+
+create policy "favorite_schedule_crn_update_own" on favorite_schedule_crn
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create policy "favorite_schedule_crn_delete_own" on favorite_schedule_crn
+  for delete to authenticated
+  using (user_id = (select auth.uid()));

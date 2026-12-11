@@ -3,10 +3,18 @@
 -- row level security rule: user_id = auth.uid(). Policies go in policies.sql.
 -- Tables are created in dependency order: a table is created before any table that points to it.
 -- Every check constraint has its own name, so Postgres never picks a name that could clash.
+--
+-- Since migration 001 (migrations/001_real_gonzaga_data.sql) the app reads the course catalog from
+-- the CSV files in app/data/gonzaga_business_data and saves the student's choices by course code
+-- and CRN (tables 13-15 and next_term_plan.studying_in_florence). Tables 3-7, 9 and 12 (the per-user
+-- catalog copy) are still here but no longer used by the app.
 
 -- Drop existing tables so this file can be re-run. WARNING: this deletes all data in these
 -- tables and their row level security policies. After re-running, run policies.sql and seed.sql again.
 -- Dropped in reverse dependency order: a table is dropped before any table it points to.
+drop table if exists favorite_schedule_crn cascade;
+drop table if exists planned_course_code cascade;
+drop table if exists taken_course cascade;
 drop table if exists favorite_schedule_section cascade;
 drop table if exists favorite_schedule cascade;
 drop table if exists time_limit cascade;
@@ -117,6 +125,7 @@ create table next_term_plan (
   term          text not null,                   -- e.g. Spring 2027
   credit_target int  not null
                   constraint next_term_plan_credit_target_positive_check check (credit_target > 0),
+  studying_in_florence boolean not null default false, -- migration 001: show Florence sections
   created_at    timestamptz not null default now(),
   constraint next_term_plan_user_unique unique (user_id)
 );
@@ -162,4 +171,33 @@ create table favorite_schedule_section (
   section_id           uuid not null references section (id) on delete cascade,
   created_at           timestamptz not null default now(),
   constraint favorite_schedule_section_unique unique (favorite_schedule_id, section_id)
+);
+
+-- 13. Courses the student has already taken, by course code (migration 001)
+create table taken_course (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  course_code text not null,                     -- e.g. BMIS 331
+  created_at  timestamptz not null default now(),
+  constraint taken_course_user_code_unique unique (user_id, course_code)
+);
+
+-- 14. Courses picked for next term, by course code (migration 001)
+create table planned_course_code (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  plan_id     uuid not null references next_term_plan (id) on delete cascade,
+  course_code text not null,
+  created_at  timestamptz not null default now(),
+  constraint planned_course_code_unique unique (plan_id, course_code)
+);
+
+-- 15. Sections in each favorited schedule, by CRN (migration 001)
+create table favorite_schedule_crn (
+  id                   uuid primary key default gen_random_uuid(),
+  user_id              uuid not null references auth.users (id) on delete cascade,
+  favorite_schedule_id uuid not null references favorite_schedule (id) on delete cascade,
+  crn                  text not null,            -- one CRN = one section, even if it meets twice
+  created_at           timestamptz not null default now(),
+  constraint favorite_schedule_crn_unique unique (favorite_schedule_id, crn)
 );

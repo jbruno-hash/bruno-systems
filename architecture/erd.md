@@ -195,3 +195,50 @@ The student's setup progress is saved in the database, so it follows them to ano
 
 ### 12. course_id added to taken_requirement
 For "choose one" requirements, the app remembers which course the student actually picked.
+
+## Migration 001: saving by course code and CRN (real Gonzaga data)
+
+Since the `real-gonzaga-data` branch, the course catalog (about 3,900 courses, 2,200 Spring 2027
+sections, and the School of Business requirements) is read from the CSV files in
+`app/data/gonzaga_business_data`, not copied into each user's rows. The per-user copy couldn't hold
+the real data: online sections have no times, some sections meet twice under one CRN, credits can be
+0, and requirement groups aren't limited to four fixed names.
+
+`migrations/001_real_gonzaga_data.sql` adds (and `001_real_gonzaga_data_rollback.sql` removes):
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o{ TAKEN_COURSE : "has taken"
+    NEXT_TERM_PLAN ||--o{ PLANNED_COURSE_CODE : picks
+    FAVORITE_SCHEDULE ||--o{ FAVORITE_SCHEDULE_CRN : contains
+
+    TAKEN_COURSE {
+        uuid id PK
+        uuid user_id FK, UK
+        text course_code UK "e.g. BMIS 331"
+    }
+    PLANNED_COURSE_CODE {
+        uuid id PK
+        uuid user_id FK
+        uuid plan_id FK, UK
+        text course_code UK
+    }
+    FAVORITE_SCHEDULE_CRN {
+        uuid id PK
+        uuid user_id FK
+        uuid favorite_schedule_id FK, UK
+        text crn UK "one section, even if it meets twice"
+    }
+    NEXT_TERM_PLAN {
+        boolean studying_in_florence "new column, default false"
+    }
+```
+
+- `student_profile.major` and `student_program.name` now hold `program_id`s from `programs.csv`
+  (e.g. `MAJ_BUAD`, `CON_FINC`, `MIN_ECON`).
+- The migration is additive: `course`, `section`, `requirement`, `requirement_course`,
+  `taken_requirement`, `planned_course` and `favorite_schedule_section` stay in place (and `seed.sql`
+  still fills them), but the app no longer reads or writes them. They can be dropped in a later
+  migration once the branch is merged.
+- Course codes and CRNs aren't foreign keys: they point at rows in the CSV files, not the database.
+  If a newer sections file drops a CRN, that section is skipped when a favorite is loaded.
