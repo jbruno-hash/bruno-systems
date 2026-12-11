@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { sectionName, sectionsFor } from "@/data/sections";
+import { sectionName, sectionsFor } from "@/data/catalog";
 import { PRESETS } from "./limits";
 import { checkSwap, overlappingSections, swapAlerts } from "./swap";
 import type { Section } from "./types";

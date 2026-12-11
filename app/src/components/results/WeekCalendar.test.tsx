@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { sectionsFor } from "@/data/sections";
+import { sectionsFor } from "@/data/catalog";
 import { PRESETS } from "@/lib/limits";
-import WeekCalendar, { layoutDay, visibleRange } from "./WeekCalendar";
+import WeekCalendar, { blocksOf, layoutDay, visibleRange } from "./WeekCalendar";
 
 afterEach(cleanup);
 
@@ -23,9 +23,10 @@ describe("visibleRange", () => {
 });
 
 describe("layoutDay", () => {
-  const bfin322_03 = section("BFIN 322", "03"); // TR 1:15–2:30 PM
-  const bfin423_01 = section("BFIN 423", "01"); // TR 1:15–2:30 PM
-  const bmis301_02 = section("BMIS 301", "02"); // TR 2:40–3:55 PM
+  // One calendar block per meeting; each of these sections meets at one time.
+  const [bfin322_03] = blocksOf([section("BFIN 322", "03")]); // TR 1:15–2:30 PM
+  const [bfin423_01] = blocksOf([section("BFIN 423", "01")]); // TR 1:15–2:30 PM
+  const [bmis301_02] = blocksOf([section("BMIS 301", "02")]); // TR 2:40–3:55 PM
 
   test("classes that don't overlap get the full width", () => {
     const slots = layoutDay([bfin322_03, bmis301_02]);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { memoryBackend } from "@/state/memoryBackend";
 import { __resetStoreForTests, __setBackendForTests, getData, loadForUser, updateData, whenSaved } from "@/state/store";
 import SetupPage from "./page";
@@ -26,12 +26,12 @@ function fillValidProfile() {
     profile: {
       year: "Junior",
       graduationTerm: "Spring 2028",
-      major: "Business Administration",
-      concentrations: ["Finance", "Business Analytics"],
+      major: "MAJ_BUAD",
+      concentrations: ["CON_FINC", "CON_BUAN"],
       minors: [],
     },
     // 5 offered courses = 15 credits, matching the default target, so step 4 passes too
-    plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"] },
+    plan: { studyingInFlorence: false, creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"] },
   });
 }
 
@@ -147,160 +147,157 @@ describe("step 2: program", () => {
     expect(alerts()).toEqual(["Choose your major to continue."]);
   });
 
+  test("the majors come from programs.csv", () => {
+    render(<SetupPage />);
+    const options = [...(screen.getByLabelText("Major") as HTMLSelectElement).options].map((o) => o.text);
+    expect(options).toEqual(["Choose…", "Accounting", "Business Administration"]);
+  });
+
   test("Business Administration shows its concentrations and saves them (S1-1)", () => {
     render(<SetupPage />);
-    choose("Major", "Business Administration");
+    choose("Major", "MAJ_BUAD");
+    click(/^Next →$/);
+    expect(alerts()).toEqual(["Choose at least one concentration to continue."]);
     fireEvent.click(screen.getByLabelText("Finance"));
-    fireEvent.click(screen.getByLabelText("Business Analytics"));
-    expect(getData().profile.concentrations).toEqual(["Finance", "Business Analytics"]);
-    expect(screen.queryByRole("status")).toBeNull();
+    fireEvent.click(screen.getByLabelText(/Business Analytics/));
+    expect(getData().profile.concentrations).toEqual(["CON_FINC", "CON_BUAN"]);
     click(/^Next →$/);
     expect(screen.getByText("Step 3 of 5")).toBeDefined();
   });
 
-  test("an unsupported major shows it isn't available yet but still lets you continue (S1-8)", () => {
+  test("International Business can only be added as a second concentration (R8)", () => {
     render(<SetupPage />);
-    choose("Major", "Accounting");
-    expect(screen.getByRole("status").textContent).toContain("Accounting isn't available yet.");
-    expect(screen.queryByLabelText("Finance")).toBeNull(); // concentrations are only for Business Administration
-    click(/^Next →$/);
-    expect(screen.getByText("Step 3 of 5")).toBeDefined();
+    choose("Major", "MAJ_BUAD");
+    const intb = () => screen.getByRole("checkbox", { name: /International Business/ }) as HTMLInputElement;
+    expect(intb().disabled).toBe(true);
+    expect(intb().closest("label")!.textContent).toContain("can only be added as a second concentration");
+    fireEvent.click(screen.getByLabelText("Finance"));
+    expect(intb().disabled).toBe(false);
+    fireEvent.click(intb());
+    expect(getData().profile.concentrations).toEqual(["CON_FINC", "CON_INTB"]);
+    // Removing Finance leaves International Business alone, so it goes too.
+    fireEvent.click(screen.getByLabelText("Finance"));
+    expect(getData().profile.concentrations).toEqual([]);
   });
 
-  test("Marketing and minors aren't available yet either (S1-8)", () => {
+  test("programs to verify get a badge", () => {
     render(<SetupPage />);
-    choose("Major", "Business Administration");
-    fireEvent.click(screen.getByLabelText("Marketing"));
-    fireEvent.click(screen.getByLabelText("Spanish"));
-    const note = screen.getByRole("status").textContent;
-    expect(note).toContain("Marketing concentration isn't available yet.");
-    expect(note).toContain("Spanish minor isn't available yet.");
+    choose("Major", "MAJ_BUAD");
+    expect(screen.getByRole("checkbox", { name: /Business Analytics/ }).closest("label")!.textContent).toContain("Verify with your advisor");
+    expect(screen.getByLabelText("Finance").closest("label")!.textContent).not.toContain("Verify");
+  });
+
+  test("minors for non-business students only are hidden", () => {
+    render(<SetupPage />);
+    choose("Major", "MAJ_BUAD");
+    const minors = screen.getByRole("group", { name: "Minors (optional)" });
+    expect(minors.textContent).toContain("Economics");
+    expect(minors.textContent).not.toContain("Human Resource Management");
+  });
+
+  test("Accounting shows only International Business as an optional concentration", () => {
+    render(<SetupPage />);
+    choose("Major", "MAJ_ACCT");
+    expect(screen.queryByLabelText("Finance")).toBeNull();
+    expect((screen.getByRole("checkbox", { name: /International Business/ }) as HTMLInputElement).disabled).toBe(false);
+    click(/^Next →$/);
+    expect(screen.getByText("Step 3 of 5")).toBeDefined();
   });
 
   test("changing the major clears concentrations", () => {
     render(<SetupPage />);
-    choose("Major", "Business Administration");
+    choose("Major", "MAJ_BUAD");
     fireEvent.click(screen.getByLabelText("Finance"));
-    choose("Major", "Economics");
+    choose("Major", "MAJ_ACCT");
     expect(getData().profile.concentrations).toEqual([]);
   });
 });
 
-describe("step 3: checklist", () => {
+describe("step 3: required courses", () => {
   beforeEach(() => {
     fillValidProfile();
     updateData({ wizardStep: 3 });
   });
   const count = () => screen.getByTestId("left-count").textContent;
+  const status = (programId: string, groupId: string) =>
+    within(screen.getByTestId(`group-${programId}-${groupId}`)).getByTestId("group-status").textContent;
 
-  test("shows every requirement for the program, university core included, grouped (S1-1)", () => {
+  test("groups by program, then by requirement group, with the rule in plain words (S1-1)", () => {
     render(<SetupPage />);
-    for (const h of ["University core", "Business core", "Finance concentration", "Business Analytics concentration"]) {
-      expect(screen.getByRole("heading", { level: 2, name: h })).toBeDefined();
+    for (const name of ["Business core (BBA)", "Business Administration major", "Finance concentration", "Business Analytics concentration"]) {
+      expect(screen.getByRole("region", { name })).toBeDefined();
     }
-    expect(screen.getByLabelText("PHIL 101 Reasoning")).toBeDefined();
-    expect(screen.getByLabelText("BFIN 322 · Intermediate Finance")).toBeDefined();
-    expect(count()).toBe("40 requirements left over 3 terms");
+    expect(screen.getByRole("group", { name: /Math · Choose 1 of/ })).toBeDefined();
+    expect(screen.getByRole("group", { name: /Finance elective · 3 credits from/ })).toBeDefined();
+    expect(screen.getAllByLabelText("BFIN 322 · Intermediate Finance")).toHaveLength(1);
+    expect(count()).toBe("14 courses left over 3 terms");
   });
 
-  test("checking a requirement updates the count, and unchecking puts it back (S1-2)", () => {
+  test("checking a course updates the count and the group, and unchecking puts it back (S1-2)", () => {
     render(<SetupPage />);
-    fireEvent.click(screen.getByLabelText("ENGL 101"));
-    expect(count()).toBe("39 requirements left over 3 terms");
-    expect(getData().taken).toEqual(["engl-101"]);
-    fireEvent.click(screen.getByLabelText("ENGL 101"));
-    expect(count()).toBe("40 requirements left over 3 terms");
+    expect(status("CON_FINC", "req")).toBe("Not started");
+    fireEvent.click(screen.getByLabelText("BFIN 322 · Intermediate Finance"));
+    expect(count()).toBe("13 courses left over 3 terms");
+    expect(status("CON_FINC", "req")).toBe("Partly complete");
+    expect(getData().taken).toEqual(["BFIN 322"]);
+    fireEvent.click(screen.getByLabelText("BFIN 322 · Intermediate Finance"));
+    expect(count()).toBe("14 courses left over 3 terms");
   });
 
-  test("a choose-one group counts once, whichever course is checked (S1-3)", () => {
+  test("a choose-one group is complete with any one course (S1-3)", () => {
     render(<SetupPage />);
-    const group = screen.getByRole("group", { name: /Choose one: MATH 114, MATH 148, or MATH 157/ });
-    expect(group.textContent).not.toContain("Done");
-    fireEvent.click(screen.getByLabelText("MATH 148"));
-    expect(count()).toBe("39 requirements left over 3 terms");
-    expect(group.textContent).toContain("Done");
-    fireEvent.click(screen.getByLabelText("MATH 114"));
-    expect(count()).toBe("39 requirements left over 3 terms");
+    fireEvent.click(screen.getByLabelText("MATH 157 · Calculus I"));
+    expect(status("BBA_CORE", "math")).toBe("Complete");
+    fireEvent.click(screen.getByLabelText("MATH 114 · Business Calculus"));
+    expect(count()).toBe("13 courses left over 3 terms");
   });
 
-  test("a core category is one checkbox (S1-4)", () => {
+  test("an old course number is in the checklist and counts as the new one", () => {
     render(<SetupPage />);
-    fireEvent.click(screen.getByLabelText(/Core History/));
-    expect(count()).toBe("39 requirements left over 3 terms");
+    const old = screen.getByRole("checkbox", { name: /BMIS 331/ });
+    expect(old.closest("label")!.textContent).toContain("counts as BMIS 301");
+    fireEvent.click(old);
+    expect(screen.getByLabelText(/^BMIS 301/).closest("label")!.textContent).toContain("met by BMIS 331");
+    expect(count()).toBe("13 courses left over 3 terms");
+  });
+
+  test("TEXT groups are shown, not checked; Broadening isn't needed with two concentrations", () => {
+    render(<SetupPage />);
+    expect(status("MAJ_BUAD", "broad")).toBe("Not needed");
+    expect(screen.getByText("3-credit upper-division business course outside your concentration(s)")).toBeDefined();
+  });
+
+  test("rules from rules.csv are shown with their program", () => {
+    render(<SetupPage />);
+    expect(screen.getByRole("region", { name: "Business core (BBA)" }).textContent).toContain(
+      "At least 50% of all business courses must be taken at Gonzaga.",
+    );
+  });
+
+  test("a course taken under another number can be added from the search", () => {
+    render(<SetupPage />);
+    fireEvent.change(screen.getByLabelText("Add a course you've taken"), { target: { value: "bmis331" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(getData().taken).toEqual(["BMIS 331"]);
   });
 
   test("more than 6 courses a term shows the warning until enough are checked (S1-7)", () => {
     const warning = "That's more than 6 courses a term. Check your graduation date with your advisor.";
+    updateData({ profile: { ...getData().profile, graduationTerm: "Fall 2027" } }); // 2 terms left
     render(<SetupPage />);
     expect(screen.getByRole("status").textContent).toBe(warning);
-    // Check the first 22 single-box requirements: 40 - 22 = 18 left = exactly 6 a term.
-    const boxes = screen.getAllByRole("checkbox").filter((b) => !b.closest("fieldset"));
-    boxes.slice(0, 22).forEach((b) => fireEvent.click(b));
-    expect(count()).toBe("18 requirements left over 3 terms");
+    for (const name of ["BFIN 322 · Intermediate Finance", "BFIN 367 · Financial Reporting and Analysis"]) {
+      fireEvent.click(screen.getByLabelText(name));
+    }
+    expect(count()).toBe("12 courses left over 2 terms"); // exactly 6 a term
     expect(screen.queryByRole("status")).toBeNull();
-  });
-});
-
-describe("step 3: adding courses by hand (S1-8)", () => {
-  const addCode = (code: string) => {
-    fireEvent.change(screen.getByLabelText("Course code"), { target: { value: code } });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-  };
-
-  test("an unsupported major gets the add-by-hand box instead of a checklist", () => {
-    updateData({ wizardStep: 3, profile: { ...getData().profile, year: "Junior", graduationTerm: "Spring 2028", major: "Accounting" } });
-    render(<SetupPage />);
-    const box = screen.getByRole("region", { name: "Add your courses by hand" });
-    expect(box.textContent).toContain("Accounting isn't available yet.");
-    expect(screen.queryByTestId("left-count")).toBeNull();
-  });
-
-  test("added courses are listed, saved, and picked for next term; × removes them", () => {
-    updateData({ wizardStep: 3, profile: { ...getData().profile, major: "Economics" } });
-    render(<SetupPage />);
-    addCode("bfin322");
-    addCode("ECON 355");
-    expect(getData().manualCourses).toEqual(["BFIN 322", "ECON 355"]);
-    expect(getData().plan.pickedCourseCodes).toEqual(["BFIN 322", "ECON 355"]);
-    expect(screen.getByText("BFIN 322")).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: "Remove BFIN 322" }));
-    expect(getData().manualCourses).toEqual(["ECON 355"]);
-    expect(getData().plan.pickedCourseCodes).toEqual(["ECON 355"]);
-  });
-
-  test("unknown or repeated codes show a message and aren't added", () => {
-    updateData({ wizardStep: 3, profile: { ...getData().profile, major: "Economics" } });
-    render(<SetupPage />);
-    addCode("CPSC 121");
-    expect(alerts()).toContain("CPSC 121 isn't in the sample course list.");
-    addCode("BMIS 445");
-    addCode("bmis445");
-    expect(alerts()).toContain("BMIS 445 is already on your list.");
-    expect(getData().manualCourses).toEqual(["BMIS 445"]);
-  });
-
-  test("the sample program with a Spanish minor shows the checklist and the box", () => {
-    fillValidProfile();
-    updateData({ wizardStep: 3, profile: { ...getData().profile, minors: ["Spanish"] } });
-    render(<SetupPage />);
-    expect(screen.getByTestId("left-count")).toBeDefined();
-    expect(screen.getByRole("region", { name: "Add your courses by hand" }).textContent).toContain(
-      "Spanish minor isn't available yet.",
-    );
-  });
-
-  test("the sample program alone doesn't show the box", () => {
-    fillValidProfile();
-    updateData({ wizardStep: 3 });
-    render(<SetupPage />);
-    expect(screen.queryByRole("region", { name: "Add your courses by hand" })).toBeNull();
   });
 });
 
 describe("step 4: next term's courses", () => {
   beforeEach(() => {
     fillValidProfile();
-    updateData({ wizardStep: 4, plan: { creditTarget: 15, pickedCourseCodes: [] } });
+    updateData({ wizardStep: 4, plan: { studyingInFlorence: false, creditTarget: 15, pickedCourseCodes: [] } });
   });
   const total = () => screen.getByTestId("credit-total").textContent;
   const nextTermList = () => screen.queryByRole("list", { name: "Next term" })?.textContent ?? "";
@@ -315,6 +312,11 @@ describe("step 4: next term's courses", () => {
     expect(nextTermList()).toContain("BFIN 322");
     expect(nextTermList()).toContain("OPER 340");
     expect(getData().plan.pickedCourseCodes).toEqual(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
+  });
+
+  test("the still-needed courses are grouped by requirement", () => {
+    render(<SetupPage />);
+    expect(screen.getByRole("region", { name: "Finance concentration · Finance elective" }).textContent).toContain("3 credits from · 1 left");
   });
 
   test("changing the credit target updates the total", () => {
@@ -333,41 +335,68 @@ describe("step 4: next term's courses", () => {
     expect(nextTermList()).toBe("");
   });
 
-  test("taken requirements aren't offered, and core categories can't be picked", () => {
-    updateData({ taken: ["bfin-322"] });
+  test("taken courses aren't offered", () => {
+    updateData({ taken: ["BFIN 322"] });
     render(<SetupPage />);
     expect(screen.queryByLabelText("BFIN 322 · Intermediate Finance")).toBeNull();
-    expect((screen.getByLabelText("Core History") as HTMLInputElement).disabled).toBe(true);
   });
 
-  test("courses not offered next term get a red dot and a key, and can still be picked", () => {
+  test("courses not offered next term say so, and can still be picked", () => {
     render(<SetupPage />);
-    expect(screen.getByTestId("not-offered-key").textContent).toBe("●Course not offered next semester");
     const bfin426 = screen.getByRole("checkbox", { name: /^BFIN 426/ });
-    expect(bfin426.closest("label")!.querySelector('[aria-label="Not offered next semester"]')).not.toBeNull();
+    expect(bfin426.closest("label")!.textContent).toContain("Not offered Spring 2027");
     const bfin322 = screen.getByLabelText("BFIN 322 · Intermediate Finance");
-    expect(bfin322.closest("label")!.querySelector('[aria-label="Not offered next semester"]')).toBeNull();
+    expect(bfin322.closest("label")!.textContent).not.toContain("Not offered");
     fireEvent.click(bfin426);
     expect(getData().plan.pickedCourseCodes).toContain("BFIN 426");
   });
 
-  test("no key when every listed course is offered", () => {
-    updateData({ profile: { ...getData().profile, major: "Economics" }, manualCourses: ["ECON 355"] });
+  test("the Florence option is saved and switches to Florence sections", () => {
     render(<SetupPage />);
-    expect(screen.queryByTestId("not-offered-key")).toBeNull();
+    fireEvent.click(screen.getByLabelText(/studying in Florence/));
+    expect(getData().plan.studyingInFlorence).toBe(true);
+    // The sample catalog has no Florence sections, so BFIN 322 isn't offered there.
+    expect(screen.getByLabelText(/^BFIN 322/).closest("label")!.textContent).toContain("Not offered Spring 2027");
   });
 
-  test("courses added by hand show up to pick", () => {
-    updateData({ profile: { ...getData().profile, major: "Economics" }, manualCourses: ["ECON 355"] });
+  test("any catalog course can be added, is picked for next term, and × removes it", () => {
     render(<SetupPage />);
-    expect(screen.getByLabelText("ECON 355 · Regression Analysis")).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Course code or title"), { target: { value: "mgmt 355" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(getData().manualCourses).toEqual(["MGMT 355"]);
+    expect(getData().plan.pickedCourseCodes).toEqual(["MGMT 355"]);
+    expect(screen.getByRole("region", { name: "Added by you" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Remove MGMT 355" }));
+    expect(getData().manualCourses).toEqual([]);
+    expect(getData().plan.pickedCourseCodes).toEqual([]);
+  });
+
+  test("searching by title shows matches to click", () => {
+    render(<SetupPage />);
+    fireEvent.change(screen.getByLabelText("Course code or title"), { target: { value: "international" } });
+    fireEvent.click(within(screen.getByRole("list", { name: "Matching courses" })).getByRole("button", { name: /MGMT 355/ }));
+    expect(getData().manualCourses).toEqual(["MGMT 355"]);
+  });
+
+  test("unknown or repeated codes show a message and aren't added", () => {
+    render(<SetupPage />);
+    const add = (code: string) => {
+      fireEvent.change(screen.getByLabelText("Course code or title"), { target: { value: code } });
+      fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    };
+    add("CPSC 121");
+    expect(alerts()).toContain("CPSC 121 isn't in the Gonzaga course catalog.");
+    add("MGMT 355");
+    add("mgmt355");
+    expect(alerts()).toContain("MGMT 355 is already on your list.");
+    expect(getData().manualCourses).toEqual(["MGMT 355"]);
   });
 });
 
 describe("step 4 checks on Next", () => {
   const pick = (codes: string[], creditTarget = 15) => {
     fillValidProfile();
-    updateData({ wizardStep: 4, plan: { creditTarget, pickedCourseCodes: codes } });
+    updateData({ wizardStep: 4, plan: { studyingInFlorence: false, creditTarget, pickedCourseCodes: codes } });
   };
   const five = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"];
 
@@ -400,7 +429,7 @@ describe("step 4 checks on Next", () => {
 
   test("Undo puts the courses back to how they were when the step opened", () => {
     fillValidProfile();
-    updateData({ wizardStep: 3, plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"] } });
+    updateData({ wizardStep: 3, plan: { studyingInFlorence: false, creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"] } });
     render(<SetupPage />);
     click(/^Next →$/); // arrive on step 4 with 5 courses
     fireEvent.click(screen.getByRole("button", { name: "Remove BMIS 445 from next term" }));
@@ -445,7 +474,7 @@ describe("step 4 checks on Next", () => {
 
   test("Build my schedule with nothing picked shows the same message (S3-4)", () => {
     fillValidProfile();
-    updateData({ wizardStep: 5, plan: { creditTarget: 15, pickedCourseCodes: [] } });
+    updateData({ wizardStep: 5, plan: { studyingInFlorence: false, creditTarget: 15, pickedCourseCodes: [] } });
     render(<SetupPage />);
     click(/Build my schedule/);
     expect(alerts()).toEqual(["Pick at least one course for next term."]);
@@ -521,7 +550,7 @@ describe("finishing setup", () => {
 
   test("it doesn't leave step 5 while a check fails", () => {
     fillValidProfile();
-    updateData({ wizardStep: 5, plan: { creditTarget: 15, pickedCourseCodes: [] } });
+    updateData({ wizardStep: 5, plan: { studyingInFlorence: false, creditTarget: 15, pickedCourseCodes: [] } });
     render(<SetupPage />);
     click(/Build my schedule/);
     expect(router.push).not.toHaveBeenCalled();

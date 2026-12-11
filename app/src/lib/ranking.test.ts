@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { sectionName, sectionsFor } from "@/data/sections";
+import { sectionName, sectionsFor } from "@/data/catalog";
 import { PRESETS, makeLimit } from "./limits";
 import {
   buildRankedSchedules,

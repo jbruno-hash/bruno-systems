@@ -9,13 +9,13 @@ import type { StepProblem } from "./steps";
  * The credit and "not offered" problems show as an alert dialog with Undo (usability test 1).
  */
 export function checkNextTermStep(data: Pick<AppData, "plan">, accepted: string[]): StepProblem[] {
-  const { creditTarget, pickedCourseCodes } = data.plan;
+  const { creditTarget, pickedCourseCodes, studyingInFlorence } = data.plan;
 
   if (creditTarget < 1) return [{ text: "Enter a credit target for next term." }];
   if (pickedCourseCodes.length === 0) return [{ text: "Pick at least one course for next term." }];
 
   // S3-3: a warning only; "Keep these courses" goes on anyway. Accepting is for this total and target only.
-  const total = totalCredits(pickedCourseCodes);
+  const total = totalCredits(pickedCourseCodes, studyingInFlorence);
   if (total !== creditTarget && !accepted.includes(creditsId(total, creditTarget))) {
     return [
       {
@@ -31,7 +31,7 @@ export function checkNextTermStep(data: Pick<AppData, "plan">, accepted: string[
   }
 
   // S3-5: each course with no Spring 2027 sections must be removed before building.
-  return notOffered(pickedCourseCodes).map((code) => ({
+  return notOffered(pickedCourseCodes, studyingInFlorence).map((code) => ({
     tone: "warn" as const,
     dialog: true,
     text: `${code} isn't offered next term.`,

@@ -1,15 +1,31 @@
-// A Monday–Friday week showing one schedule (Mockup 3).
-// Classes are colored blocks; hard limits are red stripes; soft preferences are an amber tint.
+// A Monday–Friday week showing one schedule (Mockup 3), plus Saturday/Sunday when a class meets then.
+// Each meeting of a section is a colored block (a section that meets twice has two blocks);
+// sections with no set time (online, internship) are listed under the calendar.
+// Hard limits are red stripes; soft preferences are an amber tint.
 // A course's only section that breaks a hard limit is marked "* Only section offered".
 // Classes that overlap (only after an acknowledged swap) sit side by side with a red outline.
-import { sectionName } from "@/data/sections";
+import { sectionName } from "@/data/catalog";
 import { sectionHitsLimit } from "@/lib/limits";
 import { isOnlySection } from "@/lib/scheduler";
-import { ALL_DAYS, dayLetters, formatTime, toMinutes } from "@/lib/time";
-import type { DayLetter, Section, TimeLimit } from "@/lib/types";
+import { ALL_DAYS, DAY_NAMES, WEEK_DAYS, dayLetters, formatTime, toMinutes } from "@/lib/time";
+import type { Meeting, Section, TimeLimit } from "@/lib/types";
 
-const DAY_NAMES: Record<DayLetter, string> = { M: "Mon", T: "Tue", W: "Wed", R: "Thu", F: "Fri" };
 const HOUR_HEIGHT = 48; // pixels per hour
+
+/** One block on the calendar: one meeting of one section. */
+export interface Block {
+  section: Section;
+  meeting: Meeting;
+  startTime: Meeting["startTime"];
+  endTime: Meeting["endTime"];
+}
+
+/** Every meeting of every section, as blocks. Sections with no set time have none. */
+export function blocksOf(sections: Section[]): Block[] {
+  return sections.flatMap((section) =>
+    section.meetings.map((meeting) => ({ section, meeting, startTime: meeting.startTime, endTime: meeting.endTime })),
+  );
+}
 
 /** Background and text colors per course, from Mockup 3. */
 export const COURSE_COLORS: [string, string][] = [
@@ -23,8 +39,9 @@ export const COURSE_COLORS: [string, string][] = [
 
 /** The hours shown: at least 8 AM–9 PM, stretched to fit any class outside that. */
 export function visibleRange(sections: Section[]): { start: number; end: number } {
-  const starts = sections.map((s) => toMinutes(s.startTime));
-  const ends = sections.map((s) => toMinutes(s.endTime));
+  const meetings = sections.flatMap((s) => s.meetings);
+  const starts = meetings.map((m) => toMinutes(m.startTime));
+  const ends = meetings.map((m) => toMinutes(m.endTime));
   return {
     start: Math.min(8 * 60, ...starts.map((m) => Math.floor(m / 60) * 60)),
     end: Math.max(21 * 60, ...ends.map((m) => Math.ceil(m / 60) * 60)),
@@ -37,19 +54,22 @@ export interface Slot {
   cols: number;
 }
 
-const clash = (a: Section, b: Section) =>
+/** Anything with a start and end: a calendar block. */
+type Timed = { startTime: Meeting["startTime"]; endTime: Meeting["endTime"] };
+
+const clash = (a: Timed, b: Timed) =>
   toMinutes(a.startTime) < toMinutes(b.endTime) && toMinutes(b.startTime) < toMinutes(a.endTime);
 
 /**
  * Lays out one day's classes. Classes that don't overlap anything get the full width.
  * A group of overlapping classes shares the width, each in the first column that is free at its start time.
  */
-export function layoutDay(sections: Section[]): Map<Section, Slot> {
-  const sorted = [...sections].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
-  const slots = new Map<Section, Slot>();
-  let group: Section[] = [];
+export function layoutDay<T extends Timed>(blocks: T[]): Map<T, Slot> {
+  const sorted = [...blocks].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
+  const slots = new Map<T, Slot>();
+  let group: T[] = [];
   let groupEnd = -1;
-  const columns = new Map<Section, number>();
+  const columns = new Map<T, number>();
 
   const closeGroup = () => {
     const cols = Math.max(1, ...group.map((s) => columns.get(s)! + 1));
@@ -74,10 +94,15 @@ interface Props {
   limits: TimeLimit[];
   /** The picked courses in order, so each course keeps the same color. */
   courseOrder: string[];
+  florence?: boolean;
 }
 
-export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
+export default function WeekCalendar({ sections, limits, courseOrder, florence = false }: Props) {
   const range = visibleRange(sections);
+  const blocks = blocksOf(sections);
+  // Mon–Fri always; Sat and Sun only when a class meets then.
+  const days = WEEK_DAYS.filter((d) => ALL_DAYS.includes(d) || blocks.some((b) => dayLetters(b.meeting.days).includes(d)));
+  const untimed = sections.filter((s) => s.meetings.length === 0);
   const height = ((range.end - range.start) / 60) * HOUR_HEIGHT;
   const y = (minutes: number) => ((Math.min(Math.max(minutes, range.start), range.end) - range.start) / 60) * HOUR_HEIGHT;
   const hours = Array.from({ length: (range.end - range.start) / 60 + 1 }, (_, i) => range.start + i * 60);
@@ -87,9 +112,14 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
 
   return (
     <div>
-      <div role="group" aria-label="Weekly calendar" className="grid grid-cols-[2.75rem_repeat(5,minmax(0,1fr))] gap-x-1 sm:gap-x-1.5">
+      <div
+        role="group"
+        aria-label="Weekly calendar"
+        className="grid gap-x-1 sm:gap-x-1.5"
+        style={{ gridTemplateColumns: `2.75rem repeat(${days.length}, minmax(0, 1fr))` }}
+      >
         <div />
-        {ALL_DAYS.map((d) => (
+        {days.map((d) => (
           <div key={d} className="pb-2 text-center text-sm font-bold">
             {DAY_NAMES[d]}
           </div>
@@ -103,7 +133,7 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
           ))}
         </div>
 
-        {ALL_DAYS.map((d) => (
+        {days.map((d) => (
           <div
             key={d}
             data-testid={`day-${d}`}
@@ -138,20 +168,22 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
               })}
 
             {(() => {
-              const today = sections.filter((s) => dayLetters(s.days).includes(d));
+              const today = blocks.filter((b) => dayLetters(b.meeting.days).includes(d));
               const slots = layoutDay(today);
-              return today.map((s) => {
+              return today.map((b) => {
+                const s = b.section;
                 const [bg, fg] = colorOf(s.courseCode);
-                const { col, cols } = slots.get(s)!;
-                const overlaps = cols > 1 && today.some((o) => o !== s && clash(o, s));
-                const top = y(toMinutes(s.startTime));
-                const missesPreference = soft.some((l) => sectionHitsLimit(s, l));
-                const onlySection = isOnlySection(s) && hard.some((l) => sectionHitsLimit(s, l));
+                const { col, cols } = slots.get(b)!;
+                const overlaps = cols > 1 && today.some((o) => o !== b && clash(o, b));
+                const top = y(toMinutes(b.startTime));
+                const one = { ...s, meetings: [b.meeting] }; // this meeting only, for the limit checks
+                const missesPreference = soft.some((l) => sectionHitsLimit(one, l));
+                const onlySection = isOnlySection(s, florence) && hard.some((l) => sectionHitsLimit(one, l));
                 return (
                   <div
-                    key={sectionName(s)}
+                    key={`${s.crn}:${b.meeting.days}:${b.startTime}`}
                     data-testid="class-block"
-                    aria-label={`${sectionName(s)}, ${DAY_NAMES[d]} ${s.startTime}–${s.endTime}`}
+                    aria-label={`${sectionName(s)}, ${DAY_NAMES[d]} ${b.startTime}–${b.endTime}`}
                     className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-[11px] leading-tight sm:inset-x-1 sm:text-xs ${
                       overlaps || onlySection
                         ? "outline-2 -outline-offset-2 outline-bad"
@@ -159,10 +191,16 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
                           ? "outline-2 -outline-offset-2 outline-warn"
                           : ""
                     }`}
-                    title={overlaps ? "Overlaps another class" : onlySection ? "* Only section offered" : undefined}
+                    title={
+                      overlaps
+                        ? "Overlaps another class"
+                        : onlySection
+                          ? "* Only section offered"
+                          : [s.instructor, b.meeting.location].filter(Boolean).join(" · ") || undefined
+                    }
                     style={{
                       top,
-                      height: y(toMinutes(s.endTime)) - top,
+                      height: y(toMinutes(b.endTime)) - top,
                       background: bg,
                       borderColor: fg,
                       color: fg,
@@ -174,8 +212,9 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
                       {onlySection && " *"}
                     </b>
                     <span className="hidden sm:inline">
-                      {s.sectionId} · {s.startTime.replace(/ (AM|PM)$/, "")}–{s.endTime}
+                      {s.sectionId} · {b.startTime.replace(/ (AM|PM)$/, "")}–{b.endTime}
                     </span>
+                    {b.meeting.location && <span className="hidden truncate sm:block">{b.meeting.location}</span>}
                     {onlySection && <span className="block font-semibold">* Only section offered</span>}
                     {overlaps && <span className="block font-semibold text-bad">Overlap</span>}
                   </div>
@@ -185,6 +224,13 @@ export default function WeekCalendar({ sections, limits, courseOrder }: Props) {
           </div>
         ))}
       </div>
+
+      {untimed.length > 0 && (
+        <div className="mt-3 text-sm" data-testid="no-set-time">
+          <b>No set meeting time</b> (never conflicts):{" "}
+          {untimed.map((s) => `${sectionName(s)} (${s.scheduleType}${s.instructor ? `, ${s.instructor}` : ""})`).join("; ")}
+        </div>
+      )}
 
       {limits.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">

@@ -54,9 +54,12 @@ export function addLimit(limits: TimeLimit[], limit: TimeLimit): { limits: TimeL
   return { limits: [...limits, limit] };
 }
 
-/** True when the section meets during the limit's time on one of its days. */
+/**
+ * True when any meeting of the section falls in the limit's time on one of its days.
+ * A section with no set time (online, internship) never breaks a limit.
+ */
 export function sectionHitsLimit(section: Section, limit: TimeLimit): boolean {
-  return blocksOverlap(section, limit);
+  return section.meetings.some((m) => blocksOverlap(m, limit));
 }
 
 /** One-click examples from the user stories. */

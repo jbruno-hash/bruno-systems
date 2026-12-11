@@ -1,8 +1,10 @@
 "use client";
-// Step 2: major, concentrations, minors (S1-1, S1-5, S1-8).
-import { BA_CONCENTRATIONS, MAJORS, MINORS, SUPPORTED_MAJOR } from "@/data/program";
-import { unsupportedPrograms } from "@/lib/setupChecks";
-import type { StudentProfile } from "@/lib/types";
+// Step 2: major, concentrations, minors (S1-1, S1-5), from programs.csv.
+// International Business can only be a second concentration; minors for non-business students are
+// hidden; programs marked VERIFY get a "Verify with your advisor" badge.
+import { concentrationChoices, majorChoices, minorChoices, secondOnlyProblem, toggleConcentration } from "@/lib/programs";
+import { ACCOUNTING, VERIFY_TEXT } from "@/lib/requirements";
+import type { Program, StudentProfile } from "@/lib/types";
 import { fieldLabel, selectBox } from "./YearStep";
 
 interface Props {
@@ -10,37 +12,64 @@ interface Props {
   onChange: (profile: StudentProfile) => void;
 }
 
-const toggle = (list: string[], item: string, on: boolean) =>
-  on ? [...list.filter((x) => x !== item), item] : list.filter((x) => x !== item);
+/** The small "Verify with your advisor" badge, with the reason from programs.csv as a tooltip. */
+export function VerifyBadge({ program }: { program: Program }) {
+  if (!program.verify) return null;
+  return (
+    <span
+      title={program.notes || undefined}
+      className="ml-1.5 whitespace-nowrap rounded-md border border-warn/40 bg-warn-soft px-1.5 py-px text-xs text-warn"
+    >
+      {VERIFY_TEXT}
+    </span>
+  );
+}
 
-function CheckboxRow({
+function ProgramBoxes({
   legend,
-  options,
+  programs,
   chosen,
   onToggle,
+  disabledReason,
 }: {
   legend: string;
-  options: string[];
+  programs: Program[];
   chosen: string[];
-  onToggle: (item: string, on: boolean) => void;
+  onToggle: (id: string, on: boolean) => void;
+  disabledReason?: (program: Program) => string | null;
 }) {
   return (
     <fieldset className="mt-5">
       <legend className={fieldLabel}>{legend}</legend>
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
-        {options.map((o) => (
-          <label key={o} className="flex items-center gap-2">
-            <input type="checkbox" checked={chosen.includes(o)} onChange={(e) => onToggle(o, e.target.checked)} />
-            {o}
-          </label>
-        ))}
+      <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
+        {programs.map((p) => {
+          const reason = !chosen.includes(p.id) ? disabledReason?.(p) : null;
+          return (
+            <label key={p.id} className={`flex items-start gap-2 ${reason ? "text-muted" : ""}`} title={reason ?? undefined}>
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={chosen.includes(p.id)}
+                disabled={!!reason}
+                onChange={(e) => onToggle(p.id, e.target.checked)}
+              />
+              <span>
+                {p.name}
+                <VerifyBadge program={p} />
+                {reason && <span className="block text-xs">{reason}</span>}
+              </span>
+            </label>
+          );
+        })}
       </div>
     </fieldset>
   );
 }
 
 export default function ProgramStep({ profile, onChange }: Props) {
-  const unsupported = unsupportedPrograms(profile);
+  const majors = majorChoices();
+  const concentrations = concentrationChoices(profile.major);
+  const major = majors.find((m) => m.id === profile.major);
 
   return (
     <div>
@@ -55,36 +84,33 @@ export default function ProgramStep({ profile, onChange }: Props) {
         onChange={(e) => onChange({ ...profile, major: e.target.value, concentrations: [] })}
       >
         <option value="">Choose…</option>
-        {MAJORS.map((m) => (
-          <option key={m} value={m}>
-            {m}
+        {majors.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.name}
           </option>
         ))}
       </select>
+      {major && <VerifyBadge program={major} />}
 
-      {profile.major === SUPPORTED_MAJOR && (
-        <CheckboxRow
-          legend="Concentrations"
-          options={BA_CONCENTRATIONS}
+      {concentrations.length > 0 && (
+        <ProgramBoxes
+          legend={profile.major === ACCOUNTING ? "Concentration (optional)" : "Concentrations (one or more)"}
+          programs={concentrations}
           chosen={profile.concentrations}
-          onToggle={(c, on) => onChange({ ...profile, concentrations: toggle(profile.concentrations, c, on) })}
+          onToggle={(id, on) => onChange({ ...profile, concentrations: toggleConcentration(profile, id, on) })}
+          disabledReason={(p) => secondOnlyProblem(profile, p)}
         />
       )}
 
-      <CheckboxRow
-        legend="Minors (optional)"
-        options={MINORS}
-        chosen={profile.minors}
-        onToggle={(m, on) => onChange({ ...profile, minors: toggle(profile.minors, m, on) })}
-      />
-
-      {unsupported.length > 0 && (
-        <div className="mt-5 rounded-lg bg-warn-soft px-3 py-2.5 text-sm text-warn" role="status">
-          {unsupported.map((name) => (
-            <p key={name}>{name} isn&apos;t available yet.</p>
-          ))}
-          <p className="mt-1">You can add your courses by hand in the next step.</p>
-        </div>
+      {profile.major && (
+        <ProgramBoxes
+          legend="Minors (optional)"
+          programs={minorChoices()}
+          chosen={profile.minors}
+          onToggle={(id, on) =>
+            onChange({ ...profile, minors: on ? [...profile.minors.filter((m) => m !== id), id] : profile.minors.filter((m) => m !== id) })
+          }
+        />
       )}
     </div>
   );

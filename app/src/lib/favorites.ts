@@ -1,6 +1,6 @@
 // Favorite schedules (S3-12). A favorite is saved with the exact sections shown, so any section
 // swaps the student made are saved with it (spec "Data": FavoriteSchedules).
-import { sectionName } from "@/data/sections";
+import { sectionName } from "@/data/catalog";
 import type { FavoriteSchedules, Schedule, Section } from "./types";
 
 /** The same sections in any order give the same key, e.g. "BFIN 322-02 ECON 355-02". */

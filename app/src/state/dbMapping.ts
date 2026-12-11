@@ -1,16 +1,13 @@
 // Converting between the app's data (src/lib/types.ts) and rows in the Supabase tables
 // (architecture/schema.sql). No network calls here, so every conversion can be tested directly.
 //
-// The app still reads the course catalog, sections, and requirements from its built-in files
-// (src/data). Each user also gets a copy of that catalog in the database (decision 2 in
-// architecture/erd.md), because saved rows such as taken_requirement and favorite_schedule_section
-// point at catalog rows by uuid. These functions translate between the two.
-import { REQUIREMENTS } from "@/data/program";
-import { SECTIONS, SECTIONS_DATA_AS_OF, findCourse, sectionName } from "@/data/sections";
+// Since migration 001 (architecture/migrations), the course catalog lives only in the CSV files
+// (src/data/catalog.ts). The database saves the student's choices by course code and CRN:
+// taken_course, planned_course_code and favorite_schedule_crn. The older per-user catalog copy
+// tables (course, section, requirement, ...) are left in place but no longer used.
+import { getCatalog } from "@/data/catalog";
 import { favoriteLabel } from "@/lib/favorites";
 import { fromTimeInput, makeLimit, toTimeInput } from "@/lib/limits";
-import { KNOWN_COURSE_CODES } from "@/lib/manualCourses";
-import { creditsFor } from "@/lib/nextTerm";
 import { toSchedule } from "@/lib/scheduler";
 import type { LimitKind, NextTermPlan, Schedule, Section, Term, TimeLimit, TimeText, Year } from "@/lib/types";
 import type { AppData } from "./appData";
@@ -27,100 +24,6 @@ export function fromDbTime(value: string): TimeText {
   const time = fromTimeInput(value.slice(0, 5));
   if (!time) throw new Error(`"${value}" isn't a database time like "08:00:00"`);
   return time;
-}
-
-// ---------- The catalog each user gets a copy of ----------
-
-export interface CatalogCourse {
-  code: string;
-  title: string;
-  credits: number;
-}
-
-/** Every course the app knows: the Spring 2027 courses plus every course a requirement lists. */
-export function catalogCourses(): CatalogCourse[] {
-  return [...KNOWN_COURSE_CODES].sort().map((code) => ({
-    code,
-    title: findCourse(code)?.title ?? code, // courses without sample sections have no title in the data
-    credits: creditsFor(code),
-  }));
-}
-
-export interface CatalogSection {
-  course_code: string;
-  section_code: string;
-  days: string;
-  start_time: string;
-  end_time: string;
-  data_as_of: string;
-}
-
-export function catalogSections(): CatalogSection[] {
-  return SECTIONS.map((s) => ({
-    course_code: s.courseCode,
-    section_code: s.sectionId,
-    days: s.days,
-    start_time: toDbTime(s.startTime),
-    end_time: toDbTime(s.endTime),
-    data_as_of: SECTIONS_DATA_AS_OF,
-  }));
-}
-
-export interface CatalogRequirement {
-  key: string;
-  label: string;
-  group_name: string;
-  type: string;
-  credits: number | null;
-}
-
-/** Course-type requirements leave credits empty; the course has them (decision 5). */
-export function catalogRequirements(): CatalogRequirement[] {
-  return REQUIREMENTS.map((r) => ({
-    key: r.id,
-    label: r.label,
-    group_name: r.group,
-    type: r.type,
-    credits: r.type === "course" ? null : r.credits,
-  }));
-}
-
-/** Which courses meet which requirement, as (requirement key, course code) pairs. */
-export function catalogLinks(): { key: string; code: string }[] {
-  return REQUIREMENTS.flatMap((r) => r.courseCodes.map((code) => ({ key: r.id, code })));
-}
-
-// ---------- Looking up a user's catalog rows by uuid ----------
-
-export interface CatalogIds {
-  courseIdByCode: Map<string, string>;
-  courseCodeById: Map<string, string>;
-  requirementIdByKey: Map<string, string>;
-  requirementKeyById: Map<string, string>;
-  /** "BFIN 322-01" -> section uuid */
-  sectionIdByName: Map<string, string>;
-  sectionNameById: Map<string, string>;
-}
-
-export function buildCatalogIds(
-  courses: { id: string; code: string }[],
-  requirements: { id: string; key: string }[],
-  sections: { id: string; course_id: string; section_code: string }[],
-): CatalogIds {
-  const courseCodeById = new Map(courses.map((c) => [c.id, c.code]));
-  const sectionNameById = new Map<string, string>();
-  for (const s of sections) {
-    const code = courseCodeById.get(s.course_id);
-    if (code) sectionNameById.set(s.id, `${code}-${s.section_code}`);
-  }
-  return {
-    courseIdByCode: new Map(courses.map((c) => [c.code, c.id])),
-    courseCodeById,
-    requirementIdByKey: new Map(requirements.map((r) => [r.key, r.id])),
-    requirementKeyById: new Map(requirements.map((r) => [r.id, r.key])),
-    sectionIdByName: new Map([...sectionNameById].map(([id, name]) => [name, id])),
-    sectionNameById,
-  };
 }
 
 // ---------- Student profile and programs ----------
@@ -170,60 +73,41 @@ export function profileFromRows(row: ProfileRow | null, programs: ProgramRow[]):
   };
 }
 
-// ---------- Taken requirements ----------
+// ---------- Taken courses ----------
 
 export interface TakenRow {
-  requirement_id: string;
-  course_id: string | null;
+  course_code: string;
 }
 
-/**
- * The app saves "bfin-322" for a course or category and "business-math:MATH 148" for one option
- * of a choose-one. Ids the user's catalog doesn't have are skipped.
- */
-export function takenToRows(taken: string[], ids: CatalogIds): TakenRow[] {
-  const rows: TakenRow[] = [];
-  for (const id of taken) {
-    const [key, code] = id.split(":");
-    const requirementId = ids.requirementIdByKey.get(key);
-    const courseId = code === undefined ? null : ids.courseIdByCode.get(code);
-    if (requirementId && courseId !== undefined) rows.push({ requirement_id: requirementId, course_id: courseId });
-  }
-  return rows;
+export function takenToRows(taken: string[]): TakenRow[] {
+  return [...new Set(taken)].map((course_code) => ({ course_code }));
 }
 
-export function takenFromRows(rows: TakenRow[], ids: CatalogIds): string[] {
-  const taken: string[] = [];
-  for (const row of rows) {
-    const key = ids.requirementKeyById.get(row.requirement_id);
-    if (!key) continue;
-    if (row.course_id === null) {
-      taken.push(key);
-    } else {
-      const code = ids.courseCodeById.get(row.course_id);
-      if (code) taken.push(`${key}:${code}`);
-    }
-  }
-  return taken;
+export function takenFromRows(rows: TakenRow[]): string[] {
+  return rows.map((r) => r.course_code);
 }
 
 // ---------- Next term plan ----------
 
-export function plannedToRows(plan: NextTermPlan, ids: CatalogIds): { course_id: string }[] {
-  return plan.pickedCourseCodes.flatMap((code) => {
-    const courseId = ids.courseIdByCode.get(code);
-    return courseId ? [{ course_id: courseId }] : [];
-  });
+export interface PlanRow {
+  credit_target: number;
+  studying_in_florence: boolean;
 }
 
-/** No plan row yet means the defaults (15 credits, nothing picked). */
-export function planFromRows(row: { credit_target: number } | null, planned: { course_id: string }[], ids: CatalogIds, defaults: NextTermPlan): NextTermPlan {
+export function planToRow(plan: NextTermPlan): PlanRow {
+  return { credit_target: plan.creditTarget, studying_in_florence: plan.studyingInFlorence };
+}
+
+export function plannedToRows(plan: NextTermPlan): { course_code: string }[] {
+  return [...new Set(plan.pickedCourseCodes)].map((course_code) => ({ course_code }));
+}
+
+/** No plan row yet means the defaults (15 credits, nothing picked, main campus). */
+export function planFromRows(row: PlanRow | null, planned: { course_code: string }[], defaults: NextTermPlan): NextTermPlan {
   return {
     creditTarget: row?.credit_target ?? defaults.creditTarget,
-    pickedCourseCodes: planned.flatMap((p) => {
-      const code = ids.courseCodeById.get(p.course_id);
-      return code ? [code] : [];
-    }),
+    pickedCourseCodes: planned.map((p) => p.course_code),
+    studyingInFlorence: row?.studying_in_florence ?? defaults.studyingInFlorence,
   };
 }
 
@@ -259,9 +143,9 @@ export interface FavoriteRow {
   id: string;
 }
 
-export interface FavoriteSectionRow {
+export interface FavoriteCrnRow {
   favorite_schedule_id: string;
-  section_id: string;
+  crn: string;
 }
 
 /** The name saved with a favorite, e.g. "BFIN 322-02 · ECON 355-02". */
@@ -269,30 +153,23 @@ export function favoriteName(schedule: Schedule): string {
   return favoriteLabel(schedule);
 }
 
-export function favoriteSectionIds(schedule: Schedule, ids: CatalogIds): string[] {
-  return schedule.sections.flatMap((s) => {
-    const id = ids.sectionIdByName.get(sectionName(s));
-    return id ? [id] : [];
-  });
+export function favoriteCrns(schedule: Schedule): string[] {
+  return schedule.sections.map((s) => s.crn);
 }
 
 /**
- * Rebuilds each favorite from its saved sections. The preference results are worked out again
- * from the current limits, the same way the results screen does. A favorite whose sections are
- * all unknown is dropped instead of breaking the results screen.
+ * Rebuilds each favorite from its saved CRNs, using the current sections file. The preference
+ * results are worked out again from the current limits, the same way the results screen does.
+ * A CRN that's no longer in the sections file is skipped; a favorite with none left is dropped.
  */
-export function favoritesFromRows(favorites: FavoriteRow[], links: FavoriteSectionRow[], ids: CatalogIds, limits: TimeLimit[]): Schedule[] {
-  const byName = new Map(SECTIONS.map((s) => [sectionName(s), s]));
+export function favoritesFromRows(favorites: FavoriteRow[], links: FavoriteCrnRow[], limits: TimeLimit[], florence = false): Schedule[] {
+  const { sectionByCrn } = getCatalog();
   const schedules: Schedule[] = [];
   for (const favorite of favorites) {
-    const sections: Section[] = [];
-    for (const link of links) {
-      if (link.favorite_schedule_id !== favorite.id) continue;
-      const name = ids.sectionNameById.get(link.section_id);
-      const section = name ? byName.get(name) : undefined;
-      if (section) sections.push(section);
-    }
-    if (sections.length > 0) schedules.push(toSchedule(sections, limits));
+    const sections: Section[] = links
+      .filter((link) => link.favorite_schedule_id === favorite.id)
+      .flatMap((link) => sectionByCrn.get(link.crn) ?? []);
+    if (sections.length > 0) schedules.push(toSchedule(sections, limits, florence));
   }
   return schedules;
 }
