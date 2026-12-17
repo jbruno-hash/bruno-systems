@@ -2,11 +2,8 @@
 
 ## Report
 
-**Plan goal:** No Sprint 2 plan was written or committed (`sprints/` has no `sprint-2-plan.md`, and none appears in the git history). The goal below is quoted from the **Sprint 2 assignment**, not from the student's own plan:
+**Plan goal:** Turn the first version into a real system with real data that would be readily usable for all GU students to help them make their schedule.
 
-> "Turn the first version into a real system: data that persists with access rules, a safe way to change it, and an AI feature that you have tested."
-
-Sprint window used for this review: November 24 to December 17, 2026 (Sprint 2 is due at the final exam period on Thursday, December 17).
 
 **What was produced:**
 
