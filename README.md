@@ -14,9 +14,11 @@ changed and why when you revise it.*
 
 | What | Link |
 |---|---|
-| Live app (v1) | https://bruno-systems.vercel.app |
+| Live app | https://bruno-systems.vercel.app |
 | Requirements | [discovery/requirements.md](discovery/requirements.md) |
 | v1 spec | [specs/v1-spec.md](specs/v1-spec.md) |
+| Real Gonzaga data spec | [specs/real-data-spec.md](specs/real-data-spec.md) |
+| AI feature spec | [specs/ai-feature.md](specs/ai-feature.md) |
 | Architecture diagram | [architecture/diagram.md](architecture/diagram.md) |
 | Data model | [architecture/erd.md](architecture/erd.md) |
 | AI feature eval | [specs/ai-eval-results.md](specs/ai-eval-results.md) |
