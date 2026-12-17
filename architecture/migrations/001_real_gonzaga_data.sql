@@ -7,7 +7,9 @@
 -- to the four fake ones). So the student's checklist, picks and favorites are now saved by
 -- course code and CRN instead, in new tables.
 --
--- ADDITIVE ONLY: this adds three tables and one column. Nothing is dropped or renamed, so the app
+-- ADDITIVE ONLY: this adds three tables (with RLS, policies and grants) and one column. Nothing that
+-- exists today is dropped or renamed (the "drop policy if exists" lines only touch the new tables'
+-- own policies, so the file can be re-run). The app
 -- still on main keeps working before and after this runs (it never reads the new tables, and the
 -- new column has a default).
 --
@@ -120,5 +122,10 @@ create policy "favorite_schedule_crn_update_own" on favorite_schedule_crn
 create policy "favorite_schedule_crn_delete_own" on favorite_schedule_crn
   for delete to authenticated
   using (user_id = (select auth.uid()));
+
+-- Let signed-in users reach the new tables at all (RLS above then limits them to their own rows).
+-- policies.sql grants this for the tables that existed when it ran; new tables need it too, or the
+-- app gets "permission denied for table taken_course". Signed-out visitors (anon) still get nothing.
+grant select, insert, update, delete on taken_course, planned_course_code, favorite_schedule_crn to authenticated;
 
 commit;
