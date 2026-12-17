@@ -25,7 +25,7 @@ const FIVE = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340", "BMIS 301"];
 
 /** A student who finished setup with the five sample courses and both preset limits. */
 function finishSetup(pickedCourseCodes = FIVE, limits = PRESETS) {
-  updateData({ setupDone: true, plan: { creditTarget: 15, pickedCourseCodes }, limits });
+  updateData({ setupDone: true, plan: { studyingInFlorence: false, creditTarget: 15, pickedCourseCodes }, limits });
 }
 
 describe("results page", () => {
@@ -102,8 +102,8 @@ function withProfile() {
     profile: {
       year: "Junior",
       graduationTerm: "Spring 2028",
-      major: "Business Administration",
-      concentrations: ["Finance", "Business Analytics"],
+      major: "MAJ_BUAD",
+      concentrations: ["CON_FINC", "CON_BUAN"],
       minors: [],
     },
   });
@@ -123,14 +123,13 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
     expect(within(within(dialog()).getByRole("list", { name: "Next term" })).getAllByRole("listitem")).toHaveLength(5);
   });
 
-  test("courses not offered next term are marked with a red dot and a key", () => {
+  test("courses not offered next term are marked Not offered Spring 2027", () => {
     finishSetup();
     withProfile();
     render(<ResultsPage />);
     openPicker();
-    expect(within(dialog()).getByTestId("not-offered-key").textContent).toContain("Course not offered next semester");
     const bfin426 = within(dialog()).getByRole("checkbox", { name: /^BFIN 426/ });
-    expect(bfin426.closest("label")!.querySelector('[aria-label="Not offered next semester"]')).not.toBeNull();
+    expect(bfin426.closest("label")!.textContent).toContain("Not offered Spring 2027");
   });
 
   test("Cancel throws the edits away", () => {
@@ -195,7 +194,7 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
 
   test("with nothing picked, Save says Pick at least one course (S3-4)", () => {
     finishSetup(["BFIN 322"]);
-    updateData({ plan: { creditTarget: 3, pickedCourseCodes: ["BFIN 322"] } });
+    updateData({ plan: { studyingInFlorence: false, creditTarget: 3, pickedCourseCodes: ["BFIN 322"] } });
     withProfile();
     render(<ResultsPage />);
     openPicker();
@@ -207,7 +206,7 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
   test("a course that isn't offered shows an alert on top (S3-5); Remove it takes it out and saves", () => {
     const four = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"];
     finishSetup(four);
-    updateData({ plan: { creditTarget: 12, pickedCourseCodes: four } });
+    updateData({ plan: { studyingInFlorence: false, creditTarget: 12, pickedCourseCodes: four } });
     withProfile();
     render(<ResultsPage />);
     openPicker();
@@ -221,13 +220,13 @@ describe("Course picker pop-up (S3-1 to S3-5, S3-13)", () => {
     expect(screen.getByRole("alertdialog", { name: "You've picked 12 credits; your target is 15." })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Keep these courses" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(getData().plan).toEqual({ creditTarget: 15, pickedCourseCodes: four });
+    expect(getData().plan).toEqual({ creditTarget: 15, pickedCourseCodes: four, studyingInFlorence: false });
   });
 
   test("Undo on the not-offered alert puts the courses back", () => {
     const four = ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"];
     finishSetup(four);
-    updateData({ plan: { creditTarget: 12, pickedCourseCodes: four } });
+    updateData({ plan: { studyingInFlorence: false, creditTarget: 12, pickedCourseCodes: four } });
     withProfile();
     render(<ResultsPage />);
     openPicker();
@@ -248,7 +247,7 @@ describe("Credit total pop-up (S3-2, S3-3, S3-13)", () => {
 
   test("changing the target updates the running total; Save stores it", () => {
     finishSetup(["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"]);
-    updateData({ plan: { creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"] } });
+    updateData({ plan: { studyingInFlorence: false, creditTarget: 15, pickedCourseCodes: ["BFIN 322", "ECON 355", "BMIS 445", "OPER 340"] } });
     render(<ResultsPage />);
     openCredits();
     expect(within(dialog()).getByTestId("credit-total").textContent).toBe("12 of 15 credits");
@@ -304,9 +303,9 @@ describe("Requirements left pop-up (S1-2, S3-13)", () => {
     const before = screen.getByTestId("sidebar-requirements").textContent!;
     const left = Number(before.split(" ")[0]);
     openReqs();
-    expect(within(dialog()).getByTestId("left-count").textContent).toBe(`${left} requirements left over 3 terms`);
-    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^ENGL 101/ }));
-    expect(within(dialog()).getByTestId("left-count").textContent).toBe(`${left - 1} requirements left over 3 terms`);
+    expect(within(dialog()).getByTestId("left-count").textContent).toBe(`${left} courses left over 3 terms`);
+    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^MATH 114/ }));
+    expect(within(dialog()).getByTestId("left-count").textContent).toBe(`${left - 1} courses left over 3 terms`);
     expect(screen.getByTestId("sidebar-requirements").textContent).toBe(before); // not saved yet
     fireEvent.click(within(dialog()).getByRole("button", { name: "Save" }));
     expect(screen.getByTestId("sidebar-requirements").textContent).toBe(`${left - 1} left over 3 terms`);
@@ -317,7 +316,7 @@ describe("Requirements left pop-up (S1-2, S3-13)", () => {
     withProfile();
     render(<ResultsPage />);
     openReqs();
-    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^ENGL 101/ }));
+    fireEvent.click(within(dialog()).getByRole("checkbox", { name: /^MATH 114/ }));
     fireEvent.click(within(dialog()).getByRole("button", { name: "Cancel" }));
     expect(getData().taken).toEqual([]);
   });

@@ -1,6 +1,6 @@
 // Helpers for class times and days. Every time becomes "minutes since midnight"
 // (8:00 AM = 480, 12:05 PM = 725) so times can be compared with < and >.
-import type { DayLetter, Days, TimeText } from "./types";
+import type { DayLetter, Days, Section, TimeText } from "./types";
 
 const TIME_PATTERN = /^(\d{1,2}):(\d{2}) (AM|PM)$/;
 
@@ -24,14 +24,17 @@ export function formatTime(minutes: number): TimeText {
   return `${hour12}:${String(minute).padStart(2, "0")} ${amPm}` as TimeText;
 }
 
+/** Monday to Friday: the days time limits use and the calendar always shows. */
 export const ALL_DAYS: DayLetter[] = ["M", "T", "W", "R", "F"];
+/** Every day a class can meet. A few real sections meet on Saturday (S) or Sunday (U). */
+export const WEEK_DAYS: DayLetter[] = ["M", "T", "W", "R", "F", "S", "U"];
 
-const DAY_NAMES: Record<DayLetter, string> = { M: "Mon", T: "Tue", W: "Wed", R: "Thu", F: "Fri" };
+export const DAY_NAMES: Record<DayLetter, string> = { M: "Mon", T: "Tue", W: "Wed", R: "Thu", F: "Fri", S: "Sat", U: "Sun" };
 
-/** "MWF" -> ["M", "W", "F"]. Throws on a letter that isn't a weekday. */
+/** "MWF" -> ["M", "W", "F"]. Throws on a letter that isn't a day. */
 export function dayLetters(days: Days): DayLetter[] {
   return [...days].map((letter) => {
-    if (!ALL_DAYS.includes(letter as DayLetter)) throw new Error(`"${letter}" in "${days}" isn't a weekday letter`);
+    if (!WEEK_DAYS.includes(letter as DayLetter)) throw new Error(`"${letter}" in "${days}" isn't a day letter`);
     return letter as DayLetter;
   });
 }
@@ -70,4 +73,20 @@ export interface TimeBlock {
 /** True when two blocks meet on a shared day at overlapping times. Works for section vs section and section vs limit. */
 export function blocksOverlap(a: TimeBlock, b: TimeBlock): boolean {
   return sharesDay(a.days, b.days) && rangesOverlap(a.startTime, a.endTime, b.startTime, b.endTime);
+}
+
+/**
+ * True when two sections meet at the same time on a shared day. Every meeting of each section is
+ * checked; a section with no meetings (online, internship) never overlaps anything.
+ */
+export function sectionsOverlap(a: Section, b: Section): boolean {
+  return a.meetings.some((m) => b.meetings.some((n) => blocksOverlap(m, n)));
+}
+
+/** "MWF 9:05–9:55 AM" for each meeting, joined with "; ". "No set time" when there are none. */
+export function meetingsText(section: Section): string {
+  if (section.meetings.length === 0) return "No set time";
+  return section.meetings
+    .map((m) => `${daysText(m.days)} ${m.startTime.replace(/ (AM|PM)$/, "")}–${m.endTime}`)
+    .join("; ");
 }

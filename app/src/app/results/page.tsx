@@ -11,7 +11,7 @@ import ScheduleBrowser from "@/components/results/ScheduleBrowser";
 import QuickEdit from "@/components/results/QuickEdit";
 import Sidebar, { type PopupKind } from "@/components/results/Sidebar";
 import { scheduleKey } from "@/lib/favorites";
-import { buildRankedSchedules, explainNoFit, toSchedule } from "@/lib/scheduler";
+import { MAX_SCHEDULES, buildRankedSchedules, explainNoFit, toSchedule } from "@/lib/scheduler";
 import { NEXT_TERM } from "@/lib/terms";
 import type { Schedule } from "@/lib/types";
 import { useAppData, useHydrated } from "@/state/store";
@@ -21,6 +21,7 @@ export default function ResultsPage() {
   const hydrated = useHydrated();
   const router = useRouter();
   const { plan, limits } = data;
+  const florence = plan.studyingInFlorence;
   // Which sidebar pop-up is open, and how many times one was saved (each save rebuilds the schedules).
   const [open, setOpen] = useState<PopupKind | null>(null);
   const [saves, setSaves] = useState(0);
@@ -34,7 +35,10 @@ export default function ResultsPage() {
   }, [hydrated, data.setupDone, router]);
 
   // Rebuild only when the picked courses or limits change.
-  const schedules = useMemo(() => buildRankedSchedules(plan.pickedCourseCodes, limits), [plan.pickedCourseCodes, limits]);
+  const schedules = useMemo(
+    () => buildRankedSchedules(plan.pickedCourseCodes, limits, florence),
+    [plan.pickedCourseCodes, limits, florence],
+  );
 
   if (!hydrated || !data.setupDone) return <p className="p-8 text-muted">Opening…</p>;
 
@@ -57,8 +61,9 @@ export default function ResultsPage() {
                 key={scheduleKey(viewing.sections)}
                 favorite
                 // Re-checked against the current limits, so its misses are up to date.
-                schedules={[toSchedule(viewing.sections, limits)]}
+                schedules={[toSchedule(viewing.sections, limits, florence)]}
                 limits={limits}
+                florence={florence}
                 courseOrder={[...plan.pickedCourseCodes, ...viewing.sections.map((x) => x.courseCode)]}
               />
             </>
@@ -66,17 +71,19 @@ export default function ResultsPage() {
             <>
               {schedules.length > 0 && (
                 <p className="mt-1 text-muted" data-testid="fit-count">
-                  {schedules.length} schedule{schedules.length === 1 ? "" : "s"} fit{schedules.length === 1 ? "s" : ""}, best
-                  first
+                  {schedules.length === MAX_SCHEDULES
+                    ? `Showing the first ${MAX_SCHEDULES.toLocaleString()} schedules that fit, best first. Add a limit to narrow them down.`
+                    : `${schedules.length} schedule${schedules.length === 1 ? "" : "s"} fit${schedules.length === 1 ? "s" : ""}, best first`}
                 </p>
               )}
-              {schedules.length === 0 && <NoFit reason={explainNoFit(plan.pickedCourseCodes, limits)} />}
+              {schedules.length === 0 && <NoFit reason={explainNoFit(plan.pickedCourseCodes, limits, florence)} />}
               {schedules.length > 0 && (
                 <ScheduleBrowser
                   // New courses or limits, or a pop-up save, start again at schedule 1.
-                  key={JSON.stringify([plan.pickedCourseCodes, limits.map((l) => l.id), saves])}
+                  key={JSON.stringify([plan.pickedCourseCodes, limits.map((l) => l.id), florence, saves])}
                   schedules={schedules}
                   limits={limits}
+                  florence={florence}
                   courseOrder={plan.pickedCourseCodes}
                 />
               )}

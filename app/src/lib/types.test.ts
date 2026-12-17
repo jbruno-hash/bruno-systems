@@ -1,11 +1,11 @@
-// Example values from specs/v1-spec.md, written with the types in types.ts.
+// Example values from specs/v1-spec.md and the real Gonzaga data, written with the types in types.ts.
 // `npm run typecheck` proves the types fit the spec; `npm test` runs the checks below.
 import { expect, test } from "vitest";
 import type {
   Course,
   FavoriteSchedules,
   NextTermPlan,
-  Requirement,
+  RequirementGroup,
   Schedule,
   Section,
   StudentProfile,
@@ -16,45 +16,60 @@ import type {
 const profile: StudentProfile = {
   year: "Junior",
   graduationTerm: "Spring 2028",
-  major: "Business Administration",
-  concentrations: ["Finance", "Business Analytics"],
+  major: "MAJ_BUAD",
+  concentrations: ["CON_FINC", "CON_BUAN"],
   minors: [],
 };
 
-const mathChoice: Requirement = {
-  id: "busn-math",
-  label: "Business math",
-  group: "business core",
-  type: "chooseOne",
-  courseCodes: ["MATH 114", "MATH 148", "MATH 157"],
-  credits: 3,
+const mathChoice: RequirementGroup = {
+  programId: "BBA_CORE",
+  groupId: "math",
+  label: "Math",
+  rule: "CHOOSE_N",
+  chooseCount: 1,
+  credits: null,
+  options: ["MATH 114", "MATH 157", "MATH 148"].map((code) => ({ text: code, matchType: "COURSE", codes: [code], note: "" })),
 };
 
-const coreHistory: Requirement = {
-  id: "core-history",
-  label: "Core History",
-  group: "university core",
-  type: "category",
-  courseCodes: [],
-  credits: 3,
+const course: Course = {
+  code: "ECON 355",
+  subject: "ECON",
+  number: "355",
+  title: "Regression Analysis",
+  creditsText: "3",
+  creditsMin: 3,
+  creditsMax: 3,
+  level: "undergraduate",
+  prerequisites: "See Zagweb",
+  corequisites: "",
+  termsOffered: "",
+  attributes: [],
+  status: "active",
+  replacedBy: "",
+  businessSchool: true,
+  notes: "",
 };
 
-const course: Course = { code: "ECON 355", title: "Regression Analysis", credits: 3 };
+const base = { title: "", credits: 3, campus: "Main", level: "undergraduate", scheduleType: "Lecture", instructor: "Staff" } as const;
 
 const section: Section = {
+  ...base,
   courseCode: "ECON 355",
   sectionId: "02",
-  days: "TR",
-  startTime: "10:50 AM",
-  endTime: "12:05 PM",
+  crn: "30018",
+  meetings: [{ days: "TR", startTime: "10:50 AM", endTime: "12:05 PM", location: "Jepson Center 101" }],
 };
 
+/** A section that meets at two different times (same CRN, two rows in the sections file). */
 const practicum: Section = {
+  ...base,
   courseCode: "BMIS 445",
   sectionId: "01",
-  days: "W",
-  startTime: "6:00 PM",
-  endTime: "8:30 PM",
+  crn: "30019",
+  meetings: [
+    { days: "W", startTime: "6:00 PM", endTime: "8:30 PM", location: "" },
+    { days: "S", startTime: "9:00 AM", endTime: "11:00 AM", location: "" },
+  ],
 };
 
 const finishBy530: TimeLimit = {
@@ -66,7 +81,7 @@ const finishBy530: TimeLimit = {
   label: "Prefer to finish by 5:30 PM",
 };
 
-const plan: NextTermPlan = { creditTarget: 15, pickedCourseCodes: ["ECON 355", "BMIS 445"] };
+const plan: NextTermPlan = { creditTarget: 15, pickedCourseCodes: ["ECON 355", "BMIS 445"], studyingInFlorence: false };
 
 const schedule: Schedule = {
   sections: [section, practicum],
@@ -85,9 +100,9 @@ const summer: StudentProfile["graduationTerm"] = "Summer 2027";
 
 test("spec examples fit the types", () => {
   expect(profile.concentrations).toHaveLength(2);
-  expect(mathChoice.courseCodes).toContain("MATH 148");
-  expect(coreHistory.courseCodes).toEqual([]);
-  expect(course.credits).toBe(3);
+  expect(mathChoice.options.map((o) => o.text)).toContain("MATH 148");
+  expect(course.creditsMax).toBe(3);
+  expect(practicum.meetings).toHaveLength(2);
   expect(plan.pickedCourseCodes).toHaveLength(2);
   expect(favorites[0].missedPreferences[0].limit.label).toBe("Prefer to finish by 5:30 PM");
   expect([noAmPm, summer]).toHaveLength(2);

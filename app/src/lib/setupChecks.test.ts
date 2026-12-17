@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { DEFAULT_DATA } from "@/state/appData";
-import { checkProgramStep, checkYearStep, graduationTermProblem, unsupportedPrograms } from "./setupChecks";
+import { checkProgramStep, checkYearStep, cleanLoadedData, graduationTermProblem } from "./setupChecks";
 import type { StudentProfile } from "./types";
 
 const profile = (changes: Partial<StudentProfile>): StudentProfile => ({ ...DEFAULT_DATA.profile, ...changes });
@@ -37,26 +37,43 @@ describe("step 1 check (S1-5, S1-6)", () => {
   });
 });
 
-describe("step 2 check and unsupported programs (S1-5, S1-8)", () => {
+describe("step 2 check (S1-5, rule R8)", () => {
   test("a major is required", () => {
     expect(checkProgramStep(profile({}))).toBe("Choose your major to continue.");
-    expect(checkProgramStep(profile({ major: "Accounting" }))).toBeNull();
-    expect(checkProgramStep(profile({ major: "Business Administration" }))).toBeNull();
+    expect(checkProgramStep(profile({ major: "MAJ_ACCT" }))).toBeNull();
   });
 
-  test("the sample program is fully supported", () => {
-    expect(
-      unsupportedPrograms(profile({ major: "Business Administration", concentrations: ["Finance", "Business Analytics"] })),
-    ).toEqual([]);
+  test("Business Administration needs at least one concentration", () => {
+    expect(checkProgramStep(profile({ major: "MAJ_BUAD" }))).toBe("Choose at least one concentration to continue.");
+    expect(checkProgramStep(profile({ major: "MAJ_BUAD", concentrations: ["CON_FINC"] }))).toBeNull();
   });
 
-  test("other majors, Marketing, and every minor aren't available yet", () => {
-    expect(unsupportedPrograms(profile({ major: "Accounting" }))).toEqual(["Accounting"]);
-    expect(
-      unsupportedPrograms(
-        profile({ major: "Business Administration", concentrations: ["Finance", "Marketing"], minors: ["Spanish"] }),
-      ),
-    ).toEqual(["Marketing concentration", "Spanish minor"]);
+  test("International Business only as a second concentration", () => {
+    expect(checkProgramStep(profile({ major: "MAJ_BUAD", concentrations: ["CON_INTB"] }))).toBe(
+      "International Business can only be added as a second concentration. Choose another concentration too.",
+    );
+    expect(checkProgramStep(profile({ major: "MAJ_BUAD", concentrations: ["CON_FINC", "CON_INTB"] }))).toBeNull();
+    // programs.csv: "Second concentration only (or with the Accounting major)"
+    expect(checkProgramStep(profile({ major: "MAJ_ACCT", concentrations: ["CON_INTB"] }))).toBeNull();
+  });
+});
+
+describe("cleanLoadedData", () => {
+  test("saved data from the fake-data version goes back to the program step", () => {
+    const old = { ...DEFAULT_DATA, setupDone: true, wizardStep: 5, profile: profile({ major: "Business Administration", concentrations: ["Finance"] }) };
+    const cleaned = cleanLoadedData(old);
+    expect(cleaned.profile.major).toBe("");
+    expect(cleaned.profile.concentrations).toEqual([]);
+    expect(cleaned.setupDone).toBe(false);
+    expect(cleaned.wizardStep).toBe(2);
+  });
+
+  test("current data is left alone; unknown or non-business minors are dropped", () => {
+    const ok = { ...DEFAULT_DATA, setupDone: true, profile: profile({ major: "MAJ_BUAD", concentrations: ["CON_FINC"] }) };
+    expect(cleanLoadedData(ok)).toBe(ok);
+    const withMinors = { ...ok, profile: { ...ok.profile, minors: ["MIN_ECON", "MIN_HRM", "Spanish"] } };
+    expect(cleanLoadedData(withMinors).profile.minors).toEqual(["MIN_ECON"]);
+    expect(cleanLoadedData(withMinors).setupDone).toBe(true);
   });
 });
 

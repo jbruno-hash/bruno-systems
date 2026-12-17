@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { sectionsFor } from "@/data/sections";
+import { sectionsFor } from "@/data/catalog";
 import { PRESETS } from "@/lib/limits";
-import WeekCalendar, { layoutDay, visibleRange } from "./WeekCalendar";
+import WeekCalendar, { blocksOf, layoutDay, visibleRange } from "./WeekCalendar";
 
 afterEach(cleanup);
 
@@ -23,9 +23,10 @@ describe("visibleRange", () => {
 });
 
 describe("layoutDay", () => {
-  const bfin322_03 = section("BFIN 322", "03"); // TR 1:15–2:30 PM
-  const bfin423_01 = section("BFIN 423", "01"); // TR 1:15–2:30 PM
-  const bmis301_02 = section("BMIS 301", "02"); // TR 2:40–3:55 PM
+  // One calendar block per meeting; each of these sections meets at one time.
+  const [bfin322_03] = blocksOf([section("BFIN 322", "03")]); // TR 1:15–2:30 PM
+  const [bfin423_01] = blocksOf([section("BFIN 423", "01")]); // TR 1:15–2:30 PM
+  const [bmis301_02] = blocksOf([section("BMIS 301", "02")]); // TR 2:40–3:55 PM
 
   test("classes that don't overlap get the full width", () => {
     const slots = layoutDay([bfin322_03, bmis301_02]);
@@ -106,5 +107,29 @@ describe("WeekCalendar", () => {
     const alone = screen.getByLabelText("BFIN 322-02, Mon 10:00 AM–10:50 AM");
     expect(alone.className).not.toContain("outline-bad");
     expect(alone.style.width).toBe("");
+  });
+});
+
+describe("what a class box shows", () => {
+  test("course code, section and time, but no building or room, on 50- and 75-minute boxes alike", () => {
+    render(<WeekCalendar sections={[bfin322_02, econ355_02]} limits={[]} courseOrder={["BFIN 322", "ECON 355"]} />);
+    for (const label of ["BFIN 322-02, Mon 10:00 AM–10:50 AM", "ECON 355-02, Tue 10:50 AM–12:05 PM"]) {
+      const box = screen.getByLabelText(label);
+      const { location } = (label.startsWith("BFIN") ? bfin322_02 : econ355_02).meetings[0];
+      expect(location).not.toBe("");
+      expect(box.textContent).not.toContain(location);
+    }
+    const bfin = screen.getByLabelText("BFIN 322-02, Mon 10:00 AM–10:50 AM");
+    expect(bfin.textContent).toContain("BFIN 322");
+    expect(bfin.textContent).toContain("02 · 10:00–10:50 AM"); // wide box: one line
+    expect(bfin.textContent).toContain("10:00–10:50"); // narrow box: section and time on their own lines
+  });
+
+  test("the hover text keeps the location and instructor, even on an overlapping class", () => {
+    const a = section("BFIN 322", "03");
+    const b = section("BFIN 423", "01");
+    render(<WeekCalendar sections={[a, b]} limits={[]} courseOrder={["BFIN 322", "BFIN 423"]} />);
+    const title = screen.getByLabelText("BFIN 322-03, Tue 1:15 PM–2:30 PM").title;
+    expect(title.split("\n")).toEqual(["Overlaps another class", "BFIN 322-03 · 1:15 PM–2:30 PM", a.instructor, a.meetings[0].location]);
   });
 });

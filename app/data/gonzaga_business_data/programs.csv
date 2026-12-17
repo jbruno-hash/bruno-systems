@@ -1,0 +1,24 @@
+program_id,name,program_type,parent_program_id,credits_required,available_to,second_concentration_only,catalog_url,verify_status,notes
+BBA_CORE,Bachelor of Business Administration (common curriculum),degree_core,,62-66,BBA students,no,https://catalog.gonzaga.edu/undergraduate/business-administration/,ok,Every BBA student takes this plus one major. University Core is separate and not included here.
+MAJ_ACCT,Accounting,major,BBA_CORE,21,BBA students,no,https://catalog.gonzaga.edu/programs/accounting-bba/,ok,
+MAJ_BUAD,Business Administration,major,BBA_CORE,18-21,BBA students,no,https://catalog.gonzaga.edu/undergraduate/business-administration/,ok,Needs one concentration plus Broadening / International / Experiential courses (see rules.csv).
+CON_BUAN,Business Analytics,concentration,MAJ_BUAD,15,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-analytics/,VERIFY,Catalog web page would not load its requirements table. Built from the catalog PDF and updated to the new BMIS 301/302 numbers. Check with your advisor or Zagweb degree audit.
+CON_ECON,Economics,concentration,MAJ_BUAD,15,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/economics/,ok,Catalog recommends ECON 351 and ECON 352.
+CON_ENTR,Entrepreneurship and Innovation,concentration,MAJ_BUAD,12,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/entrepreneurship-innovation,ok,Catalog page shows total 22-30 because BENT 490 is listed 3-9 credits; normal path is 12 credits.
+CON_FINC,Finance,concentration,MAJ_BUAD,15,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/finance/,ok,
+CON_HRM,Human Resource Management,concentration,MAJ_BUAD,12,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/human-resource-management/,ok,
+CON_MKTG,Marketing,concentration,MAJ_BUAD,15,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/marketing,ok,
+CON_MIS,Management Information Systems,concentration,MAJ_BUAD,12,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/management-information-systems/,ok,New structure (BMIS 301/302/447).
+CON_OSCM,Operations and Supply Chain Management,concentration,MAJ_BUAD,12,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/operations-supply-chain-management/,VERIFY,"Catalog web page would not load its table; built from the catalog PDF. The elective list there names BMIS 441, now BMIS 302."
+CON_INTB,International Business,concentration,MAJ_BUAD,15,Business Administration majors,yes,https://catalog.gonzaga.edu/undergraduate/business-administration/international-business/,ok,Second concentration only (or with the Accounting major). No double counting.
+CON_LPP,Law and Public Policy,concentration,MAJ_BUAD,12,Business Administration majors,no,https://catalog.gonzaga.edu/undergraduate/business-administration/law-public-policy/,ok,
+MIN_DMKT,Digital Marketing,minor,,24,All students,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,
+MIN_ECON,Economics,minor,,18,All students,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,
+MIN_SUST,Sustainable Business,minor,,25,All students,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,VERIFY,Table total is 25; overview page says 26. No upper-division double counting with business majors.
+MIN_AFIN,Analytical Finance,minor,,27,Non-business students only,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,
+MIN_ENTR,Entrepreneurship and Innovation,minor,,18,Non-business students only,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,
+MIN_GBUS,General Business,minor,,20-32,Non-business students only,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,VERIFY,Overview says 24 credits; table says 20-32 depending on options.
+MIN_HRM,Human Resource Management,minor,,18,Non-business students only,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,
+MIN_MIS,Management Information Systems,minor,,17,Non-business students only,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,
+MIN_PROM,Promotion,minor,,18,Non-business students only,no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,
+MIN_ENGT,Business for Engineering Technologies,minor,,21,Non-business students (engineering),no,https://catalog.gonzaga.edu/undergraduate/business-administration/business-minors/,ok,

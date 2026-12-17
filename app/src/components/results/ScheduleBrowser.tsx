@@ -19,19 +19,21 @@ interface Props {
   courseOrder: string[];
   /** Showing one favorite (S3-12): no arrows, and the heading says "Favorite schedule". */
   favorite?: boolean;
+  /** Studying in Florence: sections come from the Florence campus. */
+  florence?: boolean;
 }
 
 const arrow =
   "h-10 w-10 rounded-full border border-muted bg-surface text-xl leading-none hover:bg-page disabled:cursor-default disabled:opacity-30 disabled:hover:bg-surface";
 
-export default function ScheduleBrowser({ schedules, limits, courseOrder, favorite = false }: Props) {
+export default function ScheduleBrowser({ schedules, limits, courseOrder, favorite = false, florence = false }: Props) {
   const [index, setIndex] = useState(0);
   // Swapped sections, by schedule position. Each ranked schedule keeps its own swaps while you browse.
   const [edits, setEdits] = useState<Record<number, Section[]>>({});
   const position = Math.min(index, schedules.length - 1);
   const edited = edits[position];
   // An edited schedule is re-checked so its misses and exceptions stay accurate.
-  const current = edited ? toSchedule(edited, limits) : schedules[position];
+  const current = edited ? toSchedule(edited, limits, florence) : schedules[position];
 
   // A swap waiting on its alerts: the swap is already on the calendar, and Undo puts `previous` back.
   const [pending, setPending] = useState<{ position: number; previous?: Section[]; alerts: SwapAlert[] } | null>(null);
@@ -147,12 +149,13 @@ export default function ScheduleBrowser({ schedules, limits, courseOrder, favori
       )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
-        <WeekCalendar sections={current.sections} limits={limits} courseOrder={courseOrder} />
+        <WeekCalendar sections={current.sections} limits={limits} courseOrder={courseOrder} florence={florence} />
         <SectionPanel
           sections={current.sections}
           courseOrder={courseOrder}
           onlySectionCourses={current.onlySectionExceptions.map((e) => e.section.courseCode)}
           onSwap={swap}
+          florence={florence}
         />
       </div>
     </section>

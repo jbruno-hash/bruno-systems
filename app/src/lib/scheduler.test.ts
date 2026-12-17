@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { SECTIONS, sectionName, sectionsFor } from "@/data/sections";
+import { getCatalog, sectionName, sectionsFor } from "@/data/catalog";
 import { PRESETS, makeLimit, sectionHitsLimit } from "./limits";
 import { allowedSections, buildSchedules } from "./scheduler";
-import { blocksOverlap } from "./time";
+import { sectionsOverlap } from "./time";
 import type { Section, TimeLimit } from "./types";
 
 const [before9, finishBy530] = PRESETS;
@@ -16,7 +16,7 @@ function bruteForce(codes: string[], limits: TimeLimit[]): Section[][] {
   return all.filter(
     (combo) =>
       combo.every((s) => sectionsFor(s.courseCode).length === 1 || !hard.some((l) => sectionHitsLimit(s, l))) &&
-      combo.every((a, i) => combo.slice(i + 1).every((b) => !blocksOverlap(a, b))),
+      combo.every((a, i) => combo.slice(i + 1).every((b) => !sectionsOverlap(a, b))),
   );
 }
 const names = (schedules: Section[][]) => schedules.map((s) => s.map(sectionName).join(" ")).sort();
@@ -44,7 +44,7 @@ describe("buildSchedules (S3-6)", () => {
 
   test("no two sections overlap", () => {
     for (const s of buildSchedules(five, [])) {
-      s.forEach((a, i) => s.slice(i + 1).forEach((b) => expect(blocksOverlap(a, b)).toBe(false)));
+      s.forEach((a, i) => s.slice(i + 1).forEach((b) => expect(sectionsOverlap(a, b)).toBe(false)));
     }
   });
 
@@ -100,7 +100,7 @@ describe("buildSchedules (S3-6)", () => {
   });
 
   test("every sample course at once (12 offered courses) still finishes quickly", () => {
-    const offered = [...new Set(SECTIONS.map((s) => s.courseCode))];
+    const offered = [...new Set(getCatalog().sections.map((s) => s.courseCode))];
     const start = performance.now();
     buildSchedules(offered, []);
     expect(performance.now() - start).toBeLessThan(5000);

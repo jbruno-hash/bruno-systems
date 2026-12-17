@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { sectionsFor } from "@/data/sections";
+import { sectionsFor } from "@/data/catalog";
 import { memoryBackend } from "@/state/memoryBackend";
 import { __resetStoreForTests, __setBackendForTests, getData, loadForUser, updateData, whenSaved } from "@/state/store";
 import { favoriteLabel, isFavorite, scheduleKey, toggleFavorite } from "./favorites";

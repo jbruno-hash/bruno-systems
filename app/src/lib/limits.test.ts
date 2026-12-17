@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { sectionsFor } from "@/data/sections";
+import { sectionsFor } from "@/data/catalog";
 import { PRESETS, addLimit, fromTimeInput, makeLabel, makeLimit, rangeProblem, sectionHitsLimit, toTimeInput } from "./limits";
 
 describe("rangeProblem (S2-3)", () => {

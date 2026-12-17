@@ -1,11 +1,14 @@
 "use client";
 // One shared copy of the app's data for every page. Pages read and change it with useAppData()
 // and updateData(), the same as in v1. Since Lab 6 the data comes from Supabase:
-// - loadForUser() fills the store after the student signs in (components/AuthGate.tsx).
+// - loadForUser() fills the store after the student signs in (components/AuthGate.tsx). It loads
+//   the course catalog first (src/data/catalogClient.ts), since the saved data refers to it.
 // - Every updateData() saves the parts that changed, in the background and in order.
 // - Hand-added courses are the exception: they stay in this browser's localStorage.
 // Before anyone signs in (and in most tests) nothing is saved anywhere.
 import { useSyncExternalStore } from "react";
+import { ensureCatalog } from "@/data/catalogClient";
+import { cleanLoadedData } from "@/lib/setupChecks";
 import { type AppData, DEFAULT_DATA, clearManualCourses, loadManualCourses, saveManualCourses } from "./appData";
 import { type Backend, supabaseBackend } from "./remote";
 
@@ -99,9 +102,10 @@ export async function loadForUser(uid: string, email: string | null = null): Pro
   current = DEFAULT_DATA;
   setStatus({ load: "loading", email, error: null });
   try {
+    await ensureCatalog();
     const remote = await backend.load(uid);
     if (thisLoad !== loadCount) return; // signed out or switched users while loading
-    current = { ...DEFAULT_DATA, ...remote, manualCourses: loadManualCourses(browserStorage(), uid) };
+    current = cleanLoadedData({ ...DEFAULT_DATA, ...remote, manualCourses: loadManualCourses(browserStorage(), uid) });
     userId = uid;
     setStatus({ load: "ready" });
   } catch (error) {

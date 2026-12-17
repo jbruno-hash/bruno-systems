@@ -8,7 +8,7 @@ export default function SummaryBar({ plan, limits }: { plan: NextTermPlan; limit
   const count = plan.pickedCourseCodes.length;
   const parts = [
     `${count} course${count === 1 ? "" : "s"}`,
-    creditText(totalCredits(plan.pickedCourseCodes), plan.creditTarget),
+    creditText(totalCredits(plan.pickedCourseCodes, plan.studyingInFlorence), plan.creditTarget),
     ...limits.map((l) => `${l.kind === "hard" ? "Never" : "Prefer"}: ${l.label}`),
   ];
   return (

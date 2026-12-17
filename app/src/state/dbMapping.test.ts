@@ -1,22 +1,17 @@
 import { describe, expect, test } from "vitest";
-import { REQUIREMENTS } from "@/data/program";
-import { SECTIONS, sectionsFor } from "@/data/sections";
+import { sectionsFor } from "@/data/catalog";
 import { PRESETS, makeLimit } from "@/lib/limits";
 import { toSchedule } from "@/lib/scheduler";
 import { DEFAULT_DATA } from "./appData";
 import {
-  buildCatalogIds,
-  catalogCourses,
-  catalogLinks,
-  catalogRequirements,
-  catalogSections,
+  favoriteCrns,
   favoriteName,
-  favoriteSectionIds,
   favoritesFromRows,
   fromDbTime,
   limitFromRow,
   limitToRow,
   planFromRows,
+  planToRow,
   plannedToRows,
   profileFromRows,
   profileToRow,
@@ -25,13 +20,6 @@ import {
   takenToRows,
   toDbTime,
 } from "./dbMapping";
-
-/** A user's catalog copy with made-up ids, like the database would give back. */
-const ids = buildCatalogIds(
-  catalogCourses().map((c) => ({ id: `course:${c.code}`, code: c.code })),
-  catalogRequirements().map((r) => ({ id: `req:${r.key}`, key: r.key })),
-  catalogSections().map((s) => ({ id: `sec:${s.course_code}-${s.section_code}`, course_id: `course:${s.course_code}`, section_code: s.section_code })),
-);
 
 const section = (code: string, id: string) => sectionsFor(code).find((s) => s.sectionId === id)!;
 
@@ -51,45 +39,10 @@ describe("times", () => {
   });
 });
 
-describe("the catalog copy", () => {
-  test("every course code appears once, including every course a requirement lists", () => {
-    const codes = catalogCourses().map((c) => c.code);
-    expect(new Set(codes).size).toBe(codes.length);
-    for (const link of catalogLinks()) expect(codes).toContain(link.code);
-    for (const s of SECTIONS) expect(codes).toContain(s.courseCode);
-  });
-
-  test("requirement keys are the app's ids and are unique", () => {
-    const keys = catalogRequirements().map((r) => r.key);
-    expect(keys).toEqual(REQUIREMENTS.map((r) => r.id));
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-
-  test("course-type requirements leave credits empty (decision 5)", () => {
-    for (const r of catalogRequirements()) {
-      if (r.type === "course") expect(r.credits).toBeNull();
-      else expect(r.credits).toBe(3);
-    }
-  });
-
-  test("sections use database times and carry the data date (NFR-3)", () => {
-    const first = catalogSections()[0];
-    expect(first).toEqual({
-      course_code: "BFIN 322",
-      section_code: "01",
-      days: "MWF",
-      start_time: "08:00",
-      end_time: "08:50",
-      data_as_of: "2026-11-15",
-    });
-    expect(catalogSections()).toHaveLength(SECTIONS.length);
-  });
-});
-
 describe("profile", () => {
   const data = {
     ...DEFAULT_DATA,
-    profile: { year: "Junior" as const, graduationTerm: "Spring 2028" as const, major: "Business Administration", concentrations: ["Finance"], minors: ["Spanish"] },
+    profile: { year: "Junior" as const, graduationTerm: "Spring 2028" as const, major: "MAJ_BUAD", concentrations: ["CON_FINC"], minors: ["MIN_ECON"] },
     wizardStep: 4,
     setupDone: true,
   };
@@ -109,32 +62,27 @@ describe("profile", () => {
   });
 });
 
-describe("taken requirements", () => {
-  test("a course, a category, and a choose-one option all come back the same", () => {
-    const taken = ["engl-101", "core-history", "business-math:MATH 148"];
-    const rows = takenToRows(taken, ids);
-    expect(rows).toEqual([
-      { requirement_id: "req:engl-101", course_id: null },
-      { requirement_id: "req:core-history", course_id: null },
-      { requirement_id: "req:business-math", course_id: "course:MATH 148" },
-    ]);
-    expect(takenFromRows(rows, ids)).toEqual(taken);
+describe("taken courses", () => {
+  test("course codes are saved as rows and come back the same", () => {
+    const taken = ["BMIS 331", "ACCT 260", "PHIL 201"];
+    expect(takenToRows(taken)).toEqual([{ course_code: "BMIS 331" }, { course_code: "ACCT 260" }, { course_code: "PHIL 201" }]);
+    expect(takenFromRows(takenToRows(taken))).toEqual(taken);
   });
 
-  test("ids the catalog doesn't have are skipped", () => {
-    expect(takenToRows(["no-such-requirement", "business-math:MATH 999"], ids)).toEqual([]);
-    expect(takenFromRows([{ requirement_id: "req:gone", course_id: null }], ids)).toEqual([]);
+  test("a course is saved once even if listed twice", () => {
+    expect(takenToRows(["ACCT 260", "ACCT 260"])).toEqual([{ course_code: "ACCT 260" }]);
   });
 });
 
 describe("next term plan", () => {
-  test("picked courses come back the same", () => {
-    const plan = { creditTarget: 12, pickedCourseCodes: ["BFIN 322", "ECON 355"] };
-    expect(planFromRows({ credit_target: 12 }, plannedToRows(plan, ids), ids, DEFAULT_DATA.plan)).toEqual(plan);
+  test("picked courses and the Florence option come back the same", () => {
+    const plan = { creditTarget: 12, pickedCourseCodes: ["BFIN 322", "PHIL 201"], studyingInFlorence: true };
+    expect(planToRow(plan)).toEqual({ credit_target: 12, studying_in_florence: true });
+    expect(planFromRows(planToRow(plan), plannedToRows(plan), DEFAULT_DATA.plan)).toEqual(plan);
   });
 
   test("a student with no plan row yet gets the defaults", () => {
-    expect(planFromRows(null, [], ids, DEFAULT_DATA.plan)).toEqual(DEFAULT_DATA.plan);
+    expect(planFromRows(null, [], DEFAULT_DATA.plan)).toEqual(DEFAULT_DATA.plan);
   });
 });
 
@@ -152,23 +100,22 @@ describe("time limits", () => {
 describe("favorite schedules", () => {
   const swapped = toSchedule([section("BFIN 322", "03"), section("ECON 355", "02")], PRESETS);
 
-  test("a favorite with a swapped section comes back the same", () => {
-    const links = favoriteSectionIds(swapped, ids).map((section_id) => ({ favorite_schedule_id: "fav-1", section_id }));
-    expect(links.map((l) => l.section_id)).toEqual(["sec:BFIN 322-03", "sec:ECON 355-02"]);
-    expect(favoritesFromRows([{ id: "fav-1" }], links, ids, PRESETS)).toEqual([swapped]);
+  test("a favorite is saved by CRN and comes back the same, swaps included", () => {
+    const links = favoriteCrns(swapped).map((crn) => ({ favorite_schedule_id: "fav-1", crn }));
+    expect(links.map((l) => l.crn)).toEqual([section("BFIN 322", "03").crn, section("ECON 355", "02").crn]);
+    expect(favoritesFromRows([{ id: "fav-1" }], links, PRESETS)).toEqual([swapped]);
   });
 
   test("its saved name lists the sections", () => {
     expect(favoriteName(swapped)).toBe("BFIN 322-03 · ECON 355-02");
   });
 
-  test("unknown sections are dropped, and a favorite with none left is dropped", () => {
+  test("CRNs no longer in the sections file are dropped, and a favorite with none left is dropped", () => {
     const links = [
-      { favorite_schedule_id: "fav-1", section_id: "sec:BFIN 322-03" },
-      { favorite_schedule_id: "fav-1", section_id: "sec:ECON 355-02" },
-      { favorite_schedule_id: "fav-1", section_id: "sec:gone" },
-      { favorite_schedule_id: "fav-2", section_id: "sec:gone" },
+      ...favoriteCrns(swapped).map((crn) => ({ favorite_schedule_id: "fav-1", crn })),
+      { favorite_schedule_id: "fav-1", crn: "99999" },
+      { favorite_schedule_id: "fav-2", crn: "99999" },
     ];
-    expect(favoritesFromRows([{ id: "fav-1" }, { id: "fav-2" }], links, ids, PRESETS)).toEqual([swapped]);
+    expect(favoritesFromRows([{ id: "fav-1" }, { id: "fav-2" }], links, PRESETS)).toEqual([swapped]);
   });
 });

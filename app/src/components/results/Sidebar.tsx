@@ -15,7 +15,7 @@ export function sidebarValues(data: AppData): Record<PopupKind, string> {
   const hard = limits.filter((l) => l.kind === "hard").length;
   return {
     courses: `${count} course${count === 1 ? "" : "s"}`,
-    credits: creditText(totalCredits(plan.pickedCourseCodes), plan.creditTarget),
+    credits: creditText(totalCredits(plan.pickedCourseCodes, plan.studyingInFlorence), plan.creditTarget),
     requirements: `${progress.left} left over ${progress.terms} term${progress.terms === 1 ? "" : "s"}`,
     preferences: `${hard} never · ${limits.length - hard} prefer`,
   };

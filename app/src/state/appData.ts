@@ -5,7 +5,7 @@ import type {
   FavoriteSchedules,
   NextTermPlan,
   StudentProfile,
-  TakenRequirements,
+  TakenCourses,
   TimeLimit,
 } from "@/lib/types";
 
@@ -14,11 +14,12 @@ const VERSION = 1;
 export interface AppData {
   version: typeof VERSION;
   profile: StudentProfile;
-  taken: TakenRequirements;
+  /** Course codes already taken (the checklist). */
+  taken: TakenCourses;
   plan: NextTermPlan;
   limits: TimeLimit[];
   favorites: FavoriteSchedules;
-  /** Courses added by hand because the student's program isn't available yet (S1-8). Kept in the browser. */
+  /** Courses the student added from the course search (e.g. a University Core class). Kept in the browser. */
   manualCourses: string[];
   /** Which setup step the student is on, 1 to 5. */
   wizardStep: number;
@@ -30,7 +31,7 @@ export const DEFAULT_DATA: AppData = {
   version: VERSION,
   profile: { year: "", graduationTerm: "", major: "", concentrations: [], minors: [] },
   taken: [],
-  plan: { creditTarget: 15, pickedCourseCodes: [] },
+  plan: { creditTarget: 15, pickedCourseCodes: [], studyingInFlorence: false },
   limits: [],
   favorites: [],
   manualCourses: [],

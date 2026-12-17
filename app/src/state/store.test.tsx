@@ -79,7 +79,7 @@ describe("store", () => {
 
   test("Start over clears everything", async () => {
     await loadForUser("student-1");
-    updateData({ wizardStep: 4, taken: ["engl-101"], manualCourses: ["BFIN 322"] });
+    updateData({ wizardStep: 4, taken: ["ACCT 260"], manualCourses: ["BFIN 322"] });
     resetData();
     expect(getData()).toEqual(DEFAULT_DATA);
     await reload("student-1");

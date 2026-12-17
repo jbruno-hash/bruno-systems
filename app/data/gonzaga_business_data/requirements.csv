@@ -1,0 +1,244 @@
+program_id,group_id,group_label,rule_type,choose_count,credits_required,option,match_type,notes
+BBA_CORE,math,Math,CHOOSE_N,1,,MATH 114,COURSE,
+BBA_CORE,math,Math,CHOOSE_N,1,,MATH 157,COURSE,
+BBA_CORE,math,Math,CHOOSE_N,1,,MATH 148,COURSE,
+BBA_CORE,lower,Lower-division business core,ALL,,,BUSN 111,COURSE,Six lower-division core courses need a 2.00 GPA and C- or better
+BBA_CORE,lower,Lower-division business core,ALL,,,ACCT 260,COURSE,Six lower-division core courses need a 2.00 GPA and C- or better
+BBA_CORE,lower,Lower-division business core,ALL,,,ACCT 261,COURSE,Six lower-division core courses need a 2.00 GPA and C- or better
+BBA_CORE,lower,Lower-division business core,ALL,,,ECON 201,COURSE,Six lower-division core courses need a 2.00 GPA and C- or better
+BBA_CORE,lower,Lower-division business core,ALL,,,ECON 202,COURSE,Six lower-division core courses need a 2.00 GPA and C- or better
+BBA_CORE,lower,Lower-division business core,ALL,,,BMIS 235,COURSE,Six lower-division core courses need a 2.00 GPA and C- or better
+BBA_CORE,stats,Statistics,CHOOSE_N,1,,BUSN 230,COURSE,
+BBA_CORE,stats,Statistics,CHOOSE_N,1,,MATH 321,COURSE,
+BBA_CORE,upper,Upper-division business core,ALL,,,BUSN 283,COURSE,
+BBA_CORE,upper,Upper-division business core,ALL,,,BFIN 320,COURSE,
+BBA_CORE,upper,Upper-division business core,ALL,,,MGMT 350,COURSE,
+BBA_CORE,upper,Upper-division business core,ALL,,,MKTG 310,COURSE,
+BBA_CORE,upper,Upper-division business core,ALL,,,OPER 340,COURSE,
+BBA_CORE,capstone,Senior capstone,ALL,,,BUSN 480,COURSE,Senior standing
+BBA_CORE,capstone,Senior capstone,ALL,,,BUSN 481,COURSE,Senior standing
+MAJ_ACCT,req,Required,ALL,,,ACCT 311,COURSE,
+MAJ_ACCT,req,Required,ALL,,,ACCT 360,COURSE,
+MAJ_ACCT,req,Required,ALL,,,ACCT 361,COURSE,
+MAJ_ACCT,req,Required,ALL,,,ACCT 363,COURSE,
+MAJ_ACCT,req,Required,ALL,,,ACCT 365,COURSE,
+MAJ_ACCT,req,Required,ALL,,,ACCT 464,COURSE,
+MAJ_ACCT,elec,Accounting elective,CHOOSE_N,1,,ACCT 362,COURSE,
+MAJ_ACCT,elec,Accounting elective,CHOOSE_N,1,,ACCT 366,COURSE,
+MAJ_ACCT,elec,Accounting elective,CHOOSE_N,1,,ACCT 460,COURSE,
+MAJ_BUAD,conc,Concentration,TEXT,,,Choose one concentration (CON_*),TEXT,
+MAJ_BUAD,broad,Broadening course,TEXT,,,3-credit upper-division business course outside your concentration(s),TEXT,Single-concentration students only
+MAJ_BUAD,intl_exp,International or Experiential course,CHOOSE_N,1,,BU-International,ATTRIBUTE,
+MAJ_BUAD,intl_exp,International or Experiential course,CHOOSE_N,1,,BU-Experiential,ATTRIBUTE,Internship (BUSN 497) also counts
+CON_BUAN,req,Required,ALL,,,BMIS 301,COURSE,Verify: catalog PDF lists BMIS 331/441 (now 301/302); transition notes say BMIS 445 may become optional
+CON_BUAN,req,Required,ALL,,,BMIS 302,COURSE,Verify: catalog PDF lists BMIS 331/441 (now 301/302); transition notes say BMIS 445 may become optional
+CON_BUAN,req,Required,ALL,,,BMIS 342,COURSE,Verify: catalog PDF lists BMIS 331/441 (now 301/302); transition notes say BMIS 445 may become optional
+CON_BUAN,req,Required,ALL,,,ECON 355,COURSE,Verify: catalog PDF lists BMIS 331/441 (now 301/302); transition notes say BMIS 445 may become optional
+CON_BUAN,req,Required,ALL,,,BMIS 445,COURSE,Verify: catalog PDF lists BMIS 331/441 (now 301/302); transition notes say BMIS 445 may become optional
+CON_ECON,macro,Macro,CHOOSE_N,1,,ECON 302,COURSE,
+CON_ECON,macro,Macro,CHOOSE_N,1,,ECON 352,COURSE,
+CON_ECON,micro,Micro,CHOOSE_N,1,,ECON 301,COURSE,
+CON_ECON,micro,Micro,CHOOSE_N,1,,ECON 351,COURSE,
+CON_ECON,reg,Regression,ALL,,,ECON 355,COURSE,
+CON_ECON,applied,Applied micro,CHOOSE_N,1,,ECON 320-340,RANGE,
+CON_ECON,elec,ECON elective,CHOOSE_N,1,,ECON 300+,UPPER_DIV_SUBJECT,
+CON_ENTR,req,Required,ALL,,,BENT 490,COURSE,
+CON_ENTR,req,Required,ALL,,,BENT 491,COURSE,
+CON_ENTR,track,Track,CHOOSE_N,1,,BENT 492,COURSE,
+CON_ENTR,track,Track,CHOOSE_N,1,,BENT 493,COURSE,
+CON_ENTR,exp,Experiential,CHOOSE_N,1,,BUSN 470,COURSE,
+CON_ENTR,exp,Experiential,CHOOSE_N,1,,BUSN 491,COURSE,
+CON_ENTR,exp,Experiential,CHOOSE_N,1,,BUSN 494,COURSE,
+CON_ENTR,exp,Experiential,CHOOSE_N,1,,BMIS 443,COURSE,
+CON_FINC,req,Required,ALL,,,BFIN 322,COURSE,BFIN 367 = ACCT 367
+CON_FINC,req,Required,ALL,,,BFIN 367,COURSE,BFIN 367 = ACCT 367
+CON_FINC,req,Required,ALL,,,BFIN 422,COURSE,BFIN 367 = ACCT 367
+CON_FINC,req,Required,ALL,,,BFIN 423,COURSE,BFIN 367 = ACCT 367
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 324,COURSE,BFIN 429A/B/C are 1 credit each
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 325,COURSE,BFIN 429A/B/C are 1 credit each
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 327,COURSE,BFIN 429A/B/C are 1 credit each
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 424,COURSE,BFIN 429A/B/C are 1 credit each
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 426,COURSE,BFIN 429A/B/C are 1 credit each
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 429A,COURSE,BFIN 429A/B/C are 1 credit each
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 429B,COURSE,BFIN 429A/B/C are 1 credit each
+CON_FINC,elec,Finance elective,CHOOSE_CREDITS,,3,BFIN 429C,COURSE,BFIN 429A/B/C are 1 credit each
+CON_HRM,req,Required,ALL,,,MGMT 400,COURSE,
+CON_HRM,req,Required,ALL,,,MGMT 405,COURSE,
+CON_HRM,req,Required,ALL,,,MGMT 410,COURSE,
+CON_HRM,req,Required,ALL,,,MGMT 415,COURSE,
+CON_MKTG,req,Required,ALL,,,MKTG 315,COURSE,
+CON_MKTG,req,Required,ALL,,,MKTG 330,COURSE,
+CON_MKTG,req,Required,ALL,,,MKTG 402,COURSE,
+CON_MKTG,req,Required,ALL,,,MKTG 419,COURSE,
+CON_MKTG,elec,Marketing elective,CHOOSE_N,1,,MKTG 400+,UPPER_DIV_SUBJECT,Any 400-level MKTG elective
+CON_MKTG,elec,Marketing elective,CHOOSE_N,1,,ECON 355,COURSE,
+CON_MKTG,elec,Marketing elective,CHOOSE_N,1,,Sport Sponsorship and Promotions,TEXT,No matching course in the 2026-2027 catalog
+CON_MKTG,elec,Marketing elective,CHOOSE_N,1,,PRLS 310,COURSE,
+CON_MKTG,elec,Marketing elective,CHOOSE_N,1,,PSYC 310,COURSE,
+CON_MKTG,elec,Marketing elective,CHOOSE_N,1,,PSYC 335,COURSE,
+CON_MIS,req,Required,ALL,,,BMIS 301,COURSE,Students also doing Business Analytics replace BMIS 302 with BMIS 443; only BMIS 301 counts for both
+CON_MIS,req,Required,ALL,,,BMIS 302,COURSE,Students also doing Business Analytics replace BMIS 302 with BMIS 443; only BMIS 301 counts for both
+CON_MIS,g1,Group 1,CHOOSE_N,1,,BMIS 443,COURSE,
+CON_MIS,g1,Group 1,CHOOSE_N,1,,BMIS 445,COURSE,
+CON_MIS,g2,Group 2,CHOOSE_N,1,,BMIS 447,COURSE,
+CON_MIS,g2,Group 2,CHOOSE_N,1,,BMIS 489,COURSE,
+CON_MIS,g2,Group 2,CHOOSE_N,1,,BFIN 324,COURSE,Finance concentration substitute
+CON_MIS,g2,Group 2,CHOOSE_N,1,,MKTG 421,COURSE,Marketing concentration substitute
+CON_MIS,g2,Group 2,CHOOSE_N,1,,ACCT 311,COURSE,Accounting major substitute
+CON_OSCM,core,Operations electives,CHOOSE_N,2,,OPER 345,COURSE,
+CON_OSCM,core,Operations electives,CHOOSE_N,2,,OPER 346,COURSE,
+CON_OSCM,core,Operations electives,CHOOSE_N,2,,OPER 347,COURSE,
+CON_OSCM,core,Operations electives,CHOOSE_N,2,,OPER 348,COURSE,
+CON_OSCM,elec,Additional elective,CHOOSE_N,1,,MKTG 415,COURSE,Must be a different course from the two above. Catalog PDF names BMIS 441 (now BMIS 302); verify
+CON_OSCM,elec,Additional elective,CHOOSE_N,1,,BFIN 327,COURSE,Must be a different course from the two above. Catalog PDF names BMIS 441 (now BMIS 302); verify
+CON_OSCM,elec,Additional elective,CHOOSE_N,1,,BMIS 302,COURSE,Must be a different course from the two above. Catalog PDF names BMIS 441 (now BMIS 302); verify
+CON_OSCM,elec,Additional elective,CHOOSE_N,1,,OPER 345,COURSE,Must be a different course from the two above. Catalog PDF names BMIS 441 (now BMIS 302); verify
+CON_OSCM,elec,Additional elective,CHOOSE_N,1,,OPER 346,COURSE,Must be a different course from the two above. Catalog PDF names BMIS 441 (now BMIS 302); verify
+CON_OSCM,elec,Additional elective,CHOOSE_N,1,,OPER 347,COURSE,Must be a different course from the two above. Catalog PDF names BMIS 441 (now BMIS 302); verify
+CON_OSCM,elec,Additional elective,CHOOSE_N,1,,OPER 348,COURSE,Must be a different course from the two above. Catalog PDF names BMIS 441 (now BMIS 302); verify
+CON_OSCM,cap,Capstone,ALL,,,OPER 440,COURSE,
+CON_INTB,econ,International economics,CHOOSE_N,1,,ECON 311,COURSE,Economics concentration students take ECON 321
+CON_INTB,econ,International economics,CHOOSE_N,1,,ECON 321,COURSE,Economics concentration students take ECON 321
+CON_INTB,req,Required,ALL,,,BFIN 327,COURSE,
+CON_INTB,req,Required,ALL,,,MGMT 355,COURSE,
+CON_INTB,req,Required,ALL,,,MKTG 417,COURSE,
+CON_INTB,req,Required,ALL,,,OPER 440,COURSE,
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ACCT 365,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 320,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 322,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 324,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 325,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 330,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 333,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 352,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 401,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 402,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,ECON 404,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,BFIN 426,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,MGMT 415,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 303,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 321,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 323,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 325,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 331,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 357,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 359,COURSE,No more than 6 credits from one department
+CON_LPP,elec,Law and policy electives,CHOOSE_N,4,,POLS 372,COURSE,No more than 6 credits from one department
+MIN_DMKT,req,Required,ALL,,,BMIS 245,COURSE,
+MIN_DMKT,req,Required,ALL,,,BMIS 443,COURSE,
+MIN_DMKT,req,Required,ALL,,,MKTG 310,COURSE,
+MIN_DMKT,req,Required,ALL,,,MKTG 402,COURSE,
+MIN_DMKT,req,Required,ALL,,,MKTG 410,COURSE,
+MIN_DMKT,law,Media law or programming,CHOOSE_N,1,,INMD 360,COURSE,Catalog lists BMIS 331 (now BMIS 301)
+MIN_DMKT,law,Media law or programming,CHOOSE_N,1,,BMIS 301,COURSE,Catalog lists BMIS 331 (now BMIS 301)
+MIN_DMKT,analytics,Analytics,CHOOSE_N,1,,MKTG 330,COURSE,
+MIN_DMKT,analytics,Analytics,CHOOSE_N,1,,MKTG 420,COURSE,
+MIN_DMKT,analytics,Analytics,CHOOSE_N,1,,MKTG 421,COURSE,
+MIN_DMKT,channel,Digital channel,CHOOSE_N,1,,MKTG 318,COURSE,
+MIN_DMKT,channel,Digital channel,CHOOSE_N,1,,MKTG 319,COURSE,
+MIN_DMKT,channel,Digital channel,CHOOSE_N,1,,MKTG 411,COURSE,
+MIN_ECON,req,Required,ALL,,,ECON 201,COURSE,
+MIN_ECON,req,Required,ALL,,,ECON 202,COURSE,
+MIN_ECON,req,Required,ALL,,,ECON 302,COURSE,
+MIN_ECON,two,Two of,CHOOSE_N,2,,ECON 301,COURSE,
+MIN_ECON,two,Two of,CHOOSE_N,2,,ECON 320-340,RANGE,
+MIN_ECON,elec,ECON elective,CHOOSE_N,1,,ECON 300+,UPPER_DIV_SUBJECT,
+MIN_SUST,req,Required,ALL,,,ENVS 101,COURSE,
+MIN_SUST,req,Required,ALL,,,ECON 201,COURSE,
+MIN_SUST,req,Required,ALL,,,ECON 202,COURSE,
+MIN_SUST,lab,Lab science,CHOOSE_N,1,,ENVS 103 + ENVS 103L,COURSE_SET,
+MIN_SUST,lab,Lab science,CHOOSE_N,1,,CHEM 123 + CHEM 123L,COURSE_SET,
+MIN_SUST,lab,Lab science,CHOOSE_N,1,,ENVS 104 + ENVS 104L,COURSE_SET,
+MIN_SUST,three,Three of four,CHOOSE_N,3,,ACCT 377,COURSE,
+MIN_SUST,three,Three of four,CHOOSE_N,3,,BENT 493,COURSE,
+MIN_SUST,three,Three of four,CHOOSE_N,3,,BUSN 430,COURSE,
+MIN_SUST,three,Three of four,CHOOSE_N,3,,ECON 324,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,ENVS 321,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,ENVS 326,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,ENVS 352,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,ENVS 353,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,ENVS 358,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,ENVS 381,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,PHIL 459,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,MGMT 350,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,MKTG 310,COURSE,
+MIN_SUST,env,Environmental elective,CHOOSE_N,1,,OPER 340,COURSE,
+MIN_AFIN,req,Required,ALL,,,ACCT 260,COURSE,
+MIN_AFIN,req,Required,ALL,,,ACCT 261,COURSE,
+MIN_AFIN,req,Required,ALL,,,ECON 201,COURSE,
+MIN_AFIN,req,Required,ALL,,,ECON 202,COURSE,
+MIN_AFIN,req,Required,ALL,,,BFIN 320,COURSE,
+MIN_AFIN,req,Required,ALL,,,BFIN 322,COURSE,
+MIN_AFIN,req,Required,ALL,,,BFIN 422,COURSE,
+MIN_AFIN,math,Math,CHOOSE_N,1,,MATH 114,COURSE,
+MIN_AFIN,math,Math,CHOOSE_N,1,,MATH 157,COURSE,
+MIN_AFIN,stats,Statistics,CHOOSE_N,1,,BUSN 230,COURSE,
+MIN_AFIN,stats,Statistics,CHOOSE_N,1,,MATH 321,COURSE,
+MIN_ENTR,acct,Accounting,CHOOSE_N,1,,ACCT 260,COURSE,
+MIN_ENTR,acct,Accounting,CHOOSE_N,1,,ACCT 263,COURSE,
+MIN_ENTR,econ,Economics,CHOOSE_N,1,,ECON 200,COURSE,
+MIN_ENTR,econ,Economics,CHOOSE_N,1,,ECON 201,COURSE,
+MIN_ENTR,req,Required,ALL,,,BENT 490,COURSE,
+MIN_ENTR,req,Required,ALL,,,BENT 491,COURSE,
+MIN_ENTR,track,Track,CHOOSE_N,1,,BENT 492,COURSE,
+MIN_ENTR,track,Track,CHOOSE_N,1,,BENT 493,COURSE,
+MIN_ENTR,exp,Experiential,CHOOSE_N,1,,BMIS 443,COURSE,
+MIN_ENTR,exp,Experiential,CHOOSE_N,1,,BUSN 470,COURSE,
+MIN_ENTR,exp,Experiential,CHOOSE_N,1,,BUSN 491,COURSE,
+MIN_ENTR,exp,Experiential,CHOOSE_N,1,,BUSN 494,COURSE,
+MIN_GBUS,comp,Computing,ALL,,,BUSN 111,COURSE,
+MIN_GBUS,acct,Accounting,CHOOSE_N,1,,ACCT 263,COURSE,
+MIN_GBUS,acct,Accounting,CHOOSE_N,1,,ACCT 260 + ACCT 261,COURSE_SET,
+MIN_GBUS,econ,Economics,CHOOSE_N,1,,ECON 200,COURSE,
+MIN_GBUS,econ,Economics,CHOOSE_N,1,,ECON 201 + ECON 202,COURSE_SET,
+MIN_GBUS,stats,Statistics,CHOOSE_N,1,,BUSN 230,COURSE,
+MIN_GBUS,stats,Statistics,CHOOSE_N,1,,MATH 321,COURSE,
+MIN_GBUS,upper,Upper division,ALL,,,MKTG 310,COURSE,
+MIN_GBUS,upper,Upper division,ALL,,,BFIN 320,COURSE,
+MIN_GBUS,upper,Upper division,ALL,,,MGMT 350,COURSE,
+MIN_GBUS,elec,Electives (0-6 credits),CHOOSE_CREDITS,,0-6,BMIS 235,COURSE,Verify how many elective credits apply to you
+MIN_GBUS,elec,Electives (0-6 credits),CHOOSE_CREDITS,,0-6,BUSN 283,COURSE,Verify how many elective credits apply to you
+MIN_GBUS,elec,Electives (0-6 credits),CHOOSE_CREDITS,,0-6,OPER 340,COURSE,Verify how many elective credits apply to you
+MIN_HRM,stats,Statistics,CHOOSE_N,1,,BUSN 230,COURSE,
+MIN_HRM,stats,Statistics,CHOOSE_N,1,,MATH 121,COURSE,
+MIN_HRM,stats,Statistics,CHOOSE_N,1,,MATH 321,COURSE,
+MIN_HRM,stats,Statistics,CHOOSE_N,1,,SOCI 202,COURSE,
+MIN_HRM,stats,Statistics,CHOOSE_N,1,,PSYC 202,COURSE,
+MIN_HRM,req,Required,ALL,,,MGMT 350,COURSE,
+MIN_HRM,req,Required,ALL,,,MGMT 400,COURSE,
+MIN_HRM,req,Required,ALL,,,MGMT 405,COURSE,
+MIN_HRM,req,Required,ALL,,,MGMT 410,COURSE,
+MIN_HRM,req,Required,ALL,,,MGMT 415,COURSE,
+MIN_MIS,req,Required,ALL,,,BUSN 111,COURSE,BUSN 111 may be waived
+MIN_MIS,req,Required,ALL,,,BMIS 235,COURSE,BUSN 111 may be waived
+MIN_MIS,req,Required,ALL,,,BMIS 301,COURSE,BUSN 111 may be waived
+MIN_MIS,req,Required,ALL,,,BMIS 302,COURSE,BUSN 111 may be waived
+MIN_MIS,g1,Group 1,CHOOSE_N,1,,BMIS 443,COURSE,
+MIN_MIS,g1,Group 1,CHOOSE_N,1,,BMIS 445,COURSE,
+MIN_MIS,g2,Group 2,CHOOSE_N,1,,BMIS 447,COURSE,
+MIN_MIS,g2,Group 2,CHOOSE_N,1,,BMIS 489,COURSE,
+MIN_PROM,req,Required,ALL,,,MKTG 310,COURSE,
+MIN_PROM,req,Required,ALL,,,MKTG 315,COURSE,
+MIN_PROM,req,Required,ALL,,,MKTG 402,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,MKTG 318,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,MKTG 319,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,MKTG 342,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,MKTG 410,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,MKTG 411,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,MKTG 418,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,MKTG 490,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,PRLS 310,COURSE,
+MIN_PROM,elec,Electives,CHOOSE_CREDITS,,9,PRLS 460,COURSE,
+MIN_ENGT,acct,Accounting,CHOOSE_N,1,,ACCT 260,COURSE,
+MIN_ENGT,acct,Accounting,CHOOSE_N,1,,ACCT 261,COURSE,
+MIN_ENGT,acct,Accounting,CHOOSE_N,1,,ACCT 263,COURSE,
+MIN_ENGT,req,Required,ALL,,,BFIN 320,COURSE,
+MIN_ENGT,req,Required,ALL,,,BUSN 283,COURSE,
+MIN_ENGT,req,Required,ALL,,,ECON 200,COURSE,
+MIN_ENGT,req,Required,ALL,,,MATH 321,COURSE,
+MIN_ENGT,elec,Electives,CHOOSE_N,2,,BENT 490,COURSE,
+MIN_ENGT,elec,Electives,CHOOSE_N,2,,ECON 324,COURSE,
+MIN_ENGT,elec,Electives,CHOOSE_N,2,,ENSC 405,COURSE,
+MIN_ENGT,elec,Electives,CHOOSE_N,2,,MGMT 350,COURSE,
+MIN_ENGT,elec,Electives,CHOOSE_N,2,,MKTG 310,COURSE,
+MIN_ENGT,elec,Electives,CHOOSE_N,2,,OPER 340,COURSE,

@@ -4,13 +4,11 @@
 import { type ReactNode, useState } from "react";
 import ChecklistStep from "@/components/wizard/ChecklistStep";
 import LimitsStep from "@/components/wizard/LimitsStep";
-import ManualCourses from "@/components/wizard/ManualCourses";
 import NextTermStep, { CreditTarget } from "@/components/wizard/NextTermStep";
 import { checkNextTermStep } from "@/components/wizard/nextTermChecks";
 import ProblemDialog from "@/components/wizard/ProblemDialog";
 import { type CheckResult, type ProblemAction, problemsFrom } from "@/components/wizard/steps";
 import { removePickFrom } from "@/lib/nextTerm";
-import { unsupportedPrograms } from "@/lib/setupChecks";
 import type { AppData } from "@/state/appData";
 import { getData, updateData } from "@/state/store";
 import Popup from "./Popup";
@@ -30,7 +28,14 @@ const EDITORS: Record<PopupKind, Editor> = {
   // Step 4's form and checks (S3-1 to S3-5). "Remove it" and "Undo" change the draft only.
   courses: {
     body: (d, change) => (
-      <NextTermStep profile={d.profile} taken={d.taken} manualCourses={d.manualCourses} plan={d.plan} onChange={(plan) => change({ plan })} />
+      <NextTermStep
+        profile={d.profile}
+        taken={d.taken}
+        manualCourses={d.manualCourses}
+        plan={d.plan}
+        onChange={(plan) => change({ plan })}
+        onManualCourses={(manualCourses, plan) => change({ manualCourses, plan })}
+      />
     ),
     check: (d, accepted) => checkNextTermStep(d, accepted),
   },
@@ -46,34 +51,9 @@ const EDITORS: Record<PopupKind, Editor> = {
     ),
     check: (d, accepted) => checkNextTermStep(d, accepted),
   },
-  // Step 3's checklist with its live "left over N terms" count (S1-2). On the unsupported-program
-  // path it shows the add-by-hand box instead, and an added course is picked for next term, as in step 3.
+  // Step 3's checklist with its live "left over N terms" count (S1-2).
   requirements: {
-    body: (d, change) => {
-      const unsupported = unsupportedPrograms(d.profile);
-      return (
-        <ChecklistStep profile={d.profile} taken={d.taken} onChange={(taken) => change({ taken })}>
-          {unsupported.length > 0 && (
-            <ManualCourses
-              programs={unsupported}
-              courses={d.manualCourses}
-              onAdd={(code) =>
-                change((old) => ({
-                  manualCourses: [...old.manualCourses, code],
-                  plan: { ...old.plan, pickedCourseCodes: [...old.plan.pickedCourseCodes.filter((c) => c !== code), code] },
-                }))
-              }
-              onRemove={(code) =>
-                change((old) => ({
-                  manualCourses: old.manualCourses.filter((c) => c !== code),
-                  plan: { ...old.plan, pickedCourseCodes: old.plan.pickedCourseCodes.filter((c) => c !== code) },
-                }))
-              }
-            />
-          )}
-        </ChecklistStep>
-      );
-    },
+    body: (d, change) => <ChecklistStep profile={d.profile} taken={d.taken} onChange={(taken) => change({ taken })} />,
   },
   // Step 5's Never and Prefer lists and form (S2-1 to S2-3).
   preferences: {
