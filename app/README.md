@@ -5,7 +5,7 @@ A class schedule builder for college students. A five-step setup collects year, 
 - What it should do: [`../specs/v1-spec.md`](../specs/v1-spec.md) and [`../specs/user-stories.md`](../specs/user-stories.md)
 - Task plan and progress: [`../specs/v1-tasks.md`](../specs/v1-tasks.md)
 
-Built with Next.js (App Router), TypeScript, and Tailwind CSS, with tests in Vitest. v1 has no backend: everything the student enters is saved in the browser's localStorage. Courses, class times and School of Business requirements are Gonzaga's real data for Spring 2027 (see "Course data" below).
+Built with Next.js (App Router), TypeScript, and Tailwind CSS, with tests in Vitest. Students sign in with Supabase, and everything they enter is saved to their account in Supabase's database, protected by Row Level Security (see [`../specs/accounts-spec.md`](../specs/accounts-spec.md)). Server routes load the course data, call Claude for the AI limits helper, and fetch holidays. Courses, class times and School of Business requirements are Gonzaga's real data for Spring 2027 (see "Course data" below).
 
 ## Run it
 
@@ -43,7 +43,7 @@ Then open http://localhost:3000 (or the live app at https://bruno-systems.vercel
 | `data/gonzaga_business_data/` | The course data as CSV files: the source of truth (its `README.md` explains every column) |
 | `src/data/` | Loading and checking those CSV files, and the catalog the app reads (indexed by course code) |
 | `src/test/` | Test setup: a small sample catalog in the same CSV format, and a helper to load the real files |
-| `src/state/` | Saving and loading the student's data in localStorage |
+| `src/state/` | The shared store, and saving and loading the student's data in Supabase (`remote.ts`) |
 
 ## Course data
 
@@ -65,6 +65,6 @@ to confirm the plan with an advisor. There's no seat or enrollment data on purpo
 
 1. In Vercel, choose **Add New → Project** and import this GitHub repository.
 2. Set **Root Directory** to `app`. Vercel then detects Next.js and fills in the build settings.
-3. Leave the environment variables empty, since v1 needs none, and click **Deploy**.
+3. Add the environment variables, with the same names and values as in `app/.env.local`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL`. Then click **Deploy**.
 
 After that, every push to `main` redeploys the app.

@@ -1,5 +1,10 @@
 # Code Base Analysis: `app/`
 
+> **Note (2026-12-17):** this analysis is a snapshot of v1 from 2026-11-29. Since then the app
+> saves to Supabase instead of localStorage (Lab 6) and reads Gonzaga's real course data from CSV
+> files (PR #15). For the system as it is now, see [`diagram.md`](diagram.md) and
+> [`data-flow.md`](data-flow.md).
+
 A tour of the "My Schedule" app's code, written for someone learning how web apps are put together.
 Snapshot taken 2026-11-29.
 
