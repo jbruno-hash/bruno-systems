@@ -20,6 +20,8 @@ export const MAX_COURSES_PER_TERM = 6;
 
 /** R6: a concentration course can't also count for these Business Administration groups. */
 const NO_CONCENTRATION_COURSES_GROUPS = ["broad", "intl_exp"];
+/** Business Administration's "Concentration" group: done once the student picks a concentration. */
+const CONCENTRATION_GROUP = "conc";
 /** R4/R5: the Broadening group is only needed with a single concentration. */
 const SINGLE_CONCENTRATION_ONLY_GROUP = "broad";
 /** R7: International Business shares no courses with another concentration; others share at most one. */
@@ -130,6 +132,23 @@ export function ruleText(group: RequirementGroup): string {
     case "TEXT":
       return "Check with your advisor";
   }
+}
+
+/** True for Business Administration's "Choose one concentration (CON_*)" group. */
+export function isConcentrationGroup(group: RequirementGroup): boolean {
+  return group.programId === BUSINESS_ADMINISTRATION && group.groupId === CONCENTRATION_GROUP;
+}
+
+/** The names of the student's concentrations, e.g. ["Finance", "Business Analytics"]. */
+export function concentrationNames(profile: StudentProfile, catalog: Catalog = getCatalog()): string[] {
+  return profile.concentrations.flatMap((id) => catalog.programById.get(id)?.name ?? []);
+}
+
+/** The rule label shown next to a group on the checklist, or null to show none ("Not needed" groups). */
+export function groupRuleText(g: GroupResult): string | null {
+  if (g.status === "not-needed") return null;
+  if (isConcentrationGroup(g.group)) return "Choose 1 or more";
+  return ruleText(g.group);
 }
 
 /** Credits a taken course is worth when counting toward a credits group. */
@@ -265,6 +284,11 @@ function evaluateGroup(
   const result: GroupResult = { group, status: "not-started", counted: [], have: 0, needed, unit, messages: [] };
 
   if (group.rule === "TEXT") {
+    if (isConcentrationGroup(group)) {
+      // Picked in the Program step, so the app can check it (no course count: needed stays 0).
+      result.status = profile.concentrations.length > 0 ? "complete" : "not-started";
+      return result;
+    }
     const onlyOne = program.id === BUSINESS_ADMINISTRATION && group.groupId === SINGLE_CONCENTRATION_ONLY_GROUP;
     result.status = onlyOne && profile.concentrations.length >= 2 ? "not-needed" : "advisor";
     if (result.status === "not-needed") result.messages.push("Not needed with two or more concentrations (rule R5).");

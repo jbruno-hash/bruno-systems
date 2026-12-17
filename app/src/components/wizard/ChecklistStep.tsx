@@ -12,7 +12,9 @@ import {
   optionText,
   programTitle,
   progressFor,
-  ruleText,
+  concentrationNames,
+  groupRuleText,
+  isConcentrationGroup,
   takenAs,
 } from "@/lib/requirements";
 import type { RequirementOption, StudentProfile, TakenCourses } from "@/lib/types";
@@ -63,6 +65,14 @@ export default function ChecklistStep({ profile, taken, onChange, children }: Pr
     (catalog.equivalentsOf.get(code) ?? []).filter((c) => catalog.courseByCode.get(c)?.status === "legacy");
 
   const optionRows = (g: GroupResult, option: RequirementOption, i: number) => {
+    if (option.matchType === "TEXT" && isConcentrationGroup(g.group)) {
+      const names = concentrationNames(profile);
+      return (
+        <p key={i} data-testid="concentration-names">
+          {names.length > 0 ? names.join(", ") : "No concentration picked yet. Choose one in the Program step."}
+        </p>
+      );
+    }
     if (option.matchType === "TEXT") {
       return (
         <p key={i} className="italic text-muted">
@@ -150,7 +160,11 @@ export default function ChecklistStep({ profile, taken, onChange, children }: Pr
               <fieldset key={g.group.groupId} className="border-b border-line py-2" data-testid={`group-${program.id}-${g.group.groupId}`}>
                 <legend className="font-semibold">
                   {g.group.label}{" "}
-                  <span className="font-normal text-muted">· {ruleText(g.group)}</span>{" "}
+                  {groupRuleText(g) && (
+                    <>
+                      <span className="font-normal text-muted">· {groupRuleText(g)}</span>{" "}
+                    </>
+                  )}
                   <span className={`${tag} ${STATUS_STYLE[g.status]}`} data-testid="group-status">
                     {STATUS_TEXT[g.status]}
                   </span>

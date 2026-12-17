@@ -1,7 +1,8 @@
 // Student scenarios on the real Gonzaga data (data/gonzaga_business_data), Spring 2027.
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, test } from "vitest";
+import ChecklistStep from "@/components/wizard/ChecklistStep";
 import NextTermStep from "@/components/wizard/NextTermStep";
 import { getCatalog, sectionName, sectionsFor } from "@/data/catalog";
 import { loadRealCatalogBeforeTests } from "@/test/realCatalog";
@@ -11,7 +12,7 @@ import { checkManualCode } from "./manualCourses";
 import { NOT_OFFERED_TEXT, neededCourseCodes, notOffered, pickGroups, pickStatus } from "./nextTerm";
 import { concentrationChoices } from "./programs";
 import { checkPrereqs } from "./prerequisites";
-import { evaluate, programIdsFor, progressFor, takenAs } from "./requirements";
+import { coursesLeft, evaluate, programIdsFor, progressFor, takenAs } from "./requirements";
 import { buildSchedules, isOnlySection } from "./scheduler";
 import { sectionsOverlap, toMinutes } from "./time";
 import type { Section, StudentProfile } from "./types";
@@ -241,5 +242,40 @@ describe("prerequisite text the catalog uses", () => {
     expect(checkPrereqs("BIOL 206", []).state).toBe("missing");
     expect(checkPrereqs("ACCT 261", []).needs).toBe("ACCT 260 or HONS 260");
     expect(checkPrereqs("ACCT 367", ["ACCT 260"]).needs).toBe("BFIN 320");
+  });
+});
+
+describe("Business Administration's Concentration group on the checklist", () => {
+  const renderChecklist = (profile: StudentProfile) =>
+    render(createElement(ChecklistStep, { profile, taken: [], onChange: () => {} }));
+  const groupBox = (id: string) => screen.getByTestId(`group-MAJ_BUAD-${id}`);
+
+  test("is complete once a concentration is picked, and names the concentrations instead of CON_*", () => {
+    expect(groupOf(student("MAJ_BUAD", ["CON_FINC"]), [], "MAJ_BUAD", "conc").status).toBe("complete");
+    renderChecklist(student("MAJ_BUAD", ["CON_FINC", "CON_BUAN"]));
+    const conc = groupBox("conc");
+    expect(within(conc).getByTestId("group-status").textContent).toBe("Complete");
+    expect(within(conc).getByTestId("concentration-names").textContent).toBe("Finance, Business Analytics");
+    expect(conc.textContent).not.toContain("CON_");
+    expect(conc.textContent).not.toContain("Check with your advisor");
+  });
+
+  test("isn't complete with no concentration, and adds no course to the courses left", () => {
+    const profile = student("MAJ_BUAD");
+    const conc = groupOf(profile, [], "MAJ_BUAD", "conc");
+    expect(conc.status).toBe("not-started");
+    expect(coursesLeft(conc)).toBe(0);
+  });
+
+  test("a 'Not needed' group doesn't also say 'Check with your advisor'", () => {
+    renderChecklist(student("MAJ_BUAD", ["CON_FINC", "CON_BUAN"]));
+    const broad = groupBox("broad");
+    expect(within(broad).getByTestId("group-status").textContent).toBe("Not needed");
+    expect(broad.querySelector("legend")!.textContent).not.toContain("Check with your advisor");
+  });
+
+  test("with one concentration, Broadening still says to check with an advisor", () => {
+    renderChecklist(student("MAJ_BUAD", ["CON_FINC"]));
+    expect(groupBox("broad").querySelector("legend")!.textContent).toContain("Check with your advisor");
   });
 });
