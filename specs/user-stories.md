@@ -2,18 +2,20 @@
 
 Source requirements: discovery/requirements.md
 
+Criteria are referred to by position (S1-1 is the first bullet under S1), so out-of-date ones are updated or crossed out in place instead of deleted. Updated 2026-12-17 for the real Gonzaga data ([real-data-spec.md](real-data-spec.md)).
+
 ### S1 (FR-8): Set up my program and mark what I've taken
 As a **student planning next term**, I want **to enter my year, graduation date, and program, then check off what I've already taken** so that **the app knows exactly what I still need without me updating an old spreadsheet**.
 
 Acceptance criteria:
-- WHEN the student enters their year, expected graduation term, major, and any concentrations or minors THE SYSTEM SHALL show every requirement for that program, including the university core, as a checklist.
-- WHEN the student checks a requirement as taken THE SYSTEM SHALL remove it from "Still needed" and update the count, for example "14 requirements left over 3 terms."
-- WHEN a requirement is "choose one of" a list of courses THE SYSTEM SHALL show those courses together as one group and count the requirement as done when any one of them is checked.
-- WHEN a requirement is a core category, such as Core History, THE SYSTEM SHALL show it as one checkbox and count it as done when checked.
+- WHEN the student enters their year, expected graduation term, major, and any concentrations or minors THE SYSTEM SHALL show every School of Business requirement for that program (the BBA business core, the major, each concentration and each minor) as a checklist, grouped by program and then by requirement group. *(Updated 2026-12-17 for real Gonzaga data; see [real-data-spec.md](real-data-spec.md).)*
+- WHEN the student checks a course as taken THE SYSTEM SHALL remove it from "Still needed" and update the count, for example "14 courses left over 3 terms." *(Updated 2026-12-17 for real Gonzaga data; see [real-data-spec.md](real-data-spec.md).)*
+- WHEN a requirement is "choose one of" a list of courses THE SYSTEM SHALL show those courses together as one group, labeled "Choose 1 of", and count the requirement as done when any one of them is checked. *(Updated 2026-12-17 for real Gonzaga data; see [real-data-spec.md](real-data-spec.md).)*
+- WHEN a requirement can't be matched to course codes (a TEXT group, such as the Broadening course) THE SYSTEM SHALL show its text with the status "Check with your advisor" and not check it automatically. *(Updated 2026-12-17 for real Gonzaga data; see [real-data-spec.md](real-data-spec.md).)* *Replaces: core categories such as Core History shown as one checkbox; the university core is no longer listed.*
 - WHEN the student clicks Continue without choosing a year, graduation term, or major THE SYSTEM SHALL stay on the page and show "Choose your <missing field> to continue."
 - IF the graduation term is in the past or is the current term THE SYSTEM SHALL show "Pick a graduation term after <current term>."
 - IF the requirements left need more than 6 courses per term THE SYSTEM SHALL show "That's more than 6 courses a term. Check your graduation date with your advisor."
-- IF the student selects a program the app doesn't support yet THE SYSTEM SHALL show "<program> isn't available yet" and let them add courses by hand.
+- ~~IF the student selects a program the app doesn't support yet THE SYSTEM SHALL show "<program> isn't available yet" and let them add courses by hand.~~ *Removed 2026-12-17: every School of Business major, concentration and minor is supported. Other courses are added with the course search (S4).*
 
 ### S2 (FR-3): Set my time limits and preferences
 As a **student with commitments outside class**, I want **to set times I can never be in class and times I'd rather avoid** so that **I only get schedules I can live with**.
@@ -42,4 +44,26 @@ Acceptance criteria:
 - WHEN the student saves a change in a sidebar pop-up THE SYSTEM SHALL rebuild the schedules and update the calendar.
 - WHEN the student clicks Save in the Course picker or Credit total pop-up, or Next on setup step 4, and the picked credits don't match the target THE SYSTEM SHALL show "You've picked <total> credits; your target is <target>" right away in an alert dialog on top, with "Keep these courses", which saves and continues, and "Undo", which puts the courses back to how they were before this edit.
 - WHEN the student clicks Save in the Course picker or Credit total pop-up, or Next on setup step 4, and a picked course has no sections next term THE SYSTEM SHALL show "<course> isn't offered next term" right away in an alert dialog on top, with "Remove it", which removes the course and continues, and "Undo", which puts the courses back to how they were before this edit.
-- WHEN the "Still needed" list in setup step 4 or the Course picker pop-up includes a course with no sections next term THE SYSTEM SHALL show a small red dot next to it, keep it visible and pickable, and show a key above the list: a red dot followed by "Course not offered next semester".
+- WHEN the "Still needed" list in setup step 4 or the Course picker pop-up includes a course with no sections next term THE SYSTEM SHALL show a small red dot and "Not offered Spring 2027" next to it, and keep it visible and pickable. *(Updated 2026-12-17 for real Gonzaga data; see [real-data-spec.md](real-data-spec.md).)* *Replaces: a key above the list reading "Course not offered next semester".*
+
+### S4 (FR-2, FR-8, FR-13, NFR-3): Plan with Gonzaga's real courses and sections
+As a **Gonzaga School of Business student**, I want **the app to use my real program, the real catalog, and the real Spring 2027 class times** so that **the plan I make is one I can actually register for**.
+
+Added 2026-12-17. Spec: [real-data-spec.md](real-data-spec.md).
+
+Acceptance criteria:
+- WHEN the student opens the Program step THE SYSTEM SHALL offer the majors, concentrations, and minors from `programs.csv` (Business Administration or Accounting), hide minors for non-business students only, and show "Requirements are from Gonzaga's 2026–27 catalog. Confirm your plan with your advisor." under the choices.
+- WHEN a Business Administration student clicks Next with no concentration THE SYSTEM SHALL stay on the page and show "Choose at least one concentration to continue."
+- IF the only concentration chosen is International Business THE SYSTEM SHALL show "International Business can only be added as a second concentration. Choose another concentration too." (rule R8)
+- WHEN the student checks off a course that `course_equivalents.csv` maps to a required course, for example BMIS 331 for BMIS 301, THE SYSTEM SHALL count it for that requirement.
+- WHEN a course could count for two requirement groups THE SYSTEM SHALL list it once in "Still needed" and count it only where the rules in `rules.csv` allow, for example at most one course shared between two concentrations (R7).
+- WHEN a Business Administration student has picked at least one concentration THE SYSTEM SHALL mark the major's "Concentration" group Complete and list the concentrations by name.
+- WHEN a course in "Still needed" has no Spring 2027 section THE SYSTEM SHALL label it "Not offered Spring 2027" and never invent a time for it.
+- IF a course's prerequisites look unmet THE SYSTEM SHALL show "Needs <course>" and not let the student pick it, counting a prerequisite marked "may be taken concurrently" when it is picked for the same term.
+- IF a course's prerequisite reads "See Zagweb" THE SYSTEM SHALL let the student pick it and show "Check prerequisites in Zagweb".
+- WHEN the student types a course code or title in "Add another course" THE SYSTEM SHALL list matching catalog courses from any department, add the chosen one to the plan under "Added by you", and show "<code> isn't in the Gonzaga course catalog." for an unknown code.
+- WHEN the schedules are built THE SYSTEM SHALL use main campus undergraduate sections only, or only Florence sections when the student checks "I'm studying in Florence in Spring 2027".
+- WHEN a section has the same CRN on two rows THE SYSTEM SHALL treat it as one section that meets at both times, and reject it if either meeting overlaps another class or breaks a hard limit.
+- WHEN a section has no set meeting time THE SYSTEM SHALL list it under the calendar as "No set meeting time" and never count it as an overlap.
+- WHEN the student saves their checklist, next-term picks, or a favorite THE SYSTEM SHALL save them by course code and CRN, so they load again on any device after signing in.
+- IF a requirement or section in the data files names a course code that isn't in `courses.csv` THE SYSTEM SHALL stop loading the course data and list every problem instead of showing a partial checklist.

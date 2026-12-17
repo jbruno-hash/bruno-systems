@@ -1,5 +1,11 @@
 # Class Schedule Builder v1, spec
 
+> **Status (2026-12-17):** v1 is built. Two later changes replace parts of this spec:
+> - **Lab 6:** accounts and saving in Supabase.
+> - **Real Gonzaga data** ([real-data-spec.md](real-data-spec.md), PR #15): the sample program and the made-up sections.
+>
+> Changed parts are marked *Changed* below. The original sample data is kept at the end as a record; the tests still use it.
+
 ## Intent
 For college students building next term's schedule, who today spend 3 to 5 hours working out which classes they still need and trying combinations of section times by hand (I1, I2). v1 walks the student through a short setup (year, graduation term, program, courses taken, next term's courses and credit target, time limits and preferences), then builds every schedule that fits, ranks them by preference, and shows them on a calendar where the student can swap sections and favorite the ones they like. See [requirements](../discovery/requirements.md).
 
@@ -8,6 +14,7 @@ See [specs/user-stories.md](user-stories.md):
 - S1 (FR-8): Set up my program and mark what I've taken
 - S2 (FR-3): Set my time limits and preferences
 - S3 (FR-1, FR-4, FR-5, FR-11, FR-12): Get my best schedules
+- S4 (FR-2, FR-8, FR-13, NFR-3): Plan with Gonzaga's real courses and sections (added with [real-data-spec.md](real-data-spec.md))
 
 ## Screens and flow
 - Flow: [design/flow.md](../design/flow.md)
@@ -17,8 +24,8 @@ See [specs/user-stories.md](user-stories.md):
 Five steps in this order, with Back and Next on each:
 1. Year and expected graduation term
 2. Program: major, concentrations, minors
-3. Checklist: check off requirements already taken
-4. Credit target and courses for next term
+3. Checklist: check off courses already taken
+4. Credit target and courses for next term (plus the Florence checkbox and "Add another course"; see [real-data-spec.md](real-data-spec.md))
 5. Hard limits and soft preferences
 Finishing step 5 builds the schedules and opens the results screen.
 
@@ -33,7 +40,13 @@ Finishing step 5 builds the schedules and opens the results screen.
 - **Only section offered:** if a picked course has only one section and it breaks a hard limit, the schedule still includes it, marked "* Only section offered".
 
 ## Data
-v1 stores everything in the browser (localStorage), so it is still there when the student returns on the same device. Accounts and a real database come in Lab 6. The program requirements and sample sections are a static data file in the app.
+*Changed:*
+- **Saving:** since Lab 6 the student signs in and their data is saved in Supabase (see [architecture/erd.md](../architecture/erd.md)). Since 2026-12-17, courses, picks and favorites are saved by course code and CRN.
+- **Course data:** programs, requirements, courses and Spring 2027 sections come from Gonzaga's real data in `app/data/gonzaga_business_data/`, not from a static file of sample data.
+
+The data types below are v1's. The current ones are in [real-data-spec.md](real-data-spec.md#data) and `app/src/lib/types.ts`.
+
+v1 stored everything in the browser (localStorage), so it was still there when the student returned on the same device. The program requirements and sample sections were a static data file in the app.
 
 - **StudentProfile:** year, graduationTerm, major, concentrations[], minors[]
 - **Requirement:** id, label, group (university core | business core | finance | business analytics), type (course | chooseOne | category), courseCodes[], credits
@@ -47,14 +60,18 @@ v1 stores everything in the browser (localStorage), so it is still there when th
 
 Terms: the current term is Fall 2026, so next term is Spring 2027. Terms left counts fall and spring terms from next term through the graduation term (May 2028 = Spring 2027, Fall 2027, Spring 2028 = 3 terms).
 
-### Sample program
+### Sample program (v1 only; now replaced)
+*Changed:* replaced by every School of Business program in `programs.csv` and `requirements.csv`. The university core is no longer listed as requirements.
+
 Business Administration, Finance and Business Analytics concentrations:
 - **University core:** ENGL 101, PHIL 101 Reasoning, COMM 100, First Year Seminar 193, PHIL 201 Human Nature, PHIL 301 Ethics (3 credits each), plus categories Core Scientific Inquiry, Core Math, Core Christianity & Catholic, Core World Religion, Core Integration Seminar, Core Social & Behavioral Science, Core Literature, Core History, Core Fine Art.
 - **Business core:** BUSN 111, ACCT 260, ACCT 261, ECON 201, ECON 202, BMIS 235, BUSN 283, BFIN 320, MGMT 350, MKTG 310, OPER 340, BUSN 480, BUSN 481; choose one of MATH 114, MATH 148, MATH 157; choose one of BUSN 230, MATH 321.
 - **Finance:** BFIN 322, BFIN 367, BFIN 422, BFIN 423; choose one elective of BFIN 324, 325, 327, 424, 426, 429A, 429B, 429C.
 - **Business Analytics:** BMIS 301, BMIS 302, BMIS 342, ECON 355, BMIS 445.
 
-### Sample sections for Spring 2027
+### Sample sections for Spring 2027 (v1 only; now test data)
+*Changed:* the app uses Gonzaga's real Spring 2027 sections. These made-up sections are kept, in the real CSV format, as the test catalog in `app/src/test/sampleCatalog.ts`.
+
 Made up for testing, not Gonzaga's real schedule. Early, late, overlapping, and single-section courses are included on purpose so every acceptance criterion can be tested. All courses are 3 credits.
 
 | Course | Title | Sections |
@@ -76,12 +93,12 @@ Made up for testing, not Gonzaga's real schedule. Early, late, overlapping, and 
 ## Decisions already made
 - Stack: Next.js (TypeScript) with Tailwind, deployed to Vercel.
 - Layout: setup wizard from Mockup 1, results calendar from Mockup 3, plus a new left sidebar with pop-up editors.
-- One sample program only, so the app can be tested end to end before gathering data for other programs.
-- Data lives in the browser for v1, with no accounts, so v1 is free, private, and needs no backend (NFR-4, NFR-5). Accounts are planned for Lab 6 with the database.
+- One sample program only, so the app can be tested end to end before gathering data for other programs. *Changed 2026-12-17: real School of Business programs.*
+- Data lives in the browser for v1, with no accounts, so v1 is free, private, and needs no backend (NFR-4, NFR-5). Accounts are planned for Lab 6 with the database. *Changed in Lab 6: Supabase sign-in and storage, with Row Level Security.*
 - Hard limits are never broken, except when a picked course's only section breaks one. That section is included and marked "* Only section offered", and it counts as a missed limit when ranking.
 - Soft preferences only affect ranking, so the student still gets close-to-perfect options instead of "no schedule fits".
 - Section swaps are always allowed. Overlaps and broken limits or preferences show an alert with Acknowledge and Undo, because the student may know something the app doesn't.
-- Schedules are generated in the browser by trying every combination of sections, which is fast enough for one term of about 5 courses (NFR-2).
+- Schedules are generated in the browser by trying every combination of sections, which is fast enough for one term of about 5 courses (NFR-2). *Changed 2026-12-17: with real section counts the builder stops at 2,000 schedules and tries sections at the same times once.*
 - The app warns about the credit target but never blocks.
 
 ## Considered and rejected
@@ -93,17 +110,17 @@ Made up for testing, not Gonzaga's real schedule. Early, late, overlapping, and 
 - Professor ratings (FR-6): students already use Rate My Professor (I2), and it adds a data-source risk.
 
 ## Out of scope for v1
-- Accounts, login, and saving across devices (planned for Lab 6).
-- Programs other than the sample program.
+- ~~Accounts, login, and saving across devices (planned for Lab 6).~~ *Done in Lab 6.*
+- ~~Programs other than the sample program.~~ *Done 2026-12-17 for the School of Business; other schools are still out of scope.*
 - Term-by-term planning across future semesters.
 - Scheduling university core category courses such as Core History; v1 schedules specific courses only.
 - Choosing courses automatically.
 - Ranking by professor (FR-6), sharing with an advisor (FR-9), auto-registration (FR-10).
-- Real section data from the registrar.
+- ~~Real section data from the registrar.~~ *Done 2026-12-17: Spring 2027 sections from Gonzaga's public class search.*
 
 ## Open questions
 - Can one class count for both Core Math and the business math requirement?
-- Where can real section times come from, and how often do they change?
+- ~~Where can real section times come from, and how often do they change?~~ *Answered in part: Gonzaga's public class search. How often to refresh is still open (see [real-data-spec.md](real-data-spec.md#open-questions)).*
 - How do students decide how many credits to take in a term?
 - Do students know how many classes they still need to graduate on time?
 - Is 6 courses a term the right threshold for the graduation warning?
