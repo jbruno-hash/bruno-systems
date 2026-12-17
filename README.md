@@ -5,10 +5,10 @@
 *Fill this in during Lab 3 and keep it current. Sprint reviews are read against it. Note what
 changed and why when you revise it.*
 
-- **My user:** who the system is for (a role and an organization, no personal names)
-- **Their problem:** what goes wrong today, in one or two sentences
-- **The system:** what it does for them, in one sentence
-- **Working alone or in a pair:** (if a pair, your partner's name)
+- **My user:** Gonzaga Business students looking to plan their classes next semester
+- **Their problem:** Building the shcedule they want takes lots of time and effort
+- **The system:** Helps students know what classes to take and gives them options for their schedule in an efficient manner.
+- **Working alone or in a pair:** Alone
 
 ## Where the work lives
 
