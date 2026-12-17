@@ -67,3 +67,36 @@ Acceptance criteria:
 - WHEN a section has no set meeting time THE SYSTEM SHALL list it under the calendar as "No set meeting time" and never count it as an overlap.
 - WHEN the student saves their checklist, next-term picks, or a favorite THE SYSTEM SHALL save them by course code and CRN, so they load again on any device after signing in.
 - IF a requirement or section in the data files names a course code that isn't in `courses.csv` THE SYSTEM SHALL stop loading the course data and list every problem instead of showing a partial checklist.
+
+### S5 (FR-13, NFR-4): Sign in and keep my plan on any device
+As a **student who plans on more than one device**, I want **to sign in and have my answers saved to my account** so that **my plan is there on any computer or phone and nobody else can see it**.
+
+Added 2026-12-17 to record what was built in Lab 6. Spec: [accounts-spec.md](accounts-spec.md).
+
+Acceptance criteria:
+- WHEN a student who isn't signed in opens any page THE SYSTEM SHALL show the sign-in form instead of the page.
+- WHEN the student creates an account with an email and a password of at least 6 characters THE SYSTEM SHALL create it and, if the email must be confirmed first, show "Check your email for a link to confirm your account, then sign in here."
+- WHEN the student signs in with a wrong email or password THE SYSTEM SHALL stay on the sign-in form and show the reason from Supabase.
+- WHEN the student signs in THE SYSTEM SHALL load their saved profile, programs, checklist, next-term plan, limits, and favorites, and open the page where they left off.
+- WHEN the student changes anything THE SYSTEM SHALL save it to their account right away, showing "Saving…" in the header until it's done.
+- IF a save fails THE SYSTEM SHALL show the error with "Your last change may not be saved; reload to see what is." and a Dismiss button.
+- IF loading their data fails THE SYSTEM SHALL show "Couldn't load your schedule." with the reason and a Try again button.
+- WHEN the student clicks "Sign out" THE SYSTEM SHALL finish saving, sign them out, and show the sign-in form; their data stays saved.
+- WHEN the student clicks "Start over" and confirms "Start over? This clears everything you've entered." THE SYSTEM SHALL delete their saved data and return to step 1.
+- WHEN one student is signed in THE SYSTEM SHALL never show or change another student's data, even if the database is queried directly with the app's public key (Row Level Security on every table).
+- IF the Supabase settings are missing, or the key is a secret key, THE SYSTEM SHALL show what to fix in `app/.env.local` without showing the key.
+
+### S6 (Lab 6): See the holidays during the term I'm planning
+As a **student looking at my Spring 2027 schedules**, I want **to see the public holidays that fall during the term** so that **I know which class days are likely off**.
+
+Added 2026-12-17 to record what was built in Lab 6. Spec: [holidays-spec.md](holidays-spec.md).
+
+Acceptance criteria:
+- WHEN the results screen opens THE SYSTEM SHALL show "Holidays during Spring 2027" with the approximate term dates and each US public holiday in the term, in date order, e.g. "Mon, Jan 18 Martin Luther King, Jr. Day".
+- IF no holiday falls in the term THE SYSTEM SHALL show "No public holidays fall during this term."
+- WHILE the holidays are loading THE SYSTEM SHALL show "Checking for holidays…"
+- IF the holiday service is down THE SYSTEM SHALL show "The holiday service is down right now, so holidays can't be shown. Your schedules aren't affected." with a Try again button.
+- IF the holiday service doesn't answer within 5 seconds THE SYSTEM SHALL stop waiting and show "The holiday service took more than 5 seconds to answer, so holidays can't be shown right now. Try again in a minute."
+- IF the holiday service sends back something that isn't a list of holidays THE SYSTEM SHALL show "The holiday service sent back something unexpected, so holidays can't be shown right now."
+- WHEN holidays are fetched THE SYSTEM SHALL call the holiday service only from the app's server (`/api/holidays`), never from the browser.
+

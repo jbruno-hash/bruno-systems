@@ -15,6 +15,8 @@ See [specs/user-stories.md](user-stories.md):
 - S2 (FR-3): Set my time limits and preferences
 - S3 (FR-1, FR-4, FR-5, FR-11, FR-12): Get my best schedules
 - S4 (FR-2, FR-8, FR-13, NFR-3): Plan with Gonzaga's real courses and sections (added with [real-data-spec.md](real-data-spec.md))
+- S5 (FR-13, NFR-4): Sign in and keep my plan on any device ([accounts-spec.md](accounts-spec.md))
+- S6 (Lab 6): See the holidays during the term I'm planning ([holidays-spec.md](holidays-spec.md))
 
 ## Screens and flow
 - Flow: [design/flow.md](../design/flow.md)
