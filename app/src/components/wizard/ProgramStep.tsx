@@ -1,28 +1,16 @@
 "use client";
 // Step 2: major, concentrations, minors (S1-1, S1-5), from programs.csv.
 // International Business can only be a second concentration; minors for non-business students are
-// hidden; programs marked VERIFY get a "Verify with your advisor" badge.
+// hidden. One note under the choices says where the requirements come from (verify_status in
+// programs.csv is loaded but not shown).
 import { concentrationChoices, majorChoices, minorChoices, secondOnlyProblem, toggleConcentration } from "@/lib/programs";
-import { ACCOUNTING, VERIFY_TEXT } from "@/lib/requirements";
+import { ACCOUNTING, CATALOG_NOTE } from "@/lib/requirements";
 import type { Program, StudentProfile } from "@/lib/types";
 import { fieldLabel, selectBox } from "./YearStep";
 
 interface Props {
   profile: StudentProfile;
   onChange: (profile: StudentProfile) => void;
-}
-
-/** The small "Verify with your advisor" badge, with the reason from programs.csv as a tooltip. */
-export function VerifyBadge({ program }: { program: Program }) {
-  if (!program.verify) return null;
-  return (
-    <span
-      title={program.notes || undefined}
-      className="ml-1.5 whitespace-nowrap rounded-md border border-warn/40 bg-warn-soft px-1.5 py-px text-xs text-warn"
-    >
-      {VERIFY_TEXT}
-    </span>
-  );
 }
 
 function ProgramBoxes({
@@ -55,7 +43,6 @@ function ProgramBoxes({
               />
               <span>
                 {p.name}
-                <VerifyBadge program={p} />
                 {reason && <span className="block text-xs">{reason}</span>}
               </span>
             </label>
@@ -69,7 +56,6 @@ function ProgramBoxes({
 export default function ProgramStep({ profile, onChange }: Props) {
   const majors = majorChoices();
   const concentrations = concentrationChoices(profile.major);
-  const major = majors.find((m) => m.id === profile.major);
 
   return (
     <div>
@@ -90,7 +76,6 @@ export default function ProgramStep({ profile, onChange }: Props) {
           </option>
         ))}
       </select>
-      {major && <VerifyBadge program={major} />}
 
       {concentrations.length > 0 && (
         <ProgramBoxes
@@ -112,6 +97,10 @@ export default function ProgramStep({ profile, onChange }: Props) {
           }
         />
       )}
+
+      <p className="mt-5 text-xs text-muted" data-testid="catalog-note">
+        {CATALOG_NOTE}
+      </p>
     </div>
   );
 }

@@ -180,10 +180,15 @@ describe("step 2: program", () => {
     expect(getData().profile.concentrations).toEqual([]);
   });
 
-  test("programs to verify get a badge", () => {
+  test("no \"Verify with your advisor\" badges, just one note about the catalog", () => {
     render(<SetupPage />);
     choose("Major", "MAJ_BUAD");
-    expect(screen.getByRole("checkbox", { name: /Business Analytics/ }).closest("label")!.textContent).toContain("Verify with your advisor");
+    // No per-program badge (Business Analytics is VERIFY in programs.csv); one catalog note instead.
+    expect(screen.getByRole("checkbox", { name: /Business Analytics/ }).closest("label")!.textContent).toBe("Business Analytics");
+    expect(screen.queryByText(/Verify with your advisor/)).toBeNull();
+    expect(screen.getByTestId("catalog-note").textContent).toBe(
+      "Requirements are from Gonzaga's 2026–27 catalog. Confirm your plan with your advisor.",
+    );
     expect(screen.getByLabelText("Finance").closest("label")!.textContent).not.toContain("Verify");
   });
 

@@ -39,8 +39,8 @@ const ONE_DEPARTMENT_LIMIT = { program: "CON_LPP", credits: 6 };
 
 // ---------- Programs ----------
 
-/** Shown when a program's requirements were built from a PDF or disagree in the catalog. */
-export const VERIFY_TEXT = "Verify with your advisor";
+/** The one note under the program choices (instead of a badge per program). */
+export const CATALOG_NOTE = "Requirements are from Gonzaga's 2026–27 catalog. Confirm your plan with your advisor.";
 
 /** The student's programs in the order they're shown: core, major, concentrations, minors. */
 export function programIdsFor(profile: StudentProfile): string[] {

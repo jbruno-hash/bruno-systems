@@ -80,7 +80,7 @@ export interface Program {
   availableTo: string;
   secondConcentrationOnly: boolean;
   catalogUrl: string;
-  /** verify_status = VERIFY: show "Verify with your advisor". */
+  /** verify_status = VERIFY in programs.csv. Loaded, but not shown in the app. */
   verify: boolean;
   notes: string;
 }

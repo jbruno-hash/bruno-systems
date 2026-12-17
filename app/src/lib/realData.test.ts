@@ -40,7 +40,6 @@ describe("Finance + Business Analytics", () => {
 
   test("needs BBA core + Business Administration + both concentrations", () => {
     expect(programIdsFor(profile)).toEqual(["BBA_CORE", "MAJ_BUAD", "CON_FINC", "CON_BUAN"]);
-    expect(getCatalog().programById.get("CON_BUAN")!.verify).toBe(true); // shows "Verify with your advisor"
   });
 
   test("BMIS 301 is counted once across both concentrations", () => {
@@ -106,7 +105,7 @@ describe("MIS + Operations and Supply Chain Management", () => {
     expect(oper345.textContent).not.toContain(NOT_OFFERED_TEXT);
   });
 
-  test("Operations is marked to verify with an advisor", () => {
+  test("verify_status is still read from programs.csv (but not shown)", () => {
     expect(getCatalog().programById.get("CON_OSCM")!.verify).toBe(true);
   });
 });
@@ -258,6 +257,8 @@ describe("Business Administration's Concentration group on the checklist", () =>
     expect(within(conc).getByTestId("concentration-names").textContent).toBe("Finance, Business Analytics");
     expect(conc.textContent).not.toContain("CON_");
     expect(conc.textContent).not.toContain("Check with your advisor");
+    // Business Analytics is VERIFY in programs.csv, but no badge is shown.
+    expect(screen.queryByText(/Verify with your advisor/)).toBeNull();
   });
 
   test("isn't complete with no concentration, and adds no course to the courses left", () => {

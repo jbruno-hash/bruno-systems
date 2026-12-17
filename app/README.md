@@ -57,8 +57,9 @@ To use a newer sections file with the same columns: replace `sections_spring2027
 `SECTIONS_FILE` and `SECTIONS_TERM` in `src/data/sectionsLoader.ts`), run `npm run check-data`, then
 `npm test`. Nothing else needs to change.
 
-Requirements cover the School of Business only. Programs marked `VERIFY` in `programs.csv` show a
-"Verify with your advisor" badge. There's no seat or enrollment data on purpose: this is a planning tool.
+Requirements cover the School of Business only. The `verify_status` column in `programs.csv` is
+loaded but not shown; instead the Program step says the requirements are from the 2026–27 catalog and
+to confirm the plan with an advisor. There's no seat or enrollment data on purpose: this is a planning tool.
 
 ## Deploy on Vercel
 

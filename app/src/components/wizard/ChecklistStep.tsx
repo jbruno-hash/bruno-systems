@@ -19,7 +19,6 @@ import {
 } from "@/lib/requirements";
 import type { RequirementOption, StudentProfile, TakenCourses } from "@/lib/types";
 import CourseSearch from "./CourseSearch";
-import { VerifyBadge } from "./ProgramStep";
 
 interface Props {
   profile: StudentProfile;
@@ -145,7 +144,6 @@ export default function ChecklistStep({ profile, taken, onChange, children }: Pr
         <section key={program.id} aria-label={programTitle(program)} className="mt-6">
           <h2 className="text-sm font-bold tracking-wide uppercase">
             {programTitle(program)}
-            <VerifyBadge program={program} />
           </h2>
           {rules.length > 0 && (
             <ul className="mt-1 list-disc pl-5 text-xs text-muted">
