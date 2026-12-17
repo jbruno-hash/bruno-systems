@@ -18,8 +18,10 @@ changed and why when you revise it.*
 | Requirements | [discovery/requirements.md](discovery/requirements.md) |
 | v1 spec | [specs/v1-spec.md](specs/v1-spec.md) |
 | Real Gonzaga data spec | [specs/real-data-spec.md](specs/real-data-spec.md) |
+| Sign-in and saving spec | [specs/accounts-spec.md](specs/accounts-spec.md) |
+| Holidays spec | [specs/holidays-spec.md](specs/holidays-spec.md) |
 | AI feature spec | [specs/ai-feature.md](specs/ai-feature.md) |
-| Architecture diagram | [architecture/diagram.md](architecture/diagram.md) |
+| Architecture diagram | [architecture/diagram.md](architecture/diagram.md) (data flow: [architecture/data-flow.md](architecture/data-flow.md)) |
 | Data model | [architecture/erd.md](architecture/erd.md) |
 | AI feature eval | [specs/ai-eval-results.md](specs/ai-eval-results.md) |
 
