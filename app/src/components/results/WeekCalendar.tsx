@@ -97,6 +97,22 @@ interface Props {
   florence?: boolean;
 }
 
+/** Text lines in a class box: 11px text on 12px lines, inside 2px of padding top and bottom. */
+const LINE_HEIGHT = 12;
+const BOX_PADDING = 4;
+
+/**
+ * The "Overlap" / "Only section offered" line goes under the course code, section and time, so it
+ * shows only when the box has room for it: a narrow box (laptop) needs 4 lines, a wide one 3.
+ * Too short a box keeps it in the hover text, the red outline and the "*" after the course code.
+ */
+function statusLineClass(top: number, bottom: number): string {
+  const lines = Math.floor((bottom - top - BOX_PADDING) / LINE_HEIGHT);
+  if (lines >= 4) return "block";
+  if (lines === 3) return "hidden @min-[6.75rem]:block";
+  return "hidden";
+}
+
 export default function WeekCalendar({ sections, limits, courseOrder, florence = false }: Props) {
   const range = visibleRange(sections);
   const blocks = blocksOf(sections);
@@ -184,20 +200,22 @@ export default function WeekCalendar({ sections, limits, courseOrder, florence =
                     key={`${s.crn}:${b.meeting.days}:${b.startTime}`}
                     data-testid="class-block"
                     aria-label={`${sectionName(s)}, ${DAY_NAMES[d]} ${b.startTime}–${b.endTime}`}
-                    className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-[11px] leading-tight sm:inset-x-1 sm:text-xs ${
+                    className={`@container absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-[11px] leading-[12px] sm:inset-x-1 ${
                       overlaps || onlySection
                         ? "outline-2 -outline-offset-2 outline-bad"
                         : missesPreference
                           ? "outline-2 -outline-offset-2 outline-warn"
                           : ""
                     }`}
-                    title={
-                      overlaps
-                        ? "Overlaps another class"
-                        : onlySection
-                          ? "* Only section offered"
-                          : [s.instructor, b.meeting.location].filter(Boolean).join(" · ") || undefined
-                    }
+                    title={[
+                      overlaps && "Overlaps another class",
+                      onlySection && "* Only section offered",
+                      `${sectionName(s)} · ${b.startTime}–${b.endTime}`,
+                      s.instructor,
+                      b.meeting.location,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")}
                     style={{
                       top,
                       height: y(toMinutes(b.endTime)) - top,
@@ -207,16 +225,35 @@ export default function WeekCalendar({ sections, limits, courseOrder, florence =
                       ...(cols > 1 && { left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)`, right: "auto" }),
                     }}
                   >
-                    <b className="block">
+                    <b className="block truncate">
                       {s.courseCode}
                       {onlySection && " *"}
                     </b>
-                    <span className="hidden sm:inline">
-                      {s.sectionId} · {b.startTime.replace(/ (AM|PM)$/, "")}–{b.endTime}
+                    {/* Wide box: "02 · 9:05–9:55 AM" on one line. Narrow box: "02", then "9:05–9:55". */}
+                    <span className="hidden truncate sm:block">
+                      {s.sectionId}
+                      <span className="hidden @min-[6.75rem]:inline">
+                        {" · "}
+                        {b.startTime.replace(/ (AM|PM)$/, "")}–{b.endTime}
+                      </span>
                     </span>
-                    {b.meeting.location && <span className="hidden truncate sm:block">{b.meeting.location}</span>}
-                    {onlySection && <span className="block font-semibold">* Only section offered</span>}
-                    {overlaps && <span className="block font-semibold text-bad">Overlap</span>}
+                    <span className="hidden truncate sm:block @min-[6.75rem]:hidden">
+                      {b.startTime.replace(/ (AM|PM)$/, "")}–{b.endTime.replace(/ (AM|PM)$/, "")}
+                    </span>
+                    {(onlySection || overlaps) && (
+                      <span className={`truncate font-semibold ${overlaps ? "text-bad" : ""} ${statusLineClass(top, y(toMinutes(b.endTime)))}`}>
+                        {overlaps ? (
+                          "Overlap"
+                        ) : (
+                          // As long as the box is wide enough for: "* Only section offered", "* Only section", "* Only one".
+                          <>
+                            <span className="@min-[7.25rem]:hidden @min-[4.75rem]:hidden">* Only one</span>
+                            <span className="hidden @min-[4.75rem]:inline @min-[7.25rem]:hidden">* Only section</span>
+                            <span className="hidden @min-[7.25rem]:inline">* Only section offered</span>
+                          </>
+                        )}
+                      </span>
+                    )}
                   </div>
                 );
               });

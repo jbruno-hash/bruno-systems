@@ -109,3 +109,27 @@ describe("WeekCalendar", () => {
     expect(alone.style.width).toBe("");
   });
 });
+
+describe("what a class box shows", () => {
+  test("course code, section and time, but no building or room, on 50- and 75-minute boxes alike", () => {
+    render(<WeekCalendar sections={[bfin322_02, econ355_02]} limits={[]} courseOrder={["BFIN 322", "ECON 355"]} />);
+    for (const label of ["BFIN 322-02, Mon 10:00 AM–10:50 AM", "ECON 355-02, Tue 10:50 AM–12:05 PM"]) {
+      const box = screen.getByLabelText(label);
+      const { location } = (label.startsWith("BFIN") ? bfin322_02 : econ355_02).meetings[0];
+      expect(location).not.toBe("");
+      expect(box.textContent).not.toContain(location);
+    }
+    const bfin = screen.getByLabelText("BFIN 322-02, Mon 10:00 AM–10:50 AM");
+    expect(bfin.textContent).toContain("BFIN 322");
+    expect(bfin.textContent).toContain("02 · 10:00–10:50 AM"); // wide box: one line
+    expect(bfin.textContent).toContain("10:00–10:50"); // narrow box: section and time on their own lines
+  });
+
+  test("the hover text keeps the location and instructor, even on an overlapping class", () => {
+    const a = section("BFIN 322", "03");
+    const b = section("BFIN 423", "01");
+    render(<WeekCalendar sections={[a, b]} limits={[]} courseOrder={["BFIN 322", "BFIN 423"]} />);
+    const title = screen.getByLabelText("BFIN 322-03, Tue 1:15 PM–2:30 PM").title;
+    expect(title.split("\n")).toEqual(["Overlaps another class", "BFIN 322-03 · 1:15 PM–2:30 PM", a.instructor, a.meetings[0].location]);
+  });
+});
